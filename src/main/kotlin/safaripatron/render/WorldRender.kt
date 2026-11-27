@@ -70,7 +70,7 @@ object WorldRender {
             if (pixels.isFinite() && pixels in 4f..64f && pos.x.isFinite() && pos.y.isFinite() && pos.z.isFinite())
                 billboards.add(Billboard(texture, pos, pixels, wallAlpha.coerceIn(0, 255)))
         }
-        class Label(val text: String, val pos: Vec3, val color: Int, val bold: Boolean, val line: Int)
+        class Label(val text: String, val pos: Vec3, val color: Int, val bold: Boolean, val line: Int, val seeThrough: Boolean)
         class ItemIcon(val stack: ItemStack, val pos: Vec3, val pixels: Float)
 
         /** Camera-facing item icon whose bottom edge sits above the name-tag anchor. */
@@ -80,8 +80,8 @@ object WorldRender {
         }
 
         /** Dünyada, her zaman kameraya dönük ve duvar arkasından görünen yazı. line = alt alta satır sırası. */
-        fun label(text: String, pos: Vec3, color: Int, bold: Boolean = false, line: Int = 0) {
-            labels.add(Label(text, pos, color, bold, line))
+        fun label(text: String, pos: Vec3, color: Int, bold: Boolean = false, line: Int = 0, seeThrough: Boolean = true) {
+            labels.add(Label(text, pos, color, bold, line, seeThrough))
         }
         class Seg(val ax: Float, val ay: Float, val az: Float, val bx: Float, val by: Float, val bz: Float, val color: Int)
 
@@ -219,7 +219,8 @@ object WorldRender {
             poses.mulPose(camera.rotation())
             poses.scale(scale, -scale, scale)
             context.submitNodeCollector().submitText(poses, -font.width(comp) / 2f, (l.line * (font.lineHeight + 1)).toFloat(),
-                comp.visualOrderText, false, Font.DisplayMode.SEE_THROUGH, LightCoordsUtil.FULL_BRIGHT, l.color, 0x40000000, 0)
+                comp.visualOrderText, false, if (l.seeThrough) Font.DisplayMode.SEE_THROUGH else Font.DisplayMode.NORMAL,
+                LightCoordsUtil.FULL_BRIGHT, l.color, 0x40000000, 0)
             poses.popPose()
         }
     }

@@ -62,14 +62,14 @@ object WorldRender {
         val labels = ArrayList<Label>()
         val icons = ArrayList<ItemIcon>()
         val billboards = ArrayList<Billboard>()
-        class Billboard(val texture: Identifier, val pos: Vec3, val pixels: Float, val wallAlpha: Int, val outline: Int)
+        class Billboard(val texture: Identifier, val pos: Vec3, val pixels: Float, val wallAlpha: Int)
         /**
          * Camera-facing picture whose bottom edge sits at [pos]; grows with distance like the labels.
-         * [wallAlpha] > 0 also shows it behind walls with that alpha (0..255); [outline] != 0 frames it in that color.
+         * [wallAlpha] > 0 also shows it behind walls with that alpha (0..255).
          */
-        fun billboard(texture: Identifier, pos: Vec3, pixels: Float = 16f, wallAlpha: Int = 0, outline: Int = 0) {
+        fun billboard(texture: Identifier, pos: Vec3, pixels: Float = 16f, wallAlpha: Int = 0) {
             if (pixels.isFinite() && pixels in 4f..64f && pos.x.isFinite() && pos.y.isFinite() && pos.z.isFinite())
-                billboards.add(Billboard(texture, pos, pixels, wallAlpha.coerceIn(0, 255), outline))
+                billboards.add(Billboard(texture, pos, pixels, wallAlpha.coerceIn(0, 255)))
         }
         class Label(val text: String, val pos: Vec3, val color: Int, val bold: Boolean, val line: Int)
         class ItemIcon(val stack: ItemStack, val pos: Vec3, val pixels: Float)
@@ -134,7 +134,6 @@ object WorldRender {
         Trajectory.collect(client, batch)
         safaripatron.capsule.Prefire.collect(client, batch)
 
-        if (batch.billboards.any { it.outline != 0 }) frameBillboards(client, cam, batch)
         if (batch.segments.isNotEmpty()) {
             val segs = batch.segments.toList()
             context.submitNodeCollector().submitCustomGeometry(context.poseStack(), lines) { pose, vertices ->
@@ -144,34 +143,6 @@ object WorldRender {
         if (batch.labels.isNotEmpty()) drawLabels(context, client, cam, batch.labels)
         if (batch.billboards.isNotEmpty()) drawBillboards(context, client, cam, batch.billboards)
         if (batch.icons.isNotEmpty()) drawIcons(context, client, cam, batch.icons)
-    }
-
-    /** Size of a billboard's half edge at its distance (it grows with distance like the labels). */
-    private fun halfSize(b: Batch.Billboard, dx: Float, dy: Float, dz: Float): Float {
-        val distance = kotlin.math.sqrt(dx * dx + dy * dy + dz * dz)
-        return b.pixels * 0.025f * maxOf(1f, distance / 10f) / 2
-    }
-
-    /** A square frame around each outlined billboard, drawn with the lines (so it shows through walls too). */
-    private fun frameBillboards(client: Minecraft, cam: Vec3, batch: Batch) {
-        val rotation = client.gameRenderer.mainCamera().rotation()
-        val right = rotation.transform(org.joml.Vector3f(1f, 0f, 0f))
-        val up = rotation.transform(org.joml.Vector3f(0f, 1f, 0f))
-        for (b in batch.billboards) {
-            if (b.outline == 0) continue
-            val dx = (b.pos.x - cam.x).toFloat(); val dy = (b.pos.y - cam.y).toFloat(); val dz = (b.pos.z - cam.z).toFloat()
-            val h = halfSize(b, dx, dy, dz)
-            if (!h.isFinite()) continue
-            val cx = dx + up.x * h; val cy = dy + up.y * h; val cz = dz + up.z * h
-            val f = h * 1.15f
-            fun corner(sx: Float, sy: Float) = floatArrayOf(cx + (right.x * sx + up.x * sy) * f, cy + (right.y * sx + up.y * sy) * f,
-                cz + (right.z * sx + up.z * sy) * f)
-            val c = listOf(corner(-1f, 1f), corner(1f, 1f), corner(1f, -1f), corner(-1f, -1f))
-            for (i in 0 until 4) {
-                val a = c[i]; val e = c[(i + 1) % 4]
-                batch.segments.add(Batch.Seg(a[0], a[1], a[2], e[0], e[1], e[2], b.outline))
-            }
-        }
     }
 
     private fun drawBillboards(context: LevelRenderContext, client: Minecraft, cam: Vec3, boards: List<Batch.Billboard>) {

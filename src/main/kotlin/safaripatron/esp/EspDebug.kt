@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory
 object EspDebug {
     private val log = LoggerFactory.getLogger("safari-patron")
 
-    private class Seen(val name: String, var x: Double, var y: Double, var z: Double, var invisible: Boolean)
+    private class Seen(val name: String, var x: Double, var y: Double, var z: Double, var invisible: Boolean, var hidden: Boolean)
     private val tracked = HashMap<Int, Seen>()
 
     private fun describe(look: Any?): String = when (look) {
@@ -31,12 +31,15 @@ object EspDebug {
             is net.minecraft.world.entity.decoration.ArmorStand -> e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)
             else -> null
         }
-        return "type=${e.type.toShortString()} invisible=${e.isInvisible} look=${describe(look)}"
+        val viewRange = if (e is Display) " drawn=${e.shouldRenderAtSqrDistance(0.0)}" else ""
+        val ride = e.vehicle?.let { " riding=${it.type.toShortString()}" } ?: ""
+        return "type=${e.type.toShortString()} invisible=${e.isInvisible} scale=${"%.2f".format(java.util.Locale.ROOT, CritterId.drawnScale(e))}$viewRange$ride " +
+            "look=${describe(look)}"
     }
 
     fun seen(e: Entity, name: String) {
         if (e.id in tracked) return
-        tracked[e.id] = Seen(name, e.x, e.y, e.z, e.isInvisible)
+        tracked[e.id] = Seen(name, e.x, e.y, e.z, e.isInvisible, CritterId.hidden(e))
         log.info("[SP-ESP] seen {} id={} at {} {}", name, e.id, xyz(e.x, e.y, e.z), state(e))
     }
 
@@ -56,6 +59,11 @@ object EspDebug {
                 log.info("[SP-ESP] gone {} id={} last at {}", s.name, id, xyz(s.x, s.y, s.z))
                 iterator.remove()
                 continue
+            }
+            val hidden = CritterId.hidden(e)
+            if (hidden != s.hidden) {
+                s.hidden = hidden
+                log.info("[SP-ESP] hidden={} {} id={} at {} {}", hidden, s.name, id, xyz(e.x, e.y, e.z), state(e))
             }
             if (e.isInvisible != s.invisible) {
                 s.invisible = e.isInvisible

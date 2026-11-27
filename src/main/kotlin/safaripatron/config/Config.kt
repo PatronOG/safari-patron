@@ -220,18 +220,16 @@ class Settings {
     var menuTheme = "safari"
     /** The current biome's best shards and how many of each critter are in render right now. */
     var shardPanel = true
-    /** true = the 5 shards /sp topshards ranks highest; false = only [shardPanelCustom]. */
-    var shardPanelTop = true
+    /** Old single switch; only read once to move it into [shardPanelModes]. */
+    var shardPanelTop: Boolean? = null
+    /** Per biome (FOREST...): "top" = the 5 best like /sp topshards, "none" = nothing, "custom" = [shardPanelCustom]. */
+    var shardPanelModes: MutableMap<String, String> = HashMap()
     var shardPanelCustom: MutableSet<String> = linkedSetOf()
     var shardPanelPos = PanelPos(0.83f, 0.62f)
     /** Floor drop holograms also show through walls, fainter while hidden. */
     var floorHologramWalls = true
     /** How strong a hidden hologram is, 10..100 percent. */
     var floorHologramWallOpacity = 50
-    /** A frame in the drop's color around each hologram. */
-    var floorHologramOutline = false
-    /** Holograms are seen through walls only this close, in blocks (16..128). */
-    var floorHologramWallRange = 64
 
     /** 1 = centered panels store their center x (not their left edge). */
     var hudVersion = 0
@@ -299,8 +297,12 @@ object Config {
             if (s.shardPanelPos == null) s.shardPanelPos = Settings.DEFAULT_SHARDS.copy()
             if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()
             if (s.menuTheme == null) s.menuTheme = "safari"
-            s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(10, 100)
-            s.floorHologramWallRange = s.floorHologramWallRange.coerceIn(16, 128)
+            s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
+            if (s.shardPanelModes == null) s.shardPanelModes = HashMap()
+            // The single Top Shards switch became a choice per biome
+            if (s.shardPanelTop == false) for (b in safaripatron.data.Biome.entries)
+                if (b.critters.any { it.name in s.shardPanelCustom }) s.shardPanelModes[b.name] = "custom"
+            s.shardPanelTop = null
             // The Cavern Gem Helper switch and its action are now one setting
             if (s.cavernGemPlacer == false) s.cavernGemMode = "off"
             s.cavernGemPlacer = null

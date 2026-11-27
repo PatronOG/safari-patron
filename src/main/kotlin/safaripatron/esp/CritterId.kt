@@ -181,6 +181,19 @@ object CritterId {
         return critter
     }
 
+    /** How big a critter is drawn: a display's own scale, a mob's scale attribute (1 = normal size). */
+    fun drawnScale(e: Entity): Float = when (e) {
+        is Display -> e.renderState()?.transformation()?.get(1f)?.scale()?.let { maxOf(it.x(), it.y(), it.z()) } ?: 1f
+        is net.minecraft.world.entity.LivingEntity -> e.scale
+        else -> 1f
+    }
+
+    /**
+     * A critter entity the game no longer shows: shrunk to nothing, or a display that is never drawn (view range 0).
+     * Hypixel leaves these behind after a capsule, so they get no ESP box and are not counted.
+     */
+    fun hidden(e: Entity): Boolean = drawnScale(e) < 0.01f || (e is Display && !e.shouldRenderAtSqrDistance(0.0))
+
     /** ESP kutusu ve isabet hesabı için kullanılan kutu (Nebulune ile aynı ölçüler). */
     fun box(e: Entity): AABB = when {
         e is Display && shulkerColor(e) != null ->

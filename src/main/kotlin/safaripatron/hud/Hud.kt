@@ -102,7 +102,7 @@ object SparklingElement : HudElement {
         val alphaF = if (preview) 1.0 else ((System.currentTimeMillis() - foundAt) / 250.0).coerceIn(0.0, 1.0)
         val alpha = (alphaF * 255).toInt().coerceAtLeast(5)
         fun c(rgb: Int) = (alpha shl 24) or (rgb and 0xFFFFFF)
-        g.fill(0, 0, w, h, ((alphaF * 0x90).toInt() shl 24))
+        g.fill(0, 0, w, h, ((alphaF * backgroundAlpha()).toInt() shl 24))
         g.fill(0, 0, w, 1, c(0xFFAA00))
         g.fill(0, h - 1, w, h, c(0xFFAA00))
 
@@ -151,7 +151,7 @@ abstract class ToastElement(private val kind: Toasts.Kind, private val sample: S
             val color = (alpha shl 24) or (t.color and 0xFFFFFF)
             val boxW = (font.width(t.text) * SCALE).toInt() + PAD_X * 2
             val x0 = (w - boxW) / 2
-            g.fill(x0, top, x0 + boxW, top + boxH, ((a * 0xA0).toInt() shl 24))
+            g.fill(x0, top, x0 + boxW, top + boxH, ((a * backgroundAlpha(0xA0)).toInt() shl 24))
             g.fill(x0, top, x0 + boxW, top + 2, color)
             g.fill(x0, top + boxH - 2, x0 + boxW, top + boxH, color)
             g.pose().pushMatrix()
@@ -182,7 +182,7 @@ object AnnounceElement : ToastElement(Toasts.Kind.ANNOUNCE, "Forest Done!") {
 object Hud {
     val elements: List<HudElement> = listOf(RunElement, BiomeElement, SparklingElement, WarpElement, AnnounceElement,
         CollectionElement, TotalElement, ContestElement, ProfitElement, TotalProfitElement,
-        safaripatron.achievements.AchievementToasts)
+        EntryCooldownElement, BiomeSplitsElement, safaripatron.achievements.AchievementToasts)
 
     /**
      * Default spots as panel centers on a 960 x 540 GUI screen (what /sp hud shows while dragging).
@@ -199,6 +199,8 @@ object Hud {
         ProfitElement to (746 to 71),
         ContestElement to (894 to 75),
         TotalElement to (794 to 475),
+        EntryCooldownElement to (480 to 130),
+        BiomeSplitsElement to (49 to 330),
         safaripatron.achievements.AchievementToasts to (480 to 40),
     )
 

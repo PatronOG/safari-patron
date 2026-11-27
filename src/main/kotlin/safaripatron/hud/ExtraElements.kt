@@ -11,7 +11,7 @@ import safaripatron.safari.Safari
 
 private const val PAD = 4
 private const val LH = 10
-private const val BG = 0x90000000.toInt()
+private val BG get() = background()
 private const val WHITE = 0xFFFFFFFF.toInt()
 private const val GRAY = 0xFF777777.toInt()
 private const val GREEN = 0xFF55FF55.toInt()

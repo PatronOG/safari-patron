@@ -57,12 +57,17 @@ object Run {
      */
     val doneMs = LinkedHashMap<String, Long>()
 
+    /** The PBs as they were when this run started (Biome Splits compares against these, not ones set this run). */
+    var pbAtStart: Map<String, Long> = emptyMap()
+        private set
+
     fun start(at: Long = System.currentTimeMillis()) {
         state = State.RUNNING
         startedAt = at
         endedAt = 0L
         startStamp++
         caught.clear(); byPlayer.clear(); announced.clear(); sparklingsCaught.clear(); doneMs.clear()
+        pbAtStart = Config.s.bestTimes.filterValues { it.ms > 0 }.mapValues { it.value.ms }
         hotspotAnnounced = false
     }
 

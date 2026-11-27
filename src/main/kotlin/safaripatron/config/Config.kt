@@ -205,6 +205,18 @@ class Settings {
     var honeyhives = true
     var honeyhivesHideWhenDone = true
 
+    /** Background opacity of every panel, 0..100 percent. */
+    var panelOpacity = 55
+    /** 30 s countdown after "... entered Critter Safari!", with a sound when it is over. */
+    var entryCooldownHud = true
+    var entryCooldownSound = true
+    var entryCooldownPanel = PanelPos(-1f, 0.20f)
+    /** Each biome's time on the run clock as soon as it is done. */
+    var biomeSplitsHud = true
+    /** Splits also show + / − against the PB from the start of the run. */
+    var biomeSplitsCompare = false
+    var splitsPanel = PanelPos(0.22f, 0.28f)
+
     /** 1 = centered panels store their center x (not their left edge). */
     var hudVersion = 0
     /** false on a fresh install: panels are placed at their default spots once the screen size is known. */
@@ -222,6 +234,8 @@ class Settings {
         val DEFAULT_TOTAL = PanelPos(-1f, 0.10f)
         val DEFAULT_PROFIT = PanelPos(0.187f, 0.032f)
         val DEFAULT_TOTAL_PROFIT = PanelPos(0.167f, 0.262f)
+        val DEFAULT_ENTRY_COOLDOWN = PanelPos(-1f, 0.20f)
+        val DEFAULT_SPLITS = PanelPos(0.22f, 0.28f)
     }
 }
 
@@ -262,6 +276,9 @@ object Config {
             if (s.totalProfitRows !in listOf(5, 10, 15, 20)) s.totalProfitRows = 15
             if (s.achievementToasts == null) s.achievementToasts = "common"
             if (s.achievementPanel == null) s.achievementPanel = PanelPos(-1f, 0.08f)
+            if (s.entryCooldownPanel == null) s.entryCooldownPanel = Settings.DEFAULT_ENTRY_COOLDOWN.copy()
+            if (s.splitsPanel == null) s.splitsPanel = Settings.DEFAULT_SPLITS.copy()
+            s.panelOpacity = s.panelOpacity.coerceIn(0, 100)
             // The Cavern Gem Helper switch and its action are now one setting
             if (s.cavernGemPlacer == false) s.cavernGemMode = "off"
             s.cavernGemPlacer = null
@@ -279,7 +296,7 @@ object Config {
             // "Prefire spots" was split into Wumpa Skip Helper and Doomspiral Timer
             if (!s.prefireSpots) { s.wumpaSkip = false; s.doomspiralTimer = false; s.prefireSpots = true }
         }
-        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel)) {
+        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel)) {
             if (p.scale !in 0.5f..2f) p.scale = 1f
         }
         // 1.0.1: the sparkling panel is now anchored by its center; a moved one goes back to default once

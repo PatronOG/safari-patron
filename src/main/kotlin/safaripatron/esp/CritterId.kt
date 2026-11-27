@@ -132,8 +132,18 @@ object CritterId {
     private fun isFloorDrop(e: Entity) = e is Display.ItemDisplay && e.itemStack.`is`(Items.STRING)
 
     // ---- Önbellek: pozitif sonuçlar kalıcı, negatifler 2 sn'de bir yeniden denenir (kafa sonradan takılabilir) ----
-    /** [stack] = the held item of a display critter when it was identified; a new item means look again. */
-    private class Entry(val identity: Int, val critter: Critter?, val tick: Long, val stack: ItemStack?)
+    /**
+     * [look] = what the critter was recognized by (a display's item, an armor stand's head, a block display's block);
+     * when that changes, e.g. once it has gone into a capsule, it is looked at again.
+     */
+    private class Entry(val identity: Int, val critter: Critter?, val tick: Long, val look: Any?)
+
+    private fun look(e: Entity): Any? = when (e) {
+        is Display.ItemDisplay -> e.itemStack
+        is Display.BlockDisplay -> e.blockState
+        is ArmorStand -> e.getItemBySlot(EquipmentSlot.HEAD)
+        else -> null
+    }
     private val cache = HashMap<Int, Entry>()
     private var tick = 0L
 
@@ -151,13 +161,11 @@ object CritterId {
     fun identify(e: Entity): Critter? {
         if (e.isRemoved || isFloorDrop(e)) return null
         val id = System.identityHashCode(e)
-        val stack = (e as? Display.ItemDisplay)?.itemStack
+        val look = look(e)
         cache[e.id]?.let {
-            // A display critter (Flitter, Mantis Shrimp, Gimmiegold...) whose item changed is looked at again,
-            // e.g. once it has gone into a capsule
-            val sameItem = stack == null || it.stack === stack
-            if (it.identity == id && sameItem && (it.critter != null || tick - it.tick < 40)) return it.critter
-            if (it.critter != null && !sameItem) EspDebug.itemChanged(e, it.critter.name, stack)
+            val same = it.look === look
+            if (it.identity == id && same && (it.critter != null || tick - it.tick < 40)) return it.critter
+            if (it.critter != null && !same) EspDebug.lookChanged(e, it.critter.name, look)
         }
         val biome = Critters.biomeAt(e.x, e.z)
         val name = when (biome) {
@@ -168,7 +176,7 @@ object CritterId {
             null -> null
         }
         val critter = name?.let { Critters.named(it) }
-        cache[e.id] = Entry(id, critter, tick, stack)
+        cache[e.id] = Entry(id, critter, tick, look)
         if (critter != null) EspDebug.seen(e, critter.name)
         return critter
     }

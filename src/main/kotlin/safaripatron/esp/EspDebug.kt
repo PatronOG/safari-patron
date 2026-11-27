@@ -1,66 +1,69 @@
 package safaripatron.esp
 
 import net.minecraft.client.Minecraft
-import net.minecraft.core.component.DataComponents
 import net.minecraft.world.entity.Display
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import org.slf4j.LoggerFactory
 
 /**
- * Test build only: writes what happens to Flitter, Mantis Shrimp and Gimmiegold displays to the game log
- * ("[SP-ESP]" lines in logs/latest.log), to find why their ESP stays behind after a capsule.
+ * Test build only: writes what happens to every critter the ESP marks to the game log ("[SP-ESP]" lines in
+ * logs/latest.log), to find ESP boxes that stay behind after a capsule.
  */
 object EspDebug {
     private val log = LoggerFactory.getLogger("safari-patron")
-    private val WATCHED = setOf("Flitter", "Mantis Shrimp", "Gimmiegold")
 
-    private class Seen(val name: String, var x: Double, var y: Double, var z: Double)
+    private class Seen(val name: String, var x: Double, var y: Double, var z: Double, var invisible: Boolean)
     private val tracked = HashMap<Int, Seen>()
-    private var tick = 0L
 
-    private fun describe(stack: ItemStack?): String {
-        if (stack == null) return "no item"
-        if (stack.isEmpty) return "empty"
-        val head = stack.get(DataComponents.PROFILE)?.let { CritterId.texture(stack)?.take(12) ?: "head ?" }
-        return stack.item.toString() + (head?.let { " tex=$it" } ?: "") + " x${stack.count}"
+    private fun describe(look: Any?): String = when (look) {
+        null -> "-"
+        is ItemStack -> if (look.isEmpty) "empty" else look.item.toString() + (CritterId.texture(look)?.let { " tex=${it.take(12)}" } ?: "")
+        else -> look.toString()
     }
 
-    private fun where(e: Entity) = String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", e.x, e.y, e.z)
+    private fun xyz(x: Double, y: Double, z: Double) = String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", x, y, z)
 
-    private fun extra(e: Entity): String {
-        if (e !is Display) return ""
-        return " invisible=${e.isInvisible} glowing=${e.isCurrentlyGlowing}"
+    private fun state(e: Entity): String {
+        val look = when (e) {
+            is Display.ItemDisplay -> e.itemStack
+            is Display.BlockDisplay -> e.blockState
+            is net.minecraft.world.entity.decoration.ArmorStand -> e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD)
+            else -> null
+        }
+        return "type=${e.type.toShortString()} invisible=${e.isInvisible} look=${describe(look)}"
     }
 
     fun seen(e: Entity, name: String) {
-        if (name !in WATCHED || e.id in tracked) return
-        tracked[e.id] = Seen(name, e.x, e.y, e.z)
-        log.info("[SP-ESP] seen {} id={} at {} item={}{}", name, e.id, where(e), describe((e as? Display.ItemDisplay)?.itemStack), extra(e))
+        if (e.id in tracked) return
+        tracked[e.id] = Seen(name, e.x, e.y, e.z, e.isInvisible)
+        log.info("[SP-ESP] seen {} id={} at {} {}", name, e.id, xyz(e.x, e.y, e.z), state(e))
     }
 
-    fun itemChanged(e: Entity, name: String, now: ItemStack?) {
-        if (name !in WATCHED) return
-        log.info("[SP-ESP] item changed {} id={} at {} new item={}{}", name, e.id, where(e), describe(now), extra(e))
+    fun lookChanged(e: Entity, name: String, now: Any?) {
+        log.info("[SP-ESP] look changed {} id={} at {} now={} {}", name, e.id, xyz(e.x, e.y, e.z), describe(now), state(e))
     }
 
-    /** Every tick: big jumps and removals of the watched displays. */
+    /** Every tick: removals, big jumps and invisibility changes of the critters seen. */
     fun tick(client: Minecraft) {
-        tick++
         if (tracked.isEmpty()) return
         val level = client.level ?: run { tracked.clear(); return }
-        val it = tracked.entries.iterator()
-        while (it.hasNext()) {
-            val (id, s) = it.next()
+        val iterator = tracked.entries.iterator()
+        while (iterator.hasNext()) {
+            val (id, s) = iterator.next()
             val e = level.getEntity(id)
             if (e == null || e.isRemoved) {
-                log.info("[SP-ESP] gone {} id={} last at {}", s.name, id, String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", s.x, s.y, s.z))
-                it.remove()
+                log.info("[SP-ESP] gone {} id={} last at {}", s.name, id, xyz(s.x, s.y, s.z))
+                iterator.remove()
                 continue
+            }
+            if (e.isInvisible != s.invisible) {
+                s.invisible = e.isInvisible
+                log.info("[SP-ESP] invisible={} {} id={} at {} {}", s.invisible, s.name, id, xyz(e.x, e.y, e.z), state(e))
             }
             val dx = e.x - s.x; val dy = e.y - s.y; val dz = e.z - s.z
             if (dx * dx + dy * dy + dz * dz > 6.0 * 6.0) {
-                log.info("[SP-ESP] moved {} id={} to {} item={}{}", s.name, id, where(e), describe((e as? Display.ItemDisplay)?.itemStack), extra(e))
+                log.info("[SP-ESP] moved {} id={} to {} {}", s.name, id, xyz(e.x, e.y, e.z), state(e))
                 s.x = e.x; s.y = e.y; s.z = e.z
             }
         }

@@ -48,7 +48,17 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
         val icon: String, val iconColor: Int, val title: String, val desc: String,
         val stat: String? = null, val statColor: Int = Ui.GREEN,
         val right: ((GuiGraphicsExtractor, Int, Int) -> Unit)? = null,
+        /** Not ready yet: dimmed, "Coming soon", no click. */
+        val soon: Boolean = false,
         val action: () -> Unit,
+    )
+
+    private fun extraCards(): List<Card> = listOf(
+        Card("❖", 0xFFE59BD0.toInt(), "Customizations", "Every setting you can customize, in one place",
+            "Theme: ${Theme.current.label}", Ui.GOLD,
+            action = { MenuNav.open(SettingsScreen("customize", this)) }),
+        Card("✦", 0xFFFFB627.toInt(), "Critterdex", "Coming soon", soon = true, action = {}),
+        Card("♦", 0xFF8FD16A.toInt(), "Safari Shards Data", "Coming soon", soon = true, action = {}),
     )
 
     private fun historyCards(): List<Card> {
@@ -96,7 +106,7 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
                 },
                 action = { if (single != null) single.set(!single.get()) else MenuNav.open(SettingsScreen(id, this)) })
         }
-        val rows = feature.chunked(3) + listOf(historyCards())
+        val rows = feature.chunked(3) + listOf(historyCards(), extraCards())
 
         // Two lines of description, or one if the screen is short
         fun rowH(row: List<Card>, lines: Int) = 26 + row.maxOf { minOf(lines, Ui.wrap(font, it.desc, cw - 12, lines).size) } * 10 +
@@ -127,7 +137,7 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
         val bigW = (iw - gap) * 2 / 3
         val smallW = iw - gap - bigW
         val hoverSettings = Ui.inside(mx, my, ix, y, bigW, bigH)
-        Ui.box(g, ix, y, bigW, bigH, if (hoverSettings) 0xFF26401C.toInt() else Ui.FEATURE, Ui.FEATURE_BORDER)
+        Ui.box(g, ix, y, bigW, bigH, if (hoverSettings) Ui.FEATURE_HOVER else Ui.FEATURE, Ui.FEATURE_BORDER)
         Ui.text(g, font, "⚙", ix + 10, y + 12, Ui.GREEN, 2f)
         Ui.text(g, font, "Settings", ix + 36, y + 9, Ui.WHITE, 1f, true)
         Ui.text(g, font, Ui.fit(font, "Every option of every feature, in one place", bigW - 60), ix + 36, y + 22, Ui.MUTED)
@@ -148,16 +158,16 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
             val rh = rowH(row, lines)
             row.forEachIndexed { i, c ->
                 val cx = ix + i * (cw + gap)
-                val hover = Ui.inside(mx, my, cx, y, cw, rh)
+                val hover = !c.soon && Ui.inside(mx, my, cx, y, cw, rh)
                 Ui.box(g, cx, y, cw, rh, if (hover) Ui.CARD_HOVER else Ui.CARD, if (hover) Ui.BORDER_HOVER else Ui.BORDER)
-                Ui.text(g, font, c.icon, cx + 6, y + 5, c.iconColor, 1f, true)
+                Ui.text(g, font, c.icon, cx + 6, y + 5, if (c.soon) Ui.FAINT else c.iconColor, 1f, true)
                 if (c.right != null) c.right.invoke(g, cx + cw - 5, y + 4)
-                else g.text(font, "›", cx + cw - 10, y + 5, if (hover) Ui.WHITE else Ui.GREEN, false)
-                Ui.text(g, font, Ui.fit(font, c.title, cw - 12), cx + 6, y + 16, Ui.WHITE, 1f, true)
+                else if (!c.soon) g.text(font, "›", cx + cw - 10, y + 5, if (hover) Ui.WHITE else Ui.GREEN, false)
+                Ui.text(g, font, Ui.fit(font, c.title, cw - 12), cx + 6, y + 16, if (c.soon) Ui.DIM else Ui.WHITE, 1f, true)
                 var ly = y + 28
-                for (line in Ui.wrap(font, c.desc, cw - 12, lines)) { g.text(font, line, cx + 6, ly, Ui.MUTED, false); ly += 10 }
+                for (line in Ui.wrap(font, c.desc, cw - 12, lines)) { g.text(font, line, cx + 6, ly, if (c.soon) Ui.FAINT else Ui.MUTED, false); ly += 10 }
                 c.stat?.let { Ui.text(g, font, Ui.fit(font, it, cw - 12), cx + 6, y + rh - 14, c.statColor, 1f, true) }
-                hits.add(Ui.Hit(cx, y, cw, rh, c.action))
+                if (!c.soon) hits.add(Ui.Hit(cx, y, cw, rh, c.action))
             }
             y += rh + gap
         }

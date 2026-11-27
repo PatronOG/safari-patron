@@ -120,8 +120,13 @@ object FloorDrops {
             val (x, y, z) = drop.point.block
             out.box(AABB(x.toDouble(), y + 1.01, z.toDouble(), x + 1.0, y + 1.01, z + 1.0), color)
             // Like Scrappy's food: the item floats above the drop, facing the camera
-            if (s.floorDropContents && kind != null && kind != DropKind.REWARD)
-                out.billboard(Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, kind.texture), Vec3(x + .5, y + 1.3, z + .5))
+            if (s.floorDropContents && kind != null && kind != DropKind.REWARD) {
+                val range = s.floorHologramWallRange.toDouble()
+                val near = drop.point.distanceSquared(DropPoint(player.x, player.y, player.z)) <= range * range
+                val wallAlpha = if (s.floorHologramWalls && near) s.floorHologramWallOpacity * 255 / 100 else 0
+                out.billboard(Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, kind.texture), Vec3(x + .5, y + 1.3, z + .5),
+                    wallAlpha = wallAlpha, outline = if (s.floorHologramOutline) color else 0)
+            }
         }
     }
 }

@@ -6,36 +6,44 @@ import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 import safaripatron.SafariPatron
 
-/** Safari Patron menu palette and small drawing helpers (forest green + gold). */
+/** Safari Patron menu palette (forest green + gold, recolored by the menu [Theme]) and small drawing helpers. */
 object Ui {
-    const val WINDOW = 0xF212170F.toInt()
-    const val CARD = 0xFF1A2115.toInt()
-    const val CARD_HOVER = 0xFF212B1B.toInt()
-    const val BORDER = 0xFF33402B.toInt()
-    const val BORDER_HOVER = 0xFF5A7048.toInt()
-    const val HEADER = 0xFF1B2416.toInt()
-    const val HEADER_BORDER = 0xFF2F4A22.toInt()
-    const val FEATURE = 0xFF1F3317.toInt()
-    const val FEATURE_BORDER = 0xFF5FA63A.toInt()
-    const val DIVIDER = 0xFF26301F.toInt()
-    const val SELECTED = 0xFF24371A.toInt()
+    val WINDOW get() = Theme.current.tint(0xF212170F.toInt())
+    val CARD get() = Theme.current.tint(0xFF1A2115.toInt())
+    val CARD_HOVER get() = Theme.current.tint(0xFF212B1B.toInt())
+    val BORDER get() = Theme.current.tint(0xFF33402B.toInt())
+    val BORDER_HOVER get() = Theme.current.tint(0xFF5A7048.toInt())
+    val HEADER get() = Theme.current.tint(0xFF1B2416.toInt())
+    val HEADER_BORDER get() = Theme.current.tint(0xFF2F4A22.toInt())
+    val FEATURE get() = Theme.current.tint(0xFF1F3317.toInt())
+    val FEATURE_BORDER get() = Theme.current.tint(0xFF5FA63A.toInt())
+    val DIVIDER get() = Theme.current.tint(0xFF26301F.toInt())
+    val SELECTED get() = Theme.current.tint(0xFF24371A.toInt())
 
     const val WHITE = 0xFFFFFFFF.toInt()
-    const val TEXT = 0xFFE8EFE0.toInt()
-    const val MUTED = 0xFFA9B8A0.toInt()
-    const val DIM = 0xFF8F9A88.toInt()
-    const val FAINT = 0xFF6F7F66.toInt()
-    const val GREEN = 0xFF8FD16A.toInt()
-    const val GOLD = 0xFFE3C35A.toInt()
+    val TEXT get() = Theme.current.tint(0xFFE8EFE0.toInt())
+    val MUTED get() = Theme.current.tint(0xFFA9B8A0.toInt())
+    val DIM get() = Theme.current.tint(0xFF8F9A88.toInt())
+    val FAINT get() = Theme.current.tint(0xFF6F7F66.toInt())
+    val GREEN get() = Theme.current.tint(0xFF8FD16A.toInt())
+    val GOLD get() = Theme.current.gold
 
     const val PILL_GOLD = 0xFFC9A43A.toInt()
     const val PILL_GOLD_TEXT = 0xFF2A1F05.toInt()
-    const val PILL_ON = 0xFF2B4A1D.toInt()
-    const val PILL_ON_TEXT = 0xFF9FE07A.toInt()
-    const val PILL_OFF = 0xFF2A2F27.toInt()
-    const val PILL_OFF_TEXT = DIM
-    const val SWITCH_ON = 0xFF5FA63A.toInt()
-    const val SWITCH_OFF = 0xFF3A4234.toInt()
+    val PILL_ON get() = Theme.current.tint(0xFF2B4A1D.toInt())
+    val PILL_ON_TEXT get() = Theme.current.tint(0xFF9FE07A.toInt())
+    val PILL_OFF get() = Theme.current.tint(0xFF2A2F27.toInt())
+    val PILL_OFF_TEXT get() = DIM
+    val SWITCH_ON get() = Theme.current.tint(0xFF5FA63A.toInt())
+    val SWITCH_OFF get() = Theme.current.tint(0xFF3A4234.toInt())
+
+    /** Smaller backgrounds that used to be written out in the screens. */
+    val FEATURE_HOVER get() = Theme.current.tint(0xFF26401C.toInt())
+    val INPUT get() = Theme.current.tint(0xFF0F140C.toInt())
+    val POPUP get() = Theme.current.tint(0xFF10160D.toInt())
+    val INSET get() = Theme.current.tint(0xFF161C12.toInt())
+    val TRACK get() = Theme.current.tint(0xFF2A3324.toInt())
+    val SOON get() = Theme.current.tint(0xFF4F5C48.toInt())
 
     private val LOGO = Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, "textures/gui/logo.png")
 

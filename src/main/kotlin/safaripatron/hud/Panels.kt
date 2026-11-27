@@ -14,7 +14,7 @@ object Panels {
     private const val GAP = 4
     private const val LABEL_W = 52
     private const val BAR_W = 60
-    private const val BG = 0x90000000.toInt()
+    private val BG get() = background()
     private const val TITLE = 0xFFFFFF55.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val GRAY = 0xFFAAAAAA.toInt()

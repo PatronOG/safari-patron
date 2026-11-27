@@ -62,7 +62,7 @@ object AchievementToasts : HudElement {
             fun c(rgb: Int) = (alpha shl 24) or (rgb and 0xFFFFFF)
             val bw = boxW(t)
             val x0 = (w - bw) / 2
-            g.fill(x0, top, x0 + bw, top + boxH, ((a * 0xC8).toInt() shl 24) or 0x0C100A)
+            g.fill(x0, top, x0 + bw, top + boxH, ((a * safaripatron.hud.backgroundAlpha(0xC8)).toInt() shl 24) or 0x0C100A)
             g.fill(x0, top, x0 + 3, top + boxH, c(t.color))
             g.fill(x0 + 3, top, x0 + bw, top + 1, c(t.color))
             g.fill(x0 + 3, top + boxH - 1, x0 + bw, top + boxH, c(t.color))

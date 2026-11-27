@@ -210,10 +210,16 @@ object SettingsModel {
         Category("chat", "Chat prefix", "✎", 0xFF8FD16A.toInt(), "Gradient styles", null) {
             Brand.Style.entries.map { Prefix(it) }
         },
-        Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move and resize", null) {
+        Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move, resize, extra panels", null) {
             listOf(
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
                 Action("Reset all panels", "Back to default places", "Reset", confirm = true) { safaripatron.hud.Hud.resetAll() },
+                Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
+                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
+                toggle("Safari Entry Cooldown", "30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
+                toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it },
+                toggle("Biome Splits", "Each biome's time as soon as it is done", { s.biomeSplitsHud }) { s.biomeSplitsHud = it },
+                toggle("Compare Splits to PB", "Green when faster than your PB, red when slower", { s.biomeSplitsCompare }) { s.biomeSplitsCompare = it },
             )
         },
         Category("commands", "Commands", "☰", 0xFFCFDAC6.toInt(), "All /sp commands", null) {

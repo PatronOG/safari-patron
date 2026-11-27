@@ -1,0 +1,140 @@
+package safaripatron.hud
+
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.sounds.SoundEvents
+import safaripatron.config.Config
+import safaripatron.config.Settings
+import safaripatron.data.Biome
+import safaripatron.safari.Run
+import safaripatron.safari.Safari
+
+/** Alpha (0..255) of a panel background, from the Panel Background Opacity setting. [base] = the alpha at the default 55%. */
+fun backgroundAlpha(base: Int = 0x90): Int =
+    (base * Config.s.panelOpacity.coerceIn(0, 100) / 55.0).toInt().coerceIn(0, 255)
+
+/** Black panel background with the chosen opacity. */
+fun background(): Int = backgroundAlpha() shl 24
+
+/** The 30 second wait after "... entered Critter Safari!" before the next entry. */
+object EntryCooldown {
+    const val LENGTH_MS = 30_000L
+    /** "Ready!" stays on the panel this long after the wait is over. */
+    const val READY_MS = 3_000L
+
+    var startedAt = 0L
+        private set
+    private var dinged = true
+
+    fun start() {
+        startedAt = System.currentTimeMillis()
+        dinged = false
+    }
+
+    /** Milliseconds left, 0 when over; null = no cooldown at all. */
+    fun leftMs(now: Long = System.currentTimeMillis()): Long? {
+        if (startedAt <= 0L) return null
+        val passed = now - startedAt
+        if (passed > LENGTH_MS + READY_MS || passed < 0) return null
+        return (LENGTH_MS - passed).coerceAtLeast(0L)
+    }
+
+    fun tick(client: Minecraft) {
+        if (dinged || startedAt <= 0L) return
+        if (System.currentTimeMillis() - startedAt < LENGTH_MS) return
+        dinged = true
+        if (Config.s.entryCooldownSound)
+            client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.5f, 1f))
+    }
+}
+
+private const val PAD = 4
+private const val LINE = 10
+private const val WHITE = 0xFFFFFFFF.toInt()
+private const val GRAY = 0xFF777777.toInt()
+private const val GOLD = 0xFFFFCC66.toInt()
+private const val GREEN = 0xFF55FF55.toInt()
+private const val RED = 0xFFFF5555.toInt()
+
+/** Safari Entry Cooldown: 23.4s, then Ready! for a moment. */
+object EntryCooldownElement : HudElement {
+    override val name = "Entry cooldown panel"
+    override val pos get() = Config.s.entryCooldownPanel
+    override val defaultPos get() = Settings.DEFAULT_ENTRY_COOLDOWN
+    override val centered get() = true
+    override fun visible() = Config.s.entryCooldownHud && EntryCooldown.leftMs() != null
+
+    override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
+        val left = if (preview && !visible()) 23_400L else EntryCooldown.leftMs() ?: 0L
+        val title = "Safari Entry Cooldown"
+        val value = if (left <= 0L) "Ready!" else String.format(java.util.Locale.ROOT, "%.1fs", left / 1000.0)
+        val w = PAD + maxOf(font.width(title), font.width("00.0s"), font.width("Ready!")) + PAD
+        val h = PAD + LINE + LINE + PAD
+        if (g == null) return Panels.Size(w, h)
+        g.fill(0, 0, w, h, background())
+        g.text(font, title, (w - font.width(title)) / 2, PAD, GOLD, true)
+        g.text(font, value, (w - font.width(value)) / 2, PAD + LINE, if (left <= 0L) GREEN else WHITE, true)
+        return Panels.Size(w, h)
+    }
+}
+
+/** Each biome's time as soon as it is done, empty (–:––.–) until then. */
+object BiomeSplitsElement : HudElement {
+    override val name = "Biome splits panel"
+    override val pos get() = Config.s.splitsPanel
+    override val defaultPos get() = Settings.DEFAULT_SPLITS
+    override fun visible() = Config.s.biomeSplitsHud && Safari.inSafari && (Run.running || Run.finalMs > 0)
+
+    private const val EMPTY = "-:--.-"
+
+    private class Row(val label: String, val color: Int, val ms: Long?, val pb: Long?)
+
+    private fun rows(preview: Boolean): List<Row> {
+        if (preview && !visible()) return listOf(
+            Row("Forest", Biome.FOREST.color, 151_400, 148_200),
+            Row("Cavern", Biome.CAVERN.color, 203_900, 210_000),
+            Row("Icy", Biome.ICY.color, null, null),
+            Row("Haunted", Biome.HAUNTED.color, null, null),
+            Row("Everything", GOLD, null, null),
+        )
+        val pb = Run.pbAtStart
+        val list = Biome.entries.map { Row(it.label, it.color, Run.doneMs[it.name], pb["biome:${it.name}"]) }
+        val all = Run.doneMs["all"]
+        return list + Row("Everything", GOLD, all, pb["all"])
+    }
+
+    private fun delta(ms: Long, pb: Long): Pair<String, Int> {
+        val d = ms - pb
+        val text = (if (d < 0) "-" else "+") + String.format(java.util.Locale.ROOT, "%.1f", kotlin.math.abs(d) / 1000.0)
+        return text to if (d < 0) GREEN else RED
+    }
+
+    override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
+        val title = "Biome Splits"
+        val list = rows(preview)
+        val compare = Config.s.biomeSplitsCompare
+        val labelW = list.maxOf { font.width(it.label) }
+        val timeW = maxOf(font.width("0:00:00.0"), font.width(EMPTY))
+        val deltaW = if (compare) font.width(" +00.0") else 0
+        val w = maxOf(PAD + font.width(title) + PAD, PAD + labelW + 8 + timeW + deltaW + PAD)
+        val h = PAD + LINE + list.size * LINE + PAD
+        if (g == null) return Panels.Size(w, h)
+        g.fill(0, 0, w, h, background())
+        g.text(font, title, PAD, PAD, GOLD, true)
+        var y = PAD + LINE
+        for (r in list) {
+            g.text(font, r.label, PAD, y, r.color, true)
+            val time = r.ms?.let { Run.timeTenths(it) } ?: EMPTY
+            val right = w - PAD - deltaW
+            g.text(font, time, right - font.width(time), y, if (r.ms != null) WHITE else GRAY, true)
+            if (compare && r.ms != null && r.pb != null) {
+                val (t, c) = delta(r.ms, r.pb)
+                g.text(font, t, w - PAD - font.width(t), y, c, true)
+            }
+            y += LINE
+        }
+        return Panels.Size(w, h)
+    }
+}

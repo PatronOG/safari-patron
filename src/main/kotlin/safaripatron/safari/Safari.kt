@@ -153,7 +153,10 @@ object Safari {
                     Run.record(event.player, event.critter)
                 }
             }
-            is ChatParser.Entered -> { entryArmedAt = System.currentTimeMillis(); Party.request() }
+            is ChatParser.Entered -> {
+                entryArmedAt = System.currentTimeMillis(); Party.request()
+                safaripatron.hud.EntryCooldown.start()
+            }
             is ChatParser.Hotspot -> {
                 val name = event.biome.lowercase().replaceFirstChar { it.uppercase() }
                 safaripatron.party.HotspotAssign.onOwnHotspot(name, selfName)

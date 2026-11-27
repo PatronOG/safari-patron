@@ -121,9 +121,16 @@ object FloorDrops {
             out.box(AABB(x.toDouble(), y + 1.01, z.toDouble(), x + 1.0, y + 1.01, z + 1.0), color)
             // Like Scrappy's food: the item floats above the drop, facing the camera
             if (s.floorDropContents && kind != null && kind != DropKind.REWARD) {
-                val wallAlpha = if (s.floorHologramWalls) s.floorHologramWallOpacity * 255 / 100 else 0
-                out.billboard(Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, kind.texture), Vec3(x + .5, y + 1.3, z + .5),
-                    wallAlpha = wallAlpha)
+                val picture = s.floorDropDisplay != "name"
+                val name = s.floorDropDisplay != "hologram"
+                if (picture) {
+                    val wallAlpha = if (s.floorHologramWalls) s.floorHologramWallOpacity * 255 / 100 else 0
+                    out.billboard(Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, kind.texture), Vec3(x + .5, y + 1.3, z + .5),
+                        wallAlpha = wallAlpha)
+                }
+                // The name right under the picture, or where the picture would be
+                if (name) out.label(kind.label, Vec3(x + .5, if (picture) y + 1.25 else y + 1.55, z + .5), color,
+                    seeThrough = s.floorHologramWalls)
             }
         }
     }

@@ -226,6 +226,8 @@ class Settings {
     var shardPanelModes: MutableMap<String, String> = HashMap()
     var shardPanelCustom: MutableSet<String> = linkedSetOf()
     var shardPanelPos = PanelPos(0.83f, 0.62f)
+    /** What marks a known floor drop: "hologram" (item picture), "name" (item name), "both". */
+    var floorDropDisplay = "hologram"
     /** Floor drop holograms also show through walls, fainter while hidden. */
     var floorHologramWalls = true
     /** How strong a hidden hologram is, 10..100 percent. */
@@ -299,6 +301,7 @@ object Config {
             if (s.menuTheme == null) s.menuTheme = "safari"
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
             if (s.shardPanelModes == null) s.shardPanelModes = HashMap()
+            if (s.floorDropDisplay !in setOf("hologram", "name", "both")) s.floorDropDisplay = "hologram"
             // The single Top Shards switch became a choice per biome
             if (s.shardPanelTop == false) for (b in safaripatron.data.Biome.entries)
                 if (b.critters.any { it.name in s.shardPanelCustom }) s.shardPanelModes[b.name] = "custom"

@@ -216,6 +216,22 @@ class Settings {
     /** Splits also show + / − against the PB from the start of the run. */
     var biomeSplitsCompare = false
     var splitsPanel = PanelPos(0.22f, 0.28f)
+    /** Colors of every menu screen: safari, gold, emerald, sunset, aurora. */
+    var menuTheme = "safari"
+    /** The current biome's best shards and how many of each critter are in render right now. */
+    var shardPanel = true
+    /** true = the 5 shards /sp topshards ranks highest; false = only [shardPanelCustom]. */
+    var shardPanelTop = true
+    var shardPanelCustom: MutableSet<String> = linkedSetOf()
+    var shardPanelPos = PanelPos(0.83f, 0.62f)
+    /** Floor drop holograms also show through walls, fainter while hidden. */
+    var floorHologramWalls = true
+    /** How strong a hidden hologram is, 10..100 percent. */
+    var floorHologramWallOpacity = 50
+    /** A frame in the drop's color around each hologram. */
+    var floorHologramOutline = false
+    /** Holograms are seen through walls only this close, in blocks (16..128). */
+    var floorHologramWallRange = 64
 
     /** 1 = centered panels store their center x (not their left edge). */
     var hudVersion = 0
@@ -236,6 +252,7 @@ class Settings {
         val DEFAULT_TOTAL_PROFIT = PanelPos(0.167f, 0.262f)
         val DEFAULT_ENTRY_COOLDOWN = PanelPos(-1f, 0.20f)
         val DEFAULT_SPLITS = PanelPos(0.22f, 0.28f)
+        val DEFAULT_SHARDS = PanelPos(0.83f, 0.62f)
     }
 }
 
@@ -279,6 +296,11 @@ object Config {
             if (s.entryCooldownPanel == null) s.entryCooldownPanel = Settings.DEFAULT_ENTRY_COOLDOWN.copy()
             if (s.splitsPanel == null) s.splitsPanel = Settings.DEFAULT_SPLITS.copy()
             s.panelOpacity = s.panelOpacity.coerceIn(0, 100)
+            if (s.shardPanelPos == null) s.shardPanelPos = Settings.DEFAULT_SHARDS.copy()
+            if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()
+            if (s.menuTheme == null) s.menuTheme = "safari"
+            s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(10, 100)
+            s.floorHologramWallRange = s.floorHologramWallRange.coerceIn(16, 128)
             // The Cavern Gem Helper switch and its action are now one setting
             if (s.cavernGemPlacer == false) s.cavernGemMode = "off"
             s.cavernGemPlacer = null
@@ -296,7 +318,7 @@ object Config {
             // "Prefire spots" was split into Wumpa Skip Helper and Doomspiral Timer
             if (!s.prefireSpots) { s.wumpaSkip = false; s.doomspiralTimer = false; s.prefireSpots = true }
         }
-        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel)) {
+        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos)) {
             if (p.scale !in 0.5f..2f) p.scale = 1f
         }
         // 1.0.1: the sparkling panel is now anchored by its center; a moved one goes back to default once

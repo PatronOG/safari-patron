@@ -83,6 +83,12 @@ object SettingsModel {
                 toggle("Critter ESP", "Boxes around critters", { s.esp }) { s.esp = it },
                 toggle("Floor Drops", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
                 toggle("Floor Drop Holograms", "The predicted item floats above the drop. Red: contents not worked out yet", { s.floorDropContents }) { s.floorDropContents = it },
+                toggle("Holograms Through Walls", "Floor drop holograms also show behind walls, fainter while hidden", { s.floorHologramWalls }) { s.floorHologramWalls = it },
+                Stepper("Through-Wall Opacity", "How strong a hologram behind a wall is", 1, 10,
+                    { "${it * 10}%" }, { s.floorHologramWallOpacity / 10 }) { s.floorHologramWallOpacity = it * 10; Config.save() },
+                Stepper("Through-Wall Range", "Holograms show through walls only this close", 1, 8,
+                    { "${it * 16} blocks" }, { s.floorHologramWallRange / 16 }) { s.floorHologramWallRange = it * 16; Config.save() },
+                toggle("Hologram Outline", "A frame in the drop's color around each hologram", { s.floorHologramOutline }) { s.floorHologramOutline = it },
                 toggle("Needed Resource Priority", "Drops you still need for the run are purple, the rest green", { s.floorResourcePriority }) { s.floorResourcePriority = it },
                 toggle("Reward Floor Drops", "Show the combined XP / Essence / Shard category", { s.floorRewardDrops }) { s.floorRewardDrops = it },
                 toggle("Forest Food Drops Only", "In Forest, show predicted bird food and unknown drops", { s.floorFoodOnly }) { s.floorFoodOnly = it },
@@ -184,6 +190,19 @@ object SettingsModel {
                 toggle("Profit Tracker", "Shards, feathers, essence, dyes", { s.profitTracker }) { s.profitTracker = it },
                 toggle("Total Profit Panel", "All-time, outside the Safari", { s.totalProfitHud }) { s.totalProfitHud = it },
                 toggle("Session Profit Panel", "Shown in the Safari", { s.profitHud }) { s.profitHud = it },
+                toggle("Best Shards Panel", "The biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
+                toggle("Top Shards", "The 5 best shards of the biome, like /sp topshards. Turns off your own picks", { s.shardPanelTop }) {
+                    s.shardPanelTop = it
+                    if (it) s.shardPanelCustom.clear()
+                },
+            ) + safaripatron.data.Biome.entries.map { biome ->
+                Multi("${biome.label} Shards", "Your own picks for the panel. Turns off Top Shards", biome.critters.map { c ->
+                    option(c.name, { !s.shardPanelTop && c.name in s.shardPanelCustom }) { on ->
+                        if (on) { s.shardPanelCustom.add(c.name); s.shardPanelTop = false }
+                        else { s.shardPanelCustom.remove(c.name); if (s.shardPanelCustom.isEmpty()) s.shardPanelTop = true }
+                    }
+                })
+            } + listOf(
                 choice("Total Panel Shows", "Never inside the Safari", listOf("entrance", "all"),
                     { if (it == "entrance") "Critter Safari Entrance" else "All Places" },
                     { s.totalProfitWhere }) { s.totalProfitWhere = it },
@@ -207,6 +226,14 @@ object SettingsModel {
                 toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it },
             )
         },
+        Category("customize", "Customizations", "❖", 0xFFE59BD0.toInt(), "Theme, colors and looks", null) {
+            listOf(
+                choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
+                    { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
+                Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
+                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
+            )
+        },
         Category("chat", "Chat prefix", "✎", 0xFF8FD16A.toInt(), "Gradient styles", null) {
             Brand.Style.entries.map { Prefix(it) }
         },
@@ -214,8 +241,6 @@ object SettingsModel {
             listOf(
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
                 Action("Reset all panels", "Back to default places", "Reset", confirm = true) { safaripatron.hud.Hud.resetAll() },
-                Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
-                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
                 toggle("Safari Entry Cooldown", "30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
                 toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it },
                 toggle("Biome Splits", "Each biome's time as soon as it is done", { s.biomeSplitsHud }) { s.biomeSplitsHud = it },

@@ -17,6 +17,7 @@ object Esp {
 
     fun tick(client: Minecraft) {
         CritterId.tick()
+        EspDebug.tick(client)
         safaripatron.resources.FloorDrops.tick(client)
     }
 

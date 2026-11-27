@@ -132,7 +132,8 @@ object CritterId {
     private fun isFloorDrop(e: Entity) = e is Display.ItemDisplay && e.itemStack.`is`(Items.STRING)
 
     // ---- Önbellek: pozitif sonuçlar kalıcı, negatifler 2 sn'de bir yeniden denenir (kafa sonradan takılabilir) ----
-    private class Entry(val identity: Int, val critter: Critter?, val tick: Long)
+    /** [stack] = the held item of a display critter when it was identified; a new item means look again. */
+    private class Entry(val identity: Int, val critter: Critter?, val tick: Long, val stack: ItemStack?)
     private val cache = HashMap<Int, Entry>()
     private var tick = 0L
 
@@ -150,7 +151,14 @@ object CritterId {
     fun identify(e: Entity): Critter? {
         if (e.isRemoved || isFloorDrop(e)) return null
         val id = System.identityHashCode(e)
-        cache[e.id]?.let { if (it.identity == id && (it.critter != null || tick - it.tick < 40)) return it.critter }
+        val stack = (e as? Display.ItemDisplay)?.itemStack
+        cache[e.id]?.let {
+            // A display critter (Flitter, Mantis Shrimp, Gimmiegold...) whose item changed is looked at again,
+            // e.g. once it has gone into a capsule
+            val sameItem = stack == null || it.stack === stack
+            if (it.identity == id && sameItem && (it.critter != null || tick - it.tick < 40)) return it.critter
+            if (it.critter != null && !sameItem) EspDebug.itemChanged(e, it.critter.name, stack)
+        }
         val biome = Critters.biomeAt(e.x, e.z)
         val name = when (biome) {
             Biome.FOREST -> forest(e)
@@ -160,7 +168,8 @@ object CritterId {
             null -> null
         }
         val critter = name?.let { Critters.named(it) }
-        cache[e.id] = Entry(id, critter, tick)
+        cache[e.id] = Entry(id, critter, tick, stack)
+        if (critter != null) EspDebug.seen(e, critter.name)
         return critter
     }
 

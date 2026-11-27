@@ -100,7 +100,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
         hits.add(Ui.Hit(x0 + 6, y0 + 6, 40, 14) { onClose() })
         Ui.text(g, font, "Settings", x0 + 54, y0 + 7, Ui.WHITE, 1.2f)
         val sx = x0 + w - 128
-        Ui.box(g, sx, y0 + 5, 120, 16, 0xFF0F140C.toInt(), Ui.BORDER)
+        Ui.box(g, sx, y0 + 5, 120, 16, Ui.INPUT, Ui.BORDER)
         if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search settings", sx + 6, y0 + 9, Ui.FAINT, false)
 
         // Left: categories
@@ -179,14 +179,14 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
         val px = a[0] + a[2] - pw
         val py = if (a[1] + a[3] + 1 + ph <= bottom) a[1] + a[3] + 1 else a[1] - ph - 1
         popupRect = intArrayOf(px, py, pw, ph)
-        Ui.box(g, px, py, pw, ph, 0xFF10160D.toInt(), Ui.FEATURE_BORDER)
+        Ui.box(g, px, py, pw, ph, Ui.POPUP, Ui.FEATURE_BORDER)
         multi.options.forEachIndexed { i, o ->
             val oy = py + 2 + i * optH
             val on = o.get()
             val hover = Ui.inside(mx, my, px + 1, oy, pw - 2, optH)
             if (hover) g.fill(px + 1, oy, px + pw - 1, oy + optH, Ui.CARD_HOVER)
             // Check box
-            Ui.box(g, px + 5, oy + 3, 8, 8, if (on) Ui.SWITCH_ON else 0xFF0F140C.toInt(), if (on) Ui.SWITCH_ON else Ui.BORDER_HOVER)
+            Ui.box(g, px + 5, oy + 3, 8, 8, if (on) Ui.SWITCH_ON else Ui.INPUT, if (on) Ui.SWITCH_ON else Ui.BORDER_HOVER)
             if (on) g.text(font, if (multi.single) "●" else "✔", px + 5, oy + 3, Ui.WHITE, false)
             g.text(font, o.label, px + 18, oy + 3, if (on) Ui.WHITE else Ui.DIM, false)
             hits.add(Ui.Hit(px + 1, oy, pw - 2, optH) {
@@ -267,7 +267,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
                     Ui.box(g, bx, ry + 6, bw, 14, if (hover) 0xFF5A1E1E.toInt() else 0xFF3A1616.toInt(), 0xFFE05555.toInt())
                     g.text(font, label, bx + 6, ry + 9, 0xFFFF8080.toInt(), false)
                 } else {
-                    Ui.box(g, bx, ry + 6, bw, 14, if (hover) 0xFF26401C.toInt() else Ui.CARD, Ui.FEATURE_BORDER)
+                    Ui.box(g, bx, ry + 6, bw, 14, if (hover) Ui.FEATURE_HOVER else Ui.CARD, Ui.FEATURE_BORDER)
                     g.text(font, label, bx + 6, ry + 9, Ui.PILL_ON_TEXT, false)
                 }
                 hit {
@@ -295,7 +295,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
                 val tw = rw - bw - 30
                 g.text(font, Ui.fit(font, item.name, tw), rx + 10, ry + 5, Ui.WHITE, false)
                 drawDesc()
-                Ui.box(g, bx, ry + 6, bw, 14, if (open || hover) 0xFF26401C.toInt() else Ui.CARD, if (open) Ui.GREEN else Ui.FEATURE_BORDER)
+                Ui.box(g, bx, ry + 6, bw, 14, if (open || hover) Ui.FEATURE_HOVER else Ui.CARD, if (open) Ui.GREEN else Ui.FEATURE_BORDER)
                 g.text(font, label, bx + 6, ry + 9, Ui.PILL_ON_TEXT, false)
                 g.text(font, arrow, bx + bw - 6 - font.width(arrow), ry + 9, Ui.PILL_ON_TEXT, false)
                 if (open && ry + 6 >= clipTop && ry + 20 <= clipBottom) multiAnchor = intArrayOf(bx, ry + 6, bw, 14)
@@ -309,7 +309,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
                 val tw = rw - bw - 30
                 g.text(font, Ui.fit(font, item.name, tw), rx + 10, ry + 5, Ui.WHITE, false)
                 drawDesc()
-                Ui.box(g, bx, ry + 6, bw, 14, 0xFF0F140C.toInt(), if (editing) Ui.GREEN else Ui.FEATURE_BORDER)
+                Ui.box(g, bx, ry + 6, bw, 14, Ui.INPUT, if (editing) Ui.GREEN else Ui.FEATURE_BORDER)
                 val inView = ry + 6 >= clipTop && ry + 20 <= clipBottom
                 if (editing && inView) {
                     editingSeen = true
@@ -332,12 +332,12 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
                 /** One of the − / + buttons; dimmed at the end of the range. */
                 fun button(x: Int, label: String, enabled: Boolean, delta: Int) {
                     val over = enabled && Ui.inside(mx, my, x, by, 14, 14)
-                    Ui.box(g, x, by, 14, 14, if (over) 0xFF26401C.toInt() else Ui.CARD, if (enabled) Ui.FEATURE_BORDER else Ui.FAINT)
+                    Ui.box(g, x, by, 14, 14, if (over) Ui.FEATURE_HOVER else Ui.CARD, if (enabled) Ui.FEATURE_BORDER else Ui.FAINT)
                     g.text(font, label, x + 7 - font.width(label) / 2, by + 3, if (enabled) Ui.PILL_ON_TEXT else Ui.FAINT, false)
                     if (enabled && inView) hits.add(Ui.Hit(x, by, 14, 14) { item.set((v + delta).coerceIn(item.min, item.max)) })
                 }
                 val vw = STEPPER_W - 32
-                Ui.box(g, bx + 16, by, vw, 14, 0xFF0F140C.toInt(), Ui.FEATURE_BORDER)
+                Ui.box(g, bx + 16, by, vw, 14, Ui.INPUT, Ui.FEATURE_BORDER)
                 val label = item.format(v)
                 g.text(font, label, bx + 16 + (vw - font.width(label)) / 2, by + 3, Ui.WHITE, false)
                 button(bx, "-", v > item.min, -1)
@@ -349,7 +349,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
                 val key = "${row.category.id}:${item.name}"
                 val waiting = listening == key
                 val bx = rx + rw - KEY_W - 12
-                Ui.box(g, bx, ry + 6, KEY_W, 14, if (waiting || hover) 0xFF26401C.toInt() else Ui.CARD, if (waiting) Ui.GREEN else Ui.FEATURE_BORDER)
+                Ui.box(g, bx, ry + 6, KEY_W, 14, if (waiting || hover) Ui.FEATURE_HOVER else Ui.CARD, if (waiting) Ui.GREEN else Ui.FEATURE_BORDER)
                 val label = if (waiting) "Press a key..." else Ui.fit(font, safaripatron.input.Keys.label(item.get()).string, KEY_W - 10)
                 g.text(font, label, bx + (KEY_W - font.width(label)) / 2, ry + 9, if (waiting) Ui.WHITE else Ui.PILL_ON_TEXT, false)
                 hit { if (waiting) stopListening() else { listening = key; listeningSet = item.set } }

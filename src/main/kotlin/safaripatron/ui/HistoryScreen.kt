@@ -119,7 +119,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
             g.text(font, label, tx, y + 6, when { on -> Ui.WHITE; target == null -> Ui.FAINT; hover -> Ui.TEXT; else -> Ui.MUTED }, false)
             if (on) g.fill(tx, y + 16, tx + tw, y + 17, Ui.GREEN)
             if (target != null) hits.add(Ui.Hit(tx - 2, y + 2, tw + 4, 16) { tab = target })
-            tx += tw + if (target == null) { g.text(font, "soon", tx + tw + 3, y + 6, 0xFF4F5C48.toInt(), false); font.width("soon") + 13 } else 10
+            tx += tw + if (target == null) { g.text(font, "soon", tx + tw + 3, y + 6, Ui.SOON, false); font.width("soon") + 13 } else 10
         }
         // Which price the History and Stats tabs show (starts at the Price setting; achievements use Sell Offer)
         if (tab != Tab.ACHIEVEMENTS) {
@@ -216,7 +216,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
     }
 
     private fun drawList(g: GuiGraphicsExtractor, mx: Int, my: Int, x: Int, y: Int, w: Int, h: Int) {
-        Ui.box(g, x, y, w, h, 0xFF161C12.toInt(), Ui.DIVIDER)
+        Ui.box(g, x, y, w, h, Ui.INSET, Ui.DIVIDER)
         layoutColumns(w)
         headers.forEachIndexed { i, t -> if (cols[i] < w - 8) g.text(font, t, x + cols[i], y + 3, Ui.DIM, false) }
         g.fill(x + 1, y + 13, x + w - 1, y + 14, Ui.DIVIDER)
@@ -247,7 +247,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
                 val done = doneBiomes(r)
                 Biome.entries.forEachIndexed { b, biome ->
                     val bx = x + cols[3] + b * 9
-                    g.fill(bx, ty + 2, bx + 7, ty + 5, if (biome in done) biome.color else 0xFF2A3324.toInt())
+                    g.fill(bx, ty + 2, bx + 7, ty + 5, if (biome in done) biome.color else Ui.TRACK)
                 }
             }
             col(4, "${r.mine}/${Critters.TOTAL}", 0xFF8FE8E8.toInt())
@@ -539,7 +539,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         for (k in 0..2) {
             val v = lo + (hi - lo) * k / 2
             val yy = py(v)
-            g.fill(gx, yy, gx + gw, yy + 1, 0xFF26301F.toInt())
+            g.fill(gx, yy, gx + gw, yy + 1, Ui.DIVIDER)
             Ui.text(g, font, Run.time(v.toLong()), x + 4, yy - 3, Ui.FAINT, 0.75f)
         }
         val avg = pts.map { it.ms }.average()
@@ -582,7 +582,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         // All-time average profit per run (all saved runs, not only these 30)
         val avg = History.totals.averageValue(sellOffer).takeIf { !it.isNaN() } ?: 0.0
         val cap = maxOf(median * 3, avg * 1.6, sorted.first().coerceAtLeast(1.0), 1.0)
-        g.fill(gx, gy + gh, gx + gw, gy + gh + 1, 0xFF26301F.toInt())
+        g.fill(gx, gy + gh, gx + gw, gy + gh + 1, Ui.DIVIDER)
         g.text(font, "0", gx - 4 - font.width("0"), gy + gh - 4, Ui.FAINT, false)
         val slot = gw.toFloat() / 30
         val bw = (slot - 2).toInt().coerceAtLeast(1)
@@ -786,7 +786,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         val maxPts = Achievements.maxPoints
         val unlocked = all.count { Achievements.isUnlocked(it.id) }
         fun bar(x: Int, w: Int, frac: Double, color: Int) {
-            g.fill(x, y + 11, x + w, y + 14, 0xFF0F140C.toInt())
+            g.fill(x, y + 11, x + w, y + 14, Ui.INPUT)
             g.fill(x, y + 11, x + (w * frac.coerceIn(0.0, 1.0)).toInt(), y + 14, color)
         }
         g.text(font, "Points", ix, y, Ui.DIM, false)
@@ -893,7 +893,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
                 if (frac != null && label != null) {
                     val lw = font.width(label)
                     val bw = (cw - 18 - lw).coerceAtLeast(20)
-                    g.fill(cx + 6, ly + 2, cx + 6 + bw, ly + 6, 0xFF0F140C.toInt())
+                    g.fill(cx + 6, ly + 2, cx + 6 + bw, ly + 6, Ui.INPUT)
                     g.fill(cx + 6, ly + 2, cx + 6 + (bw * frac).toInt(), ly + 6, (0xC0 shl 24) or (a.tier.color and 0xFFFFFF))
                     g.text(font, label, cx + cw - 6 - lw, ly, Ui.DIM, false)
                 } else g.text(font, "Locked", cx + 6, ly, Ui.FAINT, false)

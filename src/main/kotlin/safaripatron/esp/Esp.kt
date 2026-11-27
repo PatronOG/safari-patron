@@ -33,7 +33,7 @@ object Esp {
         for (e in level.entitiesForRendering()) {
             if (e === player || e.distanceToSqr(player) > RANGE_SQ) continue
             val critter = CritterId.identify(e) ?: continue
-            if (critter.biome != playerBiome) continue
+            if (critter.biome != playerBiome || CritterId.hidden(e)) continue
             val emphasis = if (critter.name == "Scrappy") ScrappyFoodHints.emphasis(e) else ScrappyPriority.Emphasis.NORMAL
             if (emphasis == ScrappyPriority.Emphasis.HIDDEN) continue
             val color = when (emphasis) {

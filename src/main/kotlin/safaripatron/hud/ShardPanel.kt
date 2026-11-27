@@ -29,6 +29,7 @@ object RenderCounts {
         for (e in level.entitiesForRendering()) {
             if (e === player || e.distanceToSqr(player) > RANGE_SQ) continue
             val c = CritterId.identify(e) ?: continue
+            if (CritterId.hidden(e)) continue
             out.merge(c.name, 1, Int::plus)
         }
         counts = out
@@ -52,8 +53,11 @@ object ShardPanelElement : HudElement {
 
     private fun rows(biome: Biome): List<Row> {
         val s = Config.s
-        val names = if (s.shardPanelTop) TopShards.top(biome).map { it.name }
-            else biome.critters.map { it.name }.filter { it in s.shardPanelCustom }
+        val names = when (s.shardPanelModes[biome.name]) {
+            "none" -> emptyList()
+            "custom" -> biome.critters.map { it.name }.filter { it in s.shardPanelCustom }
+            else -> TopShards.top(biome).map { it.name }
+        }
         val counts = RenderCounts.counts
         return names.mapNotNull { n ->
             val c = Critters.named(n) ?: return@mapNotNull null

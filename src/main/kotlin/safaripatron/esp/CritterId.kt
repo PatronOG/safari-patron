@@ -152,6 +152,7 @@ object CritterId {
         if (tick % 100 == 0L) {
             val level = Minecraft.getInstance().level
             cache.entries.removeIf { level?.getEntity(it.key)?.isRemoved != false }
+            driftlingMoves.keys.removeIf { level?.getEntity(it)?.isRemoved != false }
         }
     }
 
@@ -164,7 +165,7 @@ object CritterId {
         val look = look(e)
         cache[e.id]?.let {
             val same = it.look === look
-            if (it.identity == id && same && (it.critter != null || tick - it.tick < 40)) return it.critter
+            if (it.identity == id && same && (it.critter != null || tick - it.tick < 40)) return it.critter?.takeUnless { _ -> hidden(e) }
             if (it.critter != null && !same) EspDebug.lookChanged(e, it.critter.name, look)
         }
         val biome = Critters.biomeAt(e.x, e.z)
@@ -178,6 +179,7 @@ object CritterId {
         val critter = name?.let { Critters.named(it) }
         cache[e.id] = Entry(id, critter, tick, look)
         if (critter != null) EspDebug.seen(e, critter.name)
+        if (critter != null && hidden(e)) return null
         return critter
     }
 
@@ -192,7 +194,26 @@ object CritterId {
      * A critter entity the game no longer shows: shrunk to nothing, or a display that is never drawn (view range 0).
      * Hypixel leaves these behind after a capsule, so they get no ESP box and are not counted.
      */
-    fun hidden(e: Entity): Boolean = drawnScale(e) < 0.01f || (e is Display && !e.shouldRenderAtSqrDistance(0.0))
+    fun hidden(e: Entity): Boolean =
+        drawnScale(e) < 0.01f || (e is Display && !e.shouldRenderAtSqrDistance(0.0)) || stalledDriftling(e)
+
+    /** Where each Driftling was and when it last moved (id -> x, y, z, time). */
+    private val driftlingMoves = HashMap<Int, DoubleArray>()
+    private const val DRIFTLING_STILL_MS = 2000L
+
+    /**
+     * A Driftling never stops flying; the one left behind after a capsule hangs in the air with its head still on.
+     * So a Driftling that has not moved for 2 seconds counts as gone.
+     */
+    private fun stalledDriftling(e: Entity): Boolean {
+        if (e !is ArmorStand || headTexture(e) != Tex.DRIFTLING) return false
+        val now = System.currentTimeMillis().toDouble()
+        val last = driftlingMoves[e.id]
+        if (last == null) { driftlingMoves[e.id] = doubleArrayOf(e.x, e.y, e.z, now); return false }
+        val dx = e.x - last[0]; val dy = e.y - last[1]; val dz = e.z - last[2]
+        if (dx * dx + dy * dy + dz * dz > 0.01) { last[0] = e.x; last[1] = e.y; last[2] = e.z; last[3] = now; return false }
+        return now - last[3] > DRIFTLING_STILL_MS
+    }
 
     /** ESP kutusu ve isabet hesabı için kullanılan kutu (Nebulune ile aynı ölçüler). */
     fun box(e: Entity): AABB = when {

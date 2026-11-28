@@ -41,23 +41,52 @@ object Sounds {
         ACHIEVEMENT("achievement", "Legendary Achievement", "ui.toast.challenge_complete", 1f, .8f),
     }
 
-    /** Minecraft sounds offered in the picker. */
-    val MINECRAFT = listOf(
-        "block.note_block.bell", "block.note_block.pling", "block.note_block.chime", "block.note_block.harp",
-        "block.note_block.bit", "block.note_block.xylophone", "block.note_block.iron_xylophone", "block.note_block.flute",
-        "block.note_block.cow_bell", "block.note_block.banjo", "block.note_block.guitar", "block.note_block.didgeridoo",
-        "block.bell.use", "block.amethyst_block.chime", "block.amethyst_cluster.break", "block.beacon.activate",
-        "block.beacon.power_select", "block.enchantment_table.use", "block.end_portal_frame.fill", "block.anvil.land",
-        "entity.player.levelup", "entity.experience_orb.pickup", "entity.arrow.hit_player", "entity.item.pickup",
-        "entity.firework_rocket.blast", "entity.firework_rocket.twinkle", "entity.allay.item_given", "entity.villager.yes",
-        "entity.villager.no", "entity.cat.ambient", "entity.wolf.ambient", "entity.chicken.egg",
-        "ui.toast.challenge_complete", "ui.button.click", "ui.loom.take_result", "item.trident.thunder",
-        "entity.elder_guardian.curse", "entity.ender_dragon.growl", "entity.wither.spawn", "event.raid.horn",
+    /** A Minecraft sound offered in the picker, with the name and group it is listed under. */
+    class Option(val id: String, val label: String, val group: String)
+
+    private fun group(group: String, vararg sounds: Pair<String, String>) = sounds.map { Option(it.first, it.second, group) }
+
+    /** The Minecraft sounds offered in the picker: the ones Skyblock players pick most for alerts. */
+    val MINECRAFT: List<Option> = group("Note Block",
+        "block.note_block.harp" to "Harp", "block.note_block.bell" to "Bell", "block.note_block.pling" to "Pling",
+        "block.note_block.chime" to "Chime", "block.note_block.bit" to "Bit", "block.note_block.xylophone" to "Xylophone",
+        "block.note_block.iron_xylophone" to "Iron Xylophone", "block.note_block.flute" to "Flute",
+        "block.note_block.cow_bell" to "Cow Bell", "block.note_block.banjo" to "Banjo", "block.note_block.guitar" to "Guitar",
+        "block.note_block.didgeridoo" to "Didgeridoo", "block.note_block.bass" to "Bass", "block.note_block.basedrum" to "Bass Drum",
+        "block.note_block.snare" to "Snare", "block.note_block.hat" to "Hat",
+    ) + group("Alert",
+        "entity.experience_orb.pickup" to "XP Orb", "entity.player.levelup" to "Level Up", "entity.arrow.hit_player" to "Arrow Hit",
+        "block.anvil.land" to "Anvil Land", "ui.toast.challenge_complete" to "Challenge Complete", "item.totem.use" to "Totem of Undying",
+        "entity.item.break" to "Item Break", "block.glass.break" to "Glass Break", "block.chest.open" to "Chest Open",
+        "ui.button.click" to "Button Click",
+    ) + group("Loud",
+        "entity.ender_dragon.growl" to "Ender Dragon Growl", "entity.wither.spawn" to "Wither Spawn", "entity.wither.death" to "Wither Death",
+        "entity.ghast.scream" to "Ghast Scream", "entity.lightning_bolt.thunder" to "Thunder", "entity.generic.explode" to "Explosion",
+        "event.raid.horn" to "Raid Horn", "event.mob_effect.bad_omen" to "Bad Omen", "entity.elder_guardian.curse" to "Elder Guardian Curse",
+        "entity.warden.heartbeat" to "Warden Heartbeat", "item.trident.thunder" to "Trident Thunder",
+    ) + group("Soft",
+        "block.amethyst_block.chime" to "Amethyst Chime", "block.amethyst_cluster.break" to "Amethyst Cluster",
+        "block.bell.use" to "Bell", "block.bell.resonate" to "Bell Resonate", "entity.allay.item_given" to "Allay",
+        "block.beacon.activate" to "Beacon Activate", "block.beacon.power_select" to "Beacon Power",
+        "block.respawn_anchor.charge" to "Respawn Anchor Charge", "block.enchantment_table.use" to "Enchanting Table",
+        "block.end_portal_frame.fill" to "End Portal Frame", "block.end_portal.spawn" to "End Portal Open",
+        "block.sculk_sensor.clicking" to "Sculk Clicking",
+    ) + group("Mob",
+        "entity.baby_cat.ambient" to "Kitten Meow", "entity.baby_cat.purr" to "Kitten Purr", "entity.ravager.roar" to "Ravager Roar",
+        "entity.villager.yes" to "Villager Yes", "entity.villager.no" to "Villager No", "entity.villager.trade" to "Villager Trade",
+        "entity.enderman.teleport" to "Enderman Teleport", "entity.blaze.hurt" to "Blaze Hurt", "entity.chicken.egg" to "Chicken Egg",
+        "entity.dolphin.play" to "Dolphin Play", "entity.parrot.ambient" to "Parrot", "entity.fox.screech" to "Fox Screech",
+        "entity.goat.screaming.ambient" to "Goat Scream", "entity.frog.ambient" to "Frog Croak", "entity.player.burp" to "Burp",
+    ) + group("Other",
+        "entity.firework_rocket.blast" to "Firework Blast", "entity.firework_rocket.twinkle" to "Firework Twinkle",
+        "entity.firework_rocket.launch" to "Firework Launch", "entity.fishing_bobber.splash" to "Fishing Splash",
+        "item.shield.block" to "Shield Block", "item.lodestone_compass.lock" to "Lodestone Lock",
     )
 
     /** "block.note_block.bell" -> "Note Block Bell". */
     fun pretty(id: String): String {
         if (id.startsWith("file:")) return "♪ " + id.removePrefix("file:").removeSuffix(".ogg")
+        MINECRAFT.firstOrNull { it.id == id }?.let { return if (it.group == "Note Block") "Note Block ${it.label}" else it.label }
         val parts = id.split('.').drop(1).ifEmpty { listOf(id) }
         return parts.joinToString(" ") { p -> p.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) } }
     }

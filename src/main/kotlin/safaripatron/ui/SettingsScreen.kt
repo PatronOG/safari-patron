@@ -59,8 +59,8 @@ class SettingsScreen(
     private val rowH = 26
 
     private fun layout() {
-        w = minOf(width - 20, if (tabs) 560 else 430)
-        h = minOf(height - 16, if (tabs) 300 else 270)
+        w = minOf(width - 20, if (tabs) 640 else 430)
+        h = minOf(height - 16, if (tabs) 310 else 270)
         x0 = (width - w) / 2
         y0 = ((height - h) / 2).coerceAtLeast(4)
     }
@@ -118,25 +118,26 @@ class SettingsScreen(
         val rx: Int
         val rw: Int
         if (tabs) {
-            // Tabs along the top (wrapping to a second line when they don't fit), close button on the right
+            // Title and close button, then the tabs (wrapping to a second line when they don't fit)
+            Ui.text(g, font, heading, x0 + 8, y0 + 7, Ui.WHITE, 1.2f)
             val closeX = x0 + w - 18
             val closeHover = Ui.inside(mx, my, closeX - 2, y0 + 5, 14, 14)
             g.text(font, "✕", closeX + 1, y0 + 8, if (closeHover) Ui.WHITE else Ui.MUTED, false)
             hits.add(Ui.Hit(closeX - 2, y0 + 5, 14, 14) { onClose() })
-            val gap = 4
+            val gap = 3
             val left = x0 + 8
-            val right = closeX - 6
+            val right = x0 + w - 8
             var tx = left
-            var ty = y0 + 5
+            var ty = y0 + 23
             for (c in cats) {
-                val tw = font.width(c.title) + 22
+                val tw = font.width(c.title) + 19
                 if (tx + tw > right && tx > left) { tx = left; ty += 19 }
                 val isSel = c === selected
                 val hover = Ui.inside(mx, my, tx, ty, tw, 16)
                 Ui.box(g, tx, ty, tw, 16, if (isSel) Ui.SELECTED else if (hover) Ui.CARD_HOVER else Ui.CARD,
                     if (isSel) Ui.GREEN else Ui.BORDER)
-                g.text(font, c.icon, tx + 6, ty + 4, c.iconColor, false)
-                g.text(font, c.title, tx + 16, ty + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
+                g.text(font, c.icon, tx + 5, ty + 4, c.iconColor, false)
+                g.text(font, c.title, tx + 14, ty + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
                 hits.add(Ui.Hit(tx, ty, tw, 16) { selected = c; scroll = 0; openKey = null })
                 tx += tw + gap
             }

@@ -34,6 +34,8 @@ object Sounds {
     enum class Cue(val id: String, val label: String, val sound: String?, val volume: Float, val pitch: Float) {
         SPARKLING("sparkling", "Sparkling Spotted", "entity.player.levelup", 1f, 1.6f),
         CINEMATIC("cinematic", "Sparkling Cinematic Reveal", "entity.player.levelup", 1f, 2f),
+        /** Default = a note block hat and pling together; see SparklingCinematic. */
+        CINEMATIC_ROLL("cinematicRoll", "Sparkling Cinematic Roll", "block.note_block.hat", 1f, 1f),
         PREFIRE("prefire", "Doomspiral and Wumpa Bell", "block.note_block.bell", 1f, 1.6f),
         ENTRY_COOLDOWN("entryCooldown", "Entry Cooldown Over", "block.note_block.pling", 1f, 1.5f),
         BIOME_DONE("biomeDone", "Biome Done", null, 1f, 1.2f),
@@ -107,6 +109,20 @@ object Sounds {
         Files.list(folder).use { s -> s.filter { it.isRegularFile() && it.extension.equals("ogg", true) }
             .map { "file:" + it.name }.sorted().toList() }
     }.getOrDefault(emptyList())
+
+    /** Whether [cue] is left on its default sound. */
+    fun isDefault(cue: Cue) = choice(cue).sound == "default"
+
+    /** [cue] with its volume and pitch scaled (the cinematic roll climbs as it slows down). */
+    fun play(cue: Cue, volumeScale: Float, pitchScale: Float) {
+        val c = choice(cue)
+        val id = when (c.sound) {
+            "default" -> cue.sound ?: return
+            "off" -> return
+            else -> c.sound
+        }
+        play(id, cue.volume * c.volume / 100f * volumeScale, (cue.pitch * c.pitch / 100f * pitchScale).coerceIn(.5f, 2f))
+    }
 
     fun play(cue: Cue) {
         val c = choice(cue)

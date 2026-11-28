@@ -137,3 +137,26 @@ object BiomeSplitsElement : HudElement {
         return Panels.Size(w, h)
     }
 }
+
+/** Hideyho: Inside / Outside, on screen. */
+object HideyhoElement : HudElement {
+    override val name = "Hideyho panel"
+    override val pos get() = Config.s.hideyhoPanel
+    override val defaultPos get() = Settings.DEFAULT_HIDEYHO
+    override val centered get() = true
+    override fun visible() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above" &&
+        safaripatron.safari.HideyhoGuide.state != null
+
+    override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
+        val inside = safaripatron.safari.HideyhoGuide.state ?: true
+        val label = "Hideyho: "
+        val value = if (inside) "Inside" else "Outside"
+        val w = PAD + font.width(label) + maxOf(font.width("Inside"), font.width("Outside")) + PAD
+        val h = PAD + LINE + PAD - 2
+        if (g == null) return Panels.Size(w, h)
+        g.fill(0, 0, w, h, background())
+        g.text(font, label, PAD, PAD, GOLD, true)
+        g.text(font, value, PAD + font.width(label), PAD, safaripatron.safari.HideyhoGuide.color(inside), true)
+        return Panels.Size(w, h)
+    }
+}

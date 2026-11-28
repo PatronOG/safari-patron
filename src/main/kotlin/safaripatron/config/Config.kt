@@ -220,6 +220,9 @@ class Settings {
     var moundHead: String? = null
     /** Hideyho: "Inside" / "Outside" the house above it. */
     var hideyhoInside = true
+    /** Where Inside / Outside shows: "above" Hideyho, a screen "panel", or "both". */
+    var hideyhoDisplay = "above"
+    var hideyhoPanel = PanelPos(-1f, 0.50f)
     /** The current biome's objectives, each ticked off when done. */
     var objectivesHud = true
     var objectivesPanel = PanelPos(0.83f, 0.30f)
@@ -269,6 +272,7 @@ class Settings {
         val DEFAULT_SPLITS = PanelPos(0.22f, 0.28f)
         val DEFAULT_SHARDS = PanelPos(0.83f, 0.62f)
         val DEFAULT_OBJECTIVES = PanelPos(0.83f, 0.30f)
+        val DEFAULT_HIDEYHO = PanelPos(-1f, 0.50f)
     }
 }
 
@@ -314,6 +318,8 @@ object Config {
             s.panelOpacity = s.panelOpacity.coerceIn(0, 100)
             if (s.shardPanelPos == null) s.shardPanelPos = Settings.DEFAULT_SHARDS.copy()
             if (s.objectivesPanel == null) s.objectivesPanel = Settings.DEFAULT_OBJECTIVES.copy()
+            if (s.hideyhoPanel == null) s.hideyhoPanel = Settings.DEFAULT_HIDEYHO.copy()
+            if (s.hideyhoDisplay !in listOf("above", "panel", "both")) s.hideyhoDisplay = "above"
             if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()
             if (s.menuTheme == null) s.menuTheme = "safari"
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
@@ -344,7 +350,7 @@ object Config {
             // "Prefire spots" was split into Wumpa Skip Helper and Doomspiral Timer
             if (!s.prefireSpots) { s.wumpaSkip = false; s.doomspiralTimer = false; s.prefireSpots = true }
         }
-        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos, s.objectivesPanel)) {
+        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos, s.objectivesPanel, s.hideyhoPanel)) {
             if (p.scale !in 0.5f..2f) p.scale = 1f
         }
         // 1.0.1: the sparkling panel is now anchored by its center; a moved one goes back to default once

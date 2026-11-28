@@ -59,8 +59,8 @@ class SettingsScreen(
     private val rowH = 26
 
     private fun layout() {
-        w = minOf(width - 20, if (tabs) 520 else 430)
-        h = minOf(height - 16, 270)
+        w = minOf(width - 20, if (tabs) 560 else 430)
+        h = minOf(height - 16, if (tabs) 300 else 270)
         x0 = (width - w) / 2
         y0 = ((height - h) / 2).coerceAtLeast(4)
     }
@@ -87,9 +87,16 @@ class SettingsScreen(
 
     private class Row(val item: SettingsModel.Item, val category: SettingsModel.Category)
 
+    /** The sub-page picked for each heading that has them. */
+    private val subSel = HashMap<String, SettingsModel.Category>()
+
+    /** What the rows come from: the heading's picked sub-page, or the heading itself. */
+    private fun page(): SettingsModel.Category =
+        if (selected.subs.isEmpty()) selected else subSel[selected.id]?.takeIf { it in selected.subs } ?: selected.subs.first()
+
     private fun rows(): List<Row> {
         val q = search.value.trim()
-        if (q.isEmpty()) return selected.items().map { Row(it, selected) }
+        if (q.isEmpty()) { val p = page(); return p.items().map { Row(it, p) } }
         return cats.flatMap { c ->
             c.items().filter { it.name.contains(q, true) || it.desc.contains(q, true) || c.title.contains(q, true) }
                 .map { Row(it, c) }
@@ -111,33 +118,48 @@ class SettingsScreen(
         val rx: Int
         val rw: Int
         if (tabs) {
-            // Tabs along the top, close button on the right
+            // Tabs along the top (wrapping to a second line when they don't fit), close button on the right
             val closeX = x0 + w - 18
             val closeHover = Ui.inside(mx, my, closeX - 2, y0 + 5, 14, 14)
             g.text(font, "✕", closeX + 1, y0 + 8, if (closeHover) Ui.WHITE else Ui.MUTED, false)
             hits.add(Ui.Hit(closeX - 2, y0 + 5, 14, 14) { onClose() })
-            val room = closeX - 8 - (x0 + 8)
             val gap = 4
-            val withIcons = cats.sumOf { font.width(it.title) + 22 } + gap * (cats.size - 1) <= room
-            val tabW = cats.map { c ->
-                val full = font.width(c.title) + if (withIcons) 22 else 12
-                full
-            }
-            val scale = minOf(1.0, (room - gap * (cats.size - 1)).toDouble() / tabW.sum())
-            var tx = x0 + 8
-            cats.forEachIndexed { i, c ->
-                val tw = (tabW[i] * scale).toInt()
+            val left = x0 + 8
+            val right = closeX - 6
+            var tx = left
+            var ty = y0 + 5
+            for (c in cats) {
+                val tw = font.width(c.title) + 22
+                if (tx + tw > right && tx > left) { tx = left; ty += 19 }
                 val isSel = c === selected
-                val hover = Ui.inside(mx, my, tx, y0 + 5, tw, 16)
-                Ui.box(g, tx, y0 + 5, tw, 16, if (isSel) Ui.SELECTED else if (hover) Ui.CARD_HOVER else Ui.CARD,
+                val hover = Ui.inside(mx, my, tx, ty, tw, 16)
+                Ui.box(g, tx, ty, tw, 16, if (isSel) Ui.SELECTED else if (hover) Ui.CARD_HOVER else Ui.CARD,
                     if (isSel) Ui.GREEN else Ui.BORDER)
-                var lx = tx + 6
-                if (withIcons) { g.text(font, c.icon, lx, y0 + 9, c.iconColor, false); lx += 10 }
-                g.text(font, Ui.fit(font, c.title, tw - (lx - tx) - 4), lx, y0 + 9, if (isSel) Ui.WHITE else Ui.MUTED, false)
-                hits.add(Ui.Hit(tx, y0 + 5, tw, 16) { selected = c; scroll = 0 })
+                g.text(font, c.icon, tx + 6, ty + 4, c.iconColor, false)
+                g.text(font, c.title, tx + 16, ty + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
+                hits.add(Ui.Hit(tx, ty, tw, 16) { selected = c; scroll = 0; openKey = null })
                 tx += tw + gap
             }
-            top = y0 + topH + 4
+            var nextY = ty + 19
+            // Sub-pages: a smaller row of tabs under the headings
+            if (selected.subs.isNotEmpty()) {
+                val cur = page()
+                var sx = left
+                var sy = nextY + 1
+                for (sub in selected.subs) {
+                    val sw = font.width(sub.title) + 12
+                    if (sx + sw > x0 + w - 8 && sx > left) { sx = left; sy += 15 }
+                    val isSel = sub === cur
+                    val hover = Ui.inside(mx, my, sx, sy, sw, 13)
+                    if (isSel || hover) Ui.rounded(g, sx, sy, sw, 13, if (isSel) Ui.SELECTED else Ui.CARD_HOVER)
+                    g.text(font, sub.title, sx + 6, sy + 3, if (isSel) Ui.GREEN else Ui.MUTED, false)
+                    if (isSel) g.fill(sx + 4, sy + 12, sx + sw - 4, sy + 13, Ui.GREEN)
+                    hits.add(Ui.Hit(sx, sy, sw, 13) { subSel[selected.id] = sub; scroll = 0; openKey = null })
+                    sx += sw + 3
+                }
+                nextY = sy + 16
+            }
+            top = nextY + 2
             rx = x0 + 8
             rw = w - 16
         } else {
@@ -169,7 +191,8 @@ class SettingsScreen(
 
         // Rows
         Ui.box(g, rx, top, rw, bottom - top, Ui.CARD, Ui.BORDER)
-        val heading = if (searching) "Results for \"${search.value.trim()}\"" else selected.title
+        val heading = if (searching) "Results for \"${search.value.trim()}\""
+            else if (selected.subs.isNotEmpty()) "${selected.title} › ${page().title}" else selected.title
         g.text(font, Ui.fit(font, heading, rw - 16), rx + 8, top + 7, Ui.GREEN, false)
         val note = if (searching) null else selected.note
         if (note != null) {

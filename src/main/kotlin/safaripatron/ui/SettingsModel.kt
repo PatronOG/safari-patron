@@ -40,6 +40,8 @@ object SettingsModel {
         val enabled: (() -> Boolean)?,
         /** Red text after the title on its settings page, e.g. "(Use at your own risk)". */
         val note: String? = null,
+        /** Sub-pages shown as a second row of tabs (Customizations); empty = the category is one page. */
+        val subs: List<Category> = emptyList(),
         val items: () -> List<Item>,
     )
 
@@ -65,18 +67,11 @@ object SettingsModel {
             listOf(
                 toggle("Sparkling Finder", "Alert, box and waypoint §c(Use at your own risk)", { s.sparklingFinder }) { s.sparklingFinder = it },
                 toggle("Sparkling Finder Cinematic", "A full-screen scene when a sparkling is found, the HUD hides while it plays", { s.sparklingCinematic }) { s.sparklingCinematic = it },
-                choice("Cinematic Hides Held Item", "Hides your hand and held item while it plays. Hide and lock throws also stops right clicks, so nothing is thrown by mistake",
-                    listOf("off", "hide", "lock"), { when (it) { "hide" -> "Just hide held item"; "lock" -> "Hide and lock throws"; else -> "Off" } },
-                    { s.sparklingCinematicHand }) { s.sparklingCinematicHand = it },
                 toggle("Auto share to party", "Sends its location to party chat", { s.sparklingAutoShare }) { s.sparklingAutoShare = it },
                 toggle("Last Sparkling Message", "Runs and time since the last one", { s.sparklingInterval }) { s.sparklingInterval = it },
                 toggle("Sound", "Ding when a sparkling is found", { s.sparklingSound }) { s.sparklingSound = it },
                 toggle("Sparklings Panel", "Caught in this biome, all time", { s.sparklingCollectionHud }) { s.sparklingCollectionHud = it },
                 toggle("Total Sparklings Panel", "All 37, in the middle area", { s.sparklingTotalHud }) { s.sparklingTotalHud = it },
-                toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it },
-                choice("Panel List", "What the sparklings panels list", listOf("missing", "all"),
-                    { if (it == "missing") "Missing only" else "All" },
-                    { if (s.sparklingCollectionMissingOnly) "missing" else "all" }) { s.sparklingCollectionMissingOnly = it == "missing" },
                 Info("Critterdex Sync", "Open the Sparkling Critterdex"),
                 Action("Reset Sparklings", "Forget all caught sparklings", "Reset", confirm = true) {
                     s.sparklingCollection.clear(); Config.save()
@@ -90,13 +85,7 @@ object SettingsModel {
                 toggle("Floor Drops", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
                 toggle("Floor Drop Holograms", "The predicted item floats above the drop. Red: contents not worked out yet", { s.floorDropContents }) { s.floorDropContents = it },
                 toggle("Hideyho Inside / Outside", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
-                choice("Floor Drop Display", "How a known floor drop is shown above it, in its box color",
-                    listOf("hologram", "name", "both"),
-                    { when (it) { "name" -> "Name"; "both" -> "Hologram + Name"; else -> "Hologram" } },
-                    { s.floorDropDisplay }) { s.floorDropDisplay = it },
                 toggle("Holograms Through Walls", "Floor drop holograms also show behind walls, fainter while hidden", { s.floorHologramWalls }) { s.floorHologramWalls = it },
-                Stepper("Through-Wall Opacity", "How strong a hologram behind a wall is", 1, 20,
-                    { "${it * 5}%" }, { s.floorHologramWallOpacity / 5 }) { s.floorHologramWallOpacity = it * 5; Config.save() },
                 toggle("Needed Resource Priority", "Drops you still need for the run are purple, the rest green", { s.floorResourcePriority }) { s.floorResourcePriority = it },
                 toggle("Reward Floor Drops", "Show the combined XP / Essence / Shard category", { s.floorRewardDrops }) { s.floorRewardDrops = it },
                 toggle("Forest Food Drops Only", "In Forest, show predicted bird food and unknown drops", { s.floorFoodOnly }) { s.floorFoodOnly = it },
@@ -113,8 +102,6 @@ object SettingsModel {
                 toggle("Bee Nests", "Honeybug nests in Forest", { s.beeNests }) { s.beeNests = it },
                 toggle("Snoozle Walls", "Breakable walls in Cavern", { s.snoozleWalls }) { s.snoozleWalls = it },
                 toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
-                choice("Water Opacity", "With clear water on", listOf("0", "30", "60"), { "$it%" },
-                    { s.clearWaterOpacity.toString() }) { s.clearWaterOpacity = it.toInt() },
             )
         },
         Category("party", "Party", "⚑", 0xFFC9A0F0.toInt(), "Warp check, hotspot",
@@ -124,31 +111,16 @@ object SettingsModel {
                 toggle("Hotspot Sharing", "Hotspot: Haunted §eYou can turn this off while using Hotspot assignment.", { s.hotspotAnnounce }) { s.hotspotAnnounce = it },
                 toggle("Hotspot Assignment", "Places everyone by their hotspot: IGN: Forest | IGN: Icy ✦ ...",
                     { s.hotspotAssign }) { s.hotspotAssign = it },
-                Stepper("Assignment Wait", "If someone doesn't share their hotspot, assign anyway after this", 1, 60,
-                    { "${it}s" }, { s.hotspotAssignWait }) { s.hotspotAssignWait = it; Config.save() },
                 toggle("Biome Announcements", "Forest Done! and more", { s.biomeAnnouncements }) { s.biomeAnnouncements = it },
                 toggle("Completion Times", "Time and PB after Done!", { s.biomeTimes }) { s.biomeTimes = it },
-                Multi("Show on Screen", "Only you see these", listOf(
-                    option("Warp check", { s.warpScreen }) { s.warpScreen = it },
-                    option("Hotspot", { s.hotspotScreen }) { s.hotspotScreen = it },
-                    option("Biome announcements", { s.biomeScreen }) { s.biomeScreen = it },
-                )),
             )
         },
         Category("capsule", "Helpers", "➶", 0xFF85B7EB.toInt(), "Capsules, gems and food",
             { s.capsuleTrajectory || s.masterfulTargetFilter || s.wumpaSkip || s.doomspiralTimer || s.cavernGemMode != "off" || s.scrappyFoodHints || s.hideyhoAutoSure || s.incenseCandleTarget || s.rockmiteHoldClick }) {
             listOf(
                 toggle("Capsule Helper", "Shows the capsule's flight path and where it lands §c(Use at your own risk)", { s.capsuleTrajectory }) { s.capsuleTrajectory = it },
-                Key("Capsule Helper Key", "Turns the Capsule Helper on or off. Click, then press a key or mouse button, Esc for none",
-                    { s.capsuleHelperKey }) { safaripatron.input.Keys.setCapsuleHelper(it) },
-                Action("Open Hitbox Editor", "Box size of each critter, for capsules and ESP §eUse the default settings§r unless you know what you're doing.", "Open") {
-                    MenuNav.open(BoxScreen())
-                },
                 toggle("Masterful Target Filter", "Only throw at Doomspiral, Wumpa, Macaw, Gemzie or Scrappy §c(Use at your own risk)", { s.masterfulTargetFilter }) { s.masterfulTargetFilter = it },
                 toggle("Wumpa Skip Helper", "Where to stand and aim, with a Masterful timer", { s.wumpaSkip }) { s.wumpaSkip = it },
-                Stepper("Wumpa Masterful Delay", "Wumpa skip: time from the first capsule to the Masterful throw", 5, 30,
-                    { String.format(java.util.Locale.ROOT, "%.1fs", it / 10.0) },
-                    { s.masterfulDelayTenths }) { s.masterfulDelayTenths = it; Config.save() },
                 toggle("Doomspiral Timer", "Where to stand and aim, and when to throw the Masterful Capsule", { s.doomspiralTimer }) { s.doomspiralTimer = it },
                 toggle("Masterful Helper Sounds", "Bell when it is time to throw", { s.prefireSound }) { s.prefireSound = it },
                 choice("Cavern Gem Helper", "Selects the matching hotbar gem while looking at its podium §c(Use at your own risk)", listOf("off", "select", "auto"),
@@ -166,30 +138,9 @@ object SettingsModel {
                 add(toggle("Contest Panel", "Time, bracket, score, ticket", { s.contestHud }) { s.contestHud = it })
                 add(toggle("Honeyhives", "Waypoints and refill timers", { s.honeyhives }) { s.honeyhives = it })
                 add(toggle("Hide Hives When Done", "Once your ticket is earned", { s.honeyhivesHideWhenDone }) { s.honeyhivesHideWhenDone = it })
-                add(choice("Ticket Tier", "Which ticket counts as done", listOf("basic", "first"),
-                    { if (it == "first") "First-Class" else "Basic" },
-                    { if (s.contestFirstClass) "first" else "basic" }) { s.contestFirstClass = it == "first" })
                 add(toggle("Ticket Message", "When your ticket is earned", { s.contestTicketAnnounce }) { s.contestTicketAnnounce = it })
-                add(choice("Ticket Text", "Sent to party chat", Contest.TICKET_CHOICES, ::messageLabel,
-                    { s.contestTicketChoice }) { s.contestTicketChoice = it })
-                if (s.contestTicketChoice == "other")
-                    add(text("Custom Ticket Text", "Your own message", { s.contestTicketCustom }) { s.contestTicketCustom = it })
                 add(toggle("Start Message", "When a new contest starts", { s.contestStartAnnounce }) { s.contestStartAnnounce = it })
-                add(choice("Start Text", "Sent to party chat", Contest.START_CHOICES, ::messageLabel,
-                    { s.contestStartChoice }) { s.contestStartChoice = it })
-                if (s.contestStartChoice == "other")
-                    add(text("Custom Start Text", "Your own message", { s.contestStartCustom }) { s.contestStartCustom = it })
                 add(toggle("Incomplete Warnings", "If your ticket isn't done", { s.contestWarn }) { s.contestWarn = it })
-                add(Multi("Warn at", "Minutes left", listOf(
-                    option("5 minutes", { s.contestWarn5 }) { s.contestWarn5 = it },
-                    option("3 minutes", { s.contestWarn3 }) { s.contestWarn3 = it },
-                    option("1 minute", { s.contestWarn1 }) { s.contestWarn1 = it },
-                )))
-                add(choice("Warning Title", "Big red text on screen", listOf("off", "incomplete", "custom"),
-                    { when (it) { "off" -> "Off"; "custom" -> "Custom"; else -> "INCOMPLETE!" } },
-                    { s.contestWarnTitleMode }) { s.contestWarnTitleMode = it })
-                if (s.contestWarnTitleMode == "custom")
-                    add(text("Custom Warning Title", "Your own text", { s.contestWarnTitleCustom }) { s.contestWarnTitleCustom = it })
                 add(toggle("Warning Sound", "Bell sound", { s.contestWarnSound }) { s.contestWarnSound = it })
             }
         },
@@ -199,38 +150,6 @@ object SettingsModel {
                 toggle("Total Profit Panel", "All-time, outside the Safari", { s.totalProfitHud }) { s.totalProfitHud = it },
                 toggle("Session Profit Panel", "Shown in the Safari", { s.profitHud }) { s.profitHud = it },
                 toggle("Best Shards Panel", "The biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
-            ) + safaripatron.data.Biome.entries.map { biome ->
-                val key = biome.name
-                fun mode() = s.shardPanelModes[key] ?: "top"
-                Multi("${biome.label} Shards", "What the panel lists in ${biome.label}. Default is the 5 best, like /sp topshards",
-                    listOf(
-                        option("Default (Top Shards)", { mode() == "top" }) { on ->
-                            if (on) { s.shardPanelModes.remove(key); s.shardPanelCustom.removeAll(biome.critters.map { it.name }.toSet()) }
-                        },
-                        option("None", { mode() == "none" }) { on ->
-                            if (on) { s.shardPanelModes[key] = "none"; s.shardPanelCustom.removeAll(biome.critters.map { it.name }.toSet()) }
-                            else s.shardPanelModes.remove(key)
-                        },
-                    ) + biome.critters.map { c ->
-                        option(c.name, { mode() == "custom" && c.name in s.shardPanelCustom }) { on ->
-                            if (on) {
-                                if (mode() != "custom") s.shardPanelCustom.removeAll(biome.critters.map { it.name }.toSet())
-                                s.shardPanelCustom.add(c.name); s.shardPanelModes[key] = "custom"
-                            } else {
-                                s.shardPanelCustom.remove(c.name)
-                                if (biome.critters.none { it.name in s.shardPanelCustom }) s.shardPanelModes.remove(key)
-                            }
-                        }
-                    })
-            } + listOf(
-                choice("Total Panel Shows", "Never inside the Safari", listOf("entrance", "all"),
-                    { if (it == "entrance") "Critter Safari Entrance" else "All Places" },
-                    { s.totalProfitWhere }) { s.totalProfitWhere = it },
-                choice("Total Panel Rows", "More scroll in inventories", listOf("5", "10", "15", "20"), { it },
-                    { s.totalProfitRows.toString() }) { s.totalProfitRows = it.toInt(); safaripatron.hud.TotalProfitElement.scroll = 0 },
-                choice("Price", "Bazaar price used for values", listOf("instant", "offer"),
-                    { if (it == "offer") "Sell Offer" else "Instant Sell" },
-                    { if (s.profitSellOffer) "offer" else "instant" }) { s.profitSellOffer = it == "offer" },
                 Action("New Session", "Reset your session profit.", "Reset", confirm = true) {
                     safaripatron.profit.Profit.newSession()
                 },
@@ -239,48 +158,8 @@ object SettingsModel {
         },
         Category("achievements", "Achievements", "★", 0xFFFFAA00.toInt(), "Toasts and sound", null) {
             listOf(
-                choice("Achievement Panel", "On-screen box when you unlock one",
-                    listOf("off", "common", "uncommon", "rare", "epic", "legendary", "mythic"),
-                    { when (it) { "off" -> "Off"; "common" -> "All"; else -> it.replaceFirstChar { c -> c.uppercase() } + "+" } },
-                    { s.achievementToasts }) { s.achievementToasts = it },
                 toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it },
             )
-        },
-        Category("customize", "Customizations", "❖", 0xFFE59BD0.toInt(), "Theme, colors and sounds", null) {
-            listOf<Item>(
-                choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
-                    { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
-                Info("Sounds", "Click a sound to pick another"),
-            ) + safaripatron.sound.Sounds.Cue.entries.map { SoundPick(it, soundDesc(it)) } + listOf(
-                Info("Colors", "Sparkling, world and helpers"),
-                colorPick("Sparkling Box", "Box and title around a sparkling", "sparkling", safaripatron.sparkling.SparklingFinder.GOLD),
-                colorPick("Sparkling Waypoint", "Where the sparkling was first seen", "sparklingWaypoint", safaripatron.sparkling.SparklingFinder.WAYPOINT),
-                colorPick("Bee Nests", "Honeybug nests in Forest", "nest", safaripatron.esp.Structures.NEST_COLOR),
-                colorPick("Snoozle Walls", "Breakable walls in Cavern", "wall", safaripatron.esp.Structures.WALL_COLOR),
-                colorPick("Honeyhives", "Ready honeyhives in Miria's Contest", "honeyhive", safaripatron.contest.Honeyhives.READY_COLOR),
-                colorPick("Capsule Path", "The Capsule Helper's flight path", "capsulePath", safaripatron.capsule.Trajectory.YELLOW),
-                colorPick("Capsule Hit", "The path and box when it will hit a critter", "capsuleHit", safaripatron.capsule.Trajectory.GREEN),
-                colorPick("Hideyho Inside", "Text over Hideyho inside the house", "hideyhoInside", safaripatron.safari.HideyhoGuide.INSIDE),
-                colorPick("Hideyho Outside", "Text over Hideyho outside the house", "hideyhoOutside", safaripatron.safari.HideyhoGuide.OUTSIDE),
-                Info("Floor Drop Colors", "Box and name color of each kind of drop"),
-                dropColor("Needed", "A drop you still need", "needed", safaripatron.config.Colors.NEEDED),
-                dropColor("Needed Shining Coin", "A Shining Coin you still need", "coin", safaripatron.config.Colors.COIN),
-                dropColor("Not Needed", "A drop you don't need", "notNeeded", safaripatron.config.Colors.NOT_NEEDED),
-                dropColor("Unknown", "A drop whose contents aren't worked out yet", "unknown", safaripatron.config.Colors.UNKNOWN),
-            ) + safaripatron.resources.DropKind.entries.filter { it != safaripatron.resources.DropKind.REWARD }.map { k ->
-                ColorPick(k.label, "Its own color when you don't need it", safaripatron.config.Colors.drop("notNeeded") and 0xFFFFFF,
-                    { s.dropColors[k.name] }) { v -> if (v == null) s.dropColors.remove(k.name) else s.dropColors[k.name] = v; Config.save() }
-            } + safaripatron.data.Biome.entries.flatMap { b ->
-                listOf<Item>(Info("${b.label} ESP Colors", "Box color of each critter")) + b.critters.map { c ->
-                    ColorPick(c.name, c.rarity.name.lowercase().replaceFirstChar { ch -> ch.uppercase() }, c.espColor and 0xFFFFFF,
-                        { s.critterColors[c.name] }) { v ->
-                        if (v == null) s.critterColors.remove(c.name) else s.critterColors[c.name] = v; Config.save()
-                    }
-                }
-            }
-        },
-        Category("chat", "Chat prefix", "✎", 0xFF8FD16A.toInt(), "Gradient styles", null) {
-            Brand.Style.entries.map { Prefix(it) }
         },
         Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move, resize, extra panels", null) {
             listOf(
@@ -322,8 +201,181 @@ object SettingsModel {
             if (v == null) Config.s.customColors.remove(key) else Config.s.customColors[key] = v; Config.save()
         }
 
-    /** The Customizations screen: empty until its headings are decided. */
-    val customize: List<Category> = emptyList()
+    private fun page(id: String, title: String, items: () -> List<Item>) =
+        Category(id, title, "", 0, "", null, items = items)
+
+    /** The Customizations screen: headings as tabs, some with sub-pages. */
+    val customize: List<Category> by lazy { listOf(
+        Category("c_theme", "Theme & Prefix", "✎", 0xFFE59BD0.toInt(), "", null) {
+            listOf<Item>(
+                choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
+                    { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
+                Info("Chat Prefix", "Click a style"),
+            ) + Brand.Style.entries.map { Prefix(it) }
+        },
+        Category("c_panels", "Panels", "✥", 0xFFE3C35A.toInt(), "", null, subs = listOf(
+            page("c_panels_lists", "Critter Lists") { listOf(
+                toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it },
+            ) },
+            page("c_panels_ach", "Achievements") { listOf(
+                choice("Achievement Panel", "On-screen box when you unlock one",
+                    listOf("off", "common", "uncommon", "rare", "epic", "legendary", "mythic"),
+                    { when (it) { "off" -> "Off"; "common" -> "All"; else -> it.replaceFirstChar { c -> c.uppercase() } + "+" } },
+                    { s.achievementToasts }) { s.achievementToasts = it },
+            ) },
+            page("c_panels_contest", "Contest") { buildList {
+                add(choice("Ticket Tier", "Which ticket counts as done", listOf("basic", "first"),
+                    { if (it == "first") "First-Class" else "Basic" },
+                    { if (s.contestFirstClass) "first" else "basic" }) { s.contestFirstClass = it == "first" })
+                add(choice("Ticket Text", "Sent to party chat", Contest.TICKET_CHOICES, ::messageLabel,
+                    { s.contestTicketChoice }) { s.contestTicketChoice = it })
+                if (s.contestTicketChoice == "other")
+                    add(text("Custom Ticket Text", "Your own message", { s.contestTicketCustom }) { s.contestTicketCustom = it })
+                add(choice("Start Text", "Sent to party chat", Contest.START_CHOICES, ::messageLabel,
+                    { s.contestStartChoice }) { s.contestStartChoice = it })
+                if (s.contestStartChoice == "other")
+                    add(text("Custom Start Text", "Your own message", { s.contestStartCustom }) { s.contestStartCustom = it })
+                add(Multi("Warn at", "Minutes left", listOf(
+                    option("5 minutes", { s.contestWarn5 }) { s.contestWarn5 = it },
+                    option("3 minutes", { s.contestWarn3 }) { s.contestWarn3 = it },
+                    option("1 minute", { s.contestWarn1 }) { s.contestWarn1 = it },
+                )))
+                add(choice("Warning Title", "Big red text on screen", listOf("off", "incomplete", "custom"),
+                    { when (it) { "off" -> "Off"; "custom" -> "Custom"; else -> "INCOMPLETE!" } },
+                    { s.contestWarnTitleMode }) { s.contestWarnTitleMode = it })
+                if (s.contestWarnTitleMode == "custom")
+                    add(text("Custom Warning Title", "Your own text", { s.contestWarnTitleCustom }) { s.contestWarnTitleCustom = it })
+            } },
+            page("c_panels_shards", "Best Shards") { safaripatron.data.Biome.entries.map { biome ->
+                val key = biome.name
+                fun mode() = s.shardPanelModes[key] ?: "top"
+                Multi("${biome.label} Shards", "What the panel lists in ${biome.label}. Default is the 5 best, like /sp topshards",
+                    listOf(
+                        option("Default (Top Shards)", { mode() == "top" }) { on ->
+                            if (on) { s.shardPanelModes.remove(key); s.shardPanelCustom.removeAll(biome.critters.map { it.name }.toSet()) }
+                        },
+                        option("None", { mode() == "none" }) { on ->
+                            if (on) { s.shardPanelModes[key] = "none"; s.shardPanelCustom.removeAll(biome.critters.map { it.name }.toSet()) }
+                            else s.shardPanelModes.remove(key)
+                        },
+                    ) + biome.critters.map { c ->
+                        option(c.name, { mode() == "custom" && c.name in s.shardPanelCustom }) { on ->
+                            if (on) {
+                                if (mode() != "custom") s.shardPanelCustom.removeAll(biome.critters.map { it.name }.toSet())
+                                s.shardPanelCustom.add(c.name); s.shardPanelModes[key] = "custom"
+                            } else {
+                                s.shardPanelCustom.remove(c.name)
+                                if (biome.critters.none { it.name in s.shardPanelCustom }) s.shardPanelModes.remove(key)
+                            }
+                        }
+                    })
+            } },
+            page("c_panels_total", "Total Profit") { listOf(
+                choice("Total Panel Shows", "Never inside the Safari", listOf("entrance", "all"),
+                    { if (it == "entrance") "Critter Safari Entrance" else "All Places" },
+                    { s.totalProfitWhere }) { s.totalProfitWhere = it },
+                choice("Total Panel Rows", "More scroll in inventories", listOf("5", "10", "15", "20"), { it },
+                    { s.totalProfitRows.toString() }) { s.totalProfitRows = it.toInt(); safaripatron.hud.TotalProfitElement.scroll = 0 },
+            ) },
+            page("c_panels_profit", "Profit Tracker") { listOf(
+                choice("Price", "Bazaar price used for values", listOf("instant", "offer"),
+                    { if (it == "offer") "Sell Offer" else "Instant Sell" },
+                    { if (s.profitSellOffer) "offer" else "instant" }) { s.profitSellOffer = it == "offer" },
+            ) },
+        )) { emptyList() },
+        Category("c_critters", "Critters", "◈", 0xFF5DCAA5.toInt(), "", null, subs = safaripatron.data.Biome.entries.map { b ->
+            page("c_critters_${b.name}", b.label) {
+                listOf<Item>(
+                    Action("Hitbox Editor", "Box size of each ${b.label} critter, for capsules and ESP §eUse the default settings§r unless you know what you're doing.", "Open") {
+                        MenuNav.openBoxes(b)
+                    },
+                    Info("ESP Colors", "Box color of each critter"),
+                ) + b.critters.map { c ->
+                    ColorPick(c.name, c.rarity.name.lowercase().replaceFirstChar { ch -> ch.uppercase() }, c.espColor and 0xFFFFFF,
+                        { s.critterColors[c.name] }) { v ->
+                        if (v == null) s.critterColors.remove(c.name) else s.critterColors[c.name] = v; Config.save()
+                    }
+                }
+            }
+        }) { emptyList() },
+        Category("c_sparkling", "Sparkling", "✦", 0xFFFFB627.toInt(), "", null) {
+            listOf(
+                choice("Cinematic Hides Held Item", "Hides your hand and held item while it plays. Hide and lock throws also stops right clicks, so nothing is thrown by mistake",
+                    listOf("off", "hide", "lock"), { when (it) { "hide" -> "Just hide held item"; "lock" -> "Hide and lock throws"; else -> "Off" } },
+                    { s.sparklingCinematicHand }) { s.sparklingCinematicHand = it },
+                choice("Panel List", "What the sparklings panels list", listOf("missing", "all"),
+                    { if (it == "missing") "Missing only" else "All" },
+                    { if (s.sparklingCollectionMissingOnly) "missing" else "all" }) { s.sparklingCollectionMissingOnly = it == "missing" },
+                colorPick("Sparkling ESP Color", "Box and title around a sparkling", "sparkling", safaripatron.sparkling.SparklingFinder.GOLD),
+                colorPick("Sparkling Waypoint Color", "Where the sparkling was first seen", "sparklingWaypoint", safaripatron.sparkling.SparklingFinder.WAYPOINT),
+            )
+        },
+        Category("c_floor", "Floor Drops", "▣", 0xFFC9A0F0.toInt(), "", null, subs = listOf(
+            page("c_floor_settings", "Settings") { listOf(
+                choice("Floor Drop Display", "How a known floor drop is shown above it, in its box color",
+                    listOf("hologram", "name", "both"),
+                    { when (it) { "name" -> "Name"; "both" -> "Hologram + Name"; else -> "Hologram" } },
+                    { s.floorDropDisplay }) { s.floorDropDisplay = it },
+                Stepper("Through-Wall Opacity", "How strong a hologram behind a wall is", 1, 20,
+                    { "${it * 5}%" }, { s.floorHologramWallOpacity / 5 }) { s.floorHologramWallOpacity = it * 5; Config.save() },
+            ) },
+            page("c_floor_colors", "Colors") {
+                listOf(
+                    dropColor("Needed", "A drop you still need", "needed", safaripatron.config.Colors.NEEDED),
+                    dropColor("Needed Shining Coin", "A Shining Coin you still need", "coin", safaripatron.config.Colors.COIN),
+                    dropColor("Not Needed", "A drop you don't need", "notNeeded", safaripatron.config.Colors.NOT_NEEDED),
+                    dropColor("Unknown", "A drop whose contents aren't worked out yet", "unknown", safaripatron.config.Colors.UNKNOWN),
+                    Info("Not Needed, by Kind", "Its own color when you don't need it"),
+                ) + safaripatron.resources.DropKind.entries.filter { it != safaripatron.resources.DropKind.REWARD }.map { k ->
+                    ColorPick(k.label, "Its own color when you don't need it", safaripatron.config.Colors.drop("notNeeded") and 0xFFFFFF,
+                        { s.dropColors[k.name] }) { v -> if (v == null) s.dropColors.remove(k.name) else s.dropColors[k.name] = v; Config.save() }
+                }
+            },
+        )) { emptyList() },
+        Category("c_helpers", "Helpers", "➶", 0xFF85B7EB.toInt(), "", null) {
+            listOf(
+                Info("Capsule Helper", "Path, hit and key"),
+                colorPick("Capsule Path", "The Capsule Helper's flight path", "capsulePath", safaripatron.capsule.Trajectory.YELLOW),
+                colorPick("Capsule Hit", "The path and box when it will hit a critter", "capsuleHit", safaripatron.capsule.Trajectory.GREEN),
+                Key("Capsule Helper Key", "Turns the Capsule Helper on or off. Click, then press a key or mouse button, Esc for none",
+                    { s.capsuleHelperKey }) { safaripatron.input.Keys.setCapsuleHelper(it) },
+                Info("Wumpa Skip", "Masterful timing"),
+                Stepper("Wumpa Masterful Delay", "Wumpa skip: time from the first capsule to the Masterful throw", 5, 30,
+                    { String.format(java.util.Locale.ROOT, "%.1fs", it / 10.0) },
+                    { s.masterfulDelayTenths }) { s.masterfulDelayTenths = it; Config.save() },
+                Info("Hideyho", "Inside / Outside the house"),
+                choice("Hideyho Display", "Where Inside / Outside is shown", listOf("above", "panel", "both"),
+                    { when (it) { "panel" -> "Screen Panel"; "both" -> "Both"; else -> "Above Hideyho" } },
+                    { s.hideyhoDisplay }) { s.hideyhoDisplay = it },
+                colorPick("Hideyho Inside", "Inside text color", "hideyhoInside", safaripatron.safari.HideyhoGuide.INSIDE),
+                colorPick("Hideyho Outside", "Outside text color", "hideyhoOutside", safaripatron.safari.HideyhoGuide.OUTSIDE),
+            )
+        },
+        Category("c_world", "World", "❀", 0xFF8FD16A.toInt(), "", null) {
+            listOf(
+                choice("Water Opacity", "With clear water on", listOf("0", "30", "60"), { "$it%" },
+                    { s.clearWaterOpacity.toString() }) { s.clearWaterOpacity = it.toInt() },
+                colorPick("Bee Nests", "Honeybug nests in Forest", "nest", safaripatron.esp.Structures.NEST_COLOR),
+                colorPick("Snoozle Walls", "Breakable walls in Cavern", "wall", safaripatron.esp.Structures.WALL_COLOR),
+                colorPick("Honeyhives", "Ready honeyhives in Miria's Contest", "honeyhive", safaripatron.contest.Honeyhives.READY_COLOR),
+            )
+        },
+        Category("c_party", "Party", "⚑", 0xFFC9A0F0.toInt(), "", null) {
+            listOf(
+                Multi("Show on Screen", "Only you see these", listOf(
+                    option("Warp check", { s.warpScreen }) { s.warpScreen = it },
+                    option("Hotspot", { s.hotspotScreen }) { s.hotspotScreen = it },
+                    option("Biome announcements", { s.biomeScreen }) { s.biomeScreen = it },
+                )),
+                Stepper("Assignment Wait", "If someone doesn't share their hotspot, assign anyway after this", 1, 60,
+                    { "${it}s" }, { s.hotspotAssignWait }) { s.hotspotAssignWait = it; Config.save() },
+            )
+        },
+        Category("c_sounds", "Sounds", "♪", 0xFFFFCC66.toInt(), "", null) {
+            listOf<Item>(Info("Sounds", "Click a sound to pick another, ▶ to hear it")) +
+                safaripatron.sound.Sounds.Cue.entries.map { SoundPick(it, soundDesc(it)) }
+        },
+    ) }
 
     /** Settings sidebar and search. */
     val categories: List<Category> = all
@@ -336,6 +388,7 @@ object SettingsModel {
     private fun soundDesc(cue: safaripatron.sound.Sounds.Cue) = when (cue) {
         safaripatron.sound.Sounds.Cue.SPARKLING -> "When a Sparkling critter is spotted"
         safaripatron.sound.Sounds.Cue.CINEMATIC -> "When the cinematic lands on the critter"
+        safaripatron.sound.Sounds.Cue.CINEMATIC_ROLL -> "Each name the cinematic rolls through, rising as it slows"
         safaripatron.sound.Sounds.Cue.PREFIRE -> "Doomspiral prefire and Wumpa skip timing"
         safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN -> "When the 30 second entry cooldown is over"
         safaripatron.sound.Sounds.Cue.BIOME_DONE -> "When a biome is done"
@@ -343,7 +396,7 @@ object SettingsModel {
         safaripatron.sound.Sounds.Cue.ACHIEVEMENT -> "Legendary and higher achievements"
     }
 
-    fun byId(id: String?) = (all + customize).firstOrNull { it.id == id } ?: all.first()
+    fun byId(id: String?) = (all + customize + customize.flatMap { it.subs }).firstOrNull { it.id == id } ?: all.first()
 
     /** Main menu cards (Panels is reached through its own card). */
     val cardIds = listOf("sparkling", "esp", "party", "capsule", "contest", "profit")

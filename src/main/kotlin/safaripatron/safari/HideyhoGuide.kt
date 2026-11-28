@@ -52,14 +52,21 @@ object HideyhoGuide {
 
     private fun active() = Safari.inSafari && Run.running && Safari.biome == Biome.HAUNTED && "Hideyho" !in Run.caught
 
+    /** Where Hideyho is now: true = inside, false = outside, null = not known (or not shown). */
+    var state: Boolean? = null
+        private set
+
+    fun color(inside: Boolean) =
+        if (inside) safaripatron.config.Colors.custom("hideyhoInside", INSIDE) else safaripatron.config.Colors.custom("hideyhoOutside", OUTSIDE)
+
     // ---------------- Drawing ----------------
     fun collect(client: Minecraft, out: WorldRender.Batch) {
-        if (!active()) return
-        if (Config.s.hideyhoInside) hideyho(client)?.let { e ->
-            inside(e.x, e.y, e.z)?.let { inside ->
-                out.label(if (inside) "Inside" else "Outside", e.position().add(0.0, e.bbHeight + 0.8, 0.0),
-                    if (inside) safaripatron.config.Colors.custom("hideyhoInside", INSIDE) else safaripatron.config.Colors.custom("hideyhoOutside", OUTSIDE), bold = true)
-            }
-        }
+        if (!active() || !Config.s.hideyhoInside) { state = null; return }
+        val e = hideyho(client)
+        val inside = e?.let { inside(it.x, it.y, it.z) }
+        // Keeps the last answer while Hideyho moves between spots
+        if (inside != null) state = inside
+        if (e != null && inside != null && Config.s.hideyhoDisplay != "panel")
+            out.label(if (inside) "Inside" else "Outside", e.position().add(0.0, e.bbHeight + 0.8, 0.0), color(inside), bold = true)
     }
 }

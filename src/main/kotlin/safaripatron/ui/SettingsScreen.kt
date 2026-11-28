@@ -85,6 +85,9 @@ class SettingsScreen(
         editingKey = null
     }
 
+    /** The window's title, normal size and bold (a scaled font looks uneven). */
+    private fun boldHeading() = Component.literal(heading).withStyle(net.minecraft.ChatFormatting.BOLD).visualOrderText
+
     private class Row(val item: SettingsModel.Item, val category: SettingsModel.Category)
 
     /** The sub-page picked for each heading that has them. */
@@ -119,7 +122,7 @@ class SettingsScreen(
         val rw: Int
         if (tabs) {
             // Title and close button, then the tabs (wrapping to a second line when they don't fit)
-            Ui.text(g, font, heading, x0 + 8, y0 + 7, Ui.WHITE, 1.2f)
+            g.text(font, boldHeading(), x0 + 8, y0 + 9, Ui.WHITE, false)
             val closeX = x0 + w - 18
             val closeHover = Ui.inside(mx, my, closeX - 2, y0 + 5, 14, 14)
             g.text(font, "✕", closeX + 1, y0 + 8, if (closeHover) Ui.WHITE else Ui.MUTED, false)
@@ -168,7 +171,7 @@ class SettingsScreen(
             val backHover = Ui.inside(mx, my, x0 + 6, y0 + 6, 40, 14)
             g.text(font, "← Back", x0 + 8, y0 + 9, if (backHover) Ui.WHITE else Ui.GREEN, false)
             hits.add(Ui.Hit(x0 + 6, y0 + 6, 40, 14) { onClose() })
-            Ui.text(g, font, heading, x0 + 54, y0 + 7, Ui.WHITE, 1.2f)
+            g.text(font, boldHeading(), x0 + 54, y0 + 9, Ui.WHITE, false)
             val sx = x0 + w - 128
             Ui.box(g, sx, y0 + 5, 120, 16, Ui.INPUT, Ui.BORDER)
             if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search", sx + 6, y0 + 9, Ui.FAINT, false)

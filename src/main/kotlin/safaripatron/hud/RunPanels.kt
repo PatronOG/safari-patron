@@ -86,18 +86,19 @@ object BiomeSplitsElement : HudElement {
 
     private const val EMPTY = "-:--.-"
 
-    private class Row(val label: String, val color: Int, val ms: Long?, val pb: Long?)
+    /** [biome] null = the Everything row (capsule icon). */
+    private class Row(val label: String, val color: Int, val ms: Long?, val pb: Long?, val biome: Biome? = null)
 
     private fun rows(preview: Boolean): List<Row> {
         if (preview && !visible()) return listOf(
-            Row("Forest", Biome.FOREST.color, 151_400, 148_200),
-            Row("Cavern", Biome.CAVERN.color, 203_900, 210_000),
-            Row("Icy", Biome.ICY.color, null, null),
-            Row("Haunted", Biome.HAUNTED.color, null, null),
+            Row("Forest", Biome.FOREST.color, 151_400, 148_200, Biome.FOREST),
+            Row("Cavern", Biome.CAVERN.color, 203_900, 210_000, Biome.CAVERN),
+            Row("Icy", Biome.ICY.color, null, null, Biome.ICY),
+            Row("Haunted", Biome.HAUNTED.color, null, null, Biome.HAUNTED),
             Row("Everything", GOLD, null, null),
         )
         val pb = Run.pbAtStart
-        val list = Biome.entries.map { Row(it.label, it.color, Run.doneMs[it.name], pb["biome:${it.name}"]) }
+        val list = Biome.entries.map { Row(it.label, it.color, Run.doneMs[it.name], pb["biome:${it.name}"], it) }
         val all = Run.doneMs["all"]
         return list + Row("Everything", GOLD, all, pb["all"])
     }
@@ -115,14 +116,15 @@ object BiomeSplitsElement : HudElement {
         val labelW = list.maxOf { font.width(it.label) }
         val timeW = maxOf(font.width("0:00:00.0"), font.width(EMPTY))
         val deltaW = if (compare) font.width(" +00.0") else 0
-        val w = maxOf(PAD + font.width(title) + PAD, PAD + labelW + 8 + timeW + deltaW + PAD)
+        val w = maxOf(PAD + font.width(title) + PAD, PAD + 11 + labelW + 8 + timeW + deltaW + PAD)
         val h = PAD + LINE + list.size * LINE + PAD
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, background())
         g.text(font, title, PAD, PAD, GOLD, true)
         var y = PAD + LINE
         for (r in list) {
-            g.text(font, r.label, PAD, y, r.color, true)
+            if (r.biome != null) BiomeIcons.draw(g, r.biome, PAD, y - 1) else BiomeIcons.capsule(g, PAD, y - 1)
+            g.text(font, r.label, PAD + 11, y, r.color, true)
             val time = r.ms?.let { Run.timeTenths(it) } ?: EMPTY
             val right = w - PAD - deltaW
             g.text(font, time, right - font.width(time), y, if (r.ms != null) WHITE else GRAY, true)

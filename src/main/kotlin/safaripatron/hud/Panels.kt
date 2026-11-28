@@ -15,6 +15,8 @@ object Panels {
     private const val LABEL_W = 52
     private const val BAR_W = 60
     private val BG get() = background()
+    /** Room for the biome icon left of a biome name. */
+    private const val ICON_W = 11
     private const val TITLE = 0xFFFFFF55.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val GRAY = 0xFFAAAAAA.toInt()
@@ -60,7 +62,7 @@ object Panels {
         val title = "Critter Safari "
         val timeText = time(d.elapsedMs)
         val valueW = font.width("37/37")
-        var w = PAD + LABEL_W + BAR_W + 8 + valueW + PAD
+        var w = PAD + ICON_W + LABEL_W + BAR_W + 8 + valueW + PAD
         w = maxOf(w, PAD + font.width(title + timeText) + PAD)
         for (p in d.players) w = maxOf(w, PAD + font.width(p.name) + 12 + font.width(p.valueText()) + PAD)
         var h = PAD + LH + LH + GAP + 4 * LH + PAD
@@ -73,9 +75,10 @@ object Panels {
         gx.text(font, timeText, x + PAD + font.width(title), cy, WHITE, true)
         cy += LH
 
-        fun row(label: String, color: Int, have: Int, total: Int, barColor: Int) {
-            gx.text(font, label, x + PAD, cy, color, true)
-            val bx = x + PAD + LABEL_W
+        fun row(label: String, color: Int, have: Int, total: Int, barColor: Int, biome: Biome?) {
+            if (biome != null) BiomeIcons.draw(gx, biome, x + PAD, cy - 1) else BiomeIcons.capsule(gx, x + PAD, cy - 1)
+            gx.text(font, label, x + PAD + ICON_W, cy, color, true)
+            val bx = x + PAD + ICON_W + LABEL_W
             gx.fill(bx, cy + 3, bx + BAR_W, cy + 6, BAR_BG)
             val fillW = if (total == 0) 0 else (BAR_W * have / total)
             if (fillW > 0) gx.fill(bx, cy + 3, bx + fillW, cy + 6, barColor)
@@ -84,9 +87,9 @@ object Panels {
             cy += LH
         }
 
-        row("Uniques", WHITE, d.party, Critters.TOTAL, WHITE)
+        row("Uniques", WHITE, d.party, Critters.TOTAL, WHITE, null)
         cy += GAP
-        for ((b, n) in d.biomes) row(b.label, b.color, n, b.critters.size, b.color)
+        for ((b, n) in d.biomes) row(b.label, b.color, n, b.critters.size, b.color, b)
 
         if (d.players.isNotEmpty()) {
             cy += GAP
@@ -117,7 +120,7 @@ object Panels {
 
     fun drawBiome(g: GuiGraphicsExtractor?, font: Font, x: Int, y: Int, d: BiomeData): Size {
         val title = if (d.remaining.isEmpty()) "${d.biome.label} Biome — Done!" else "${d.biome.label} Biome — ${d.remaining.size} left"
-        var w = PAD + font.width(title) + PAD
+        var w = PAD + ICON_W + font.width(title) + PAD
         for (c in d.remaining) w = maxOf(w, PAD + CritterIcons.advance + font.width(c.name) + PAD)
         val rowHeight = CritterIcons.rowHeight
         val h = PAD + LH + d.remaining.size * rowHeight + PAD
@@ -125,7 +128,8 @@ object Panels {
 
         gx.fill(x, y, x + w, y + h, BG)
         var cy = y + PAD
-        gx.text(font, title, x + PAD, cy, d.biome.color, true)
+        BiomeIcons.draw(gx, d.biome, x + PAD, cy - 1)
+        gx.text(font, title, x + PAD + ICON_W, cy, d.biome.color, true)
         cy += LH
         for (c in d.remaining) {
             CritterIcons.draw(gx, c.name, x + PAD, cy)

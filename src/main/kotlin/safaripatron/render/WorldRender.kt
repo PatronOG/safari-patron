@@ -127,6 +127,7 @@ object WorldRender {
 
         Esp.collect(client, batch)
         Structures.collect(client, batch)
+        safaripatron.safari.HideyhoGuide.collect(client, batch)
         ScrappyFoodHints.collect(client, batch)
         safaripatron.contest.Honeyhives.collect(client, batch)
         SparklingFinder.collect(batch)

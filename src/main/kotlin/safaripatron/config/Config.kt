@@ -218,6 +218,9 @@ class Settings {
     var splitsPanel = PanelPos(0.22f, 0.28f)
     /** A Rockmite mound's head (its profile as JSON), saved the first time one is seen, for the objectives icon. */
     var moundHead: String? = null
+    /** Hideyho: "Inside" / "Outside" the house above it, and the shortest walkable way to it. */
+    var hideyhoInside = true
+    var hideyhoNavigation = true
     /** The current biome's objectives, each ticked off when done. */
     var objectivesHud = true
     var objectivesPanel = PanelPos(0.83f, 0.30f)

@@ -89,6 +89,8 @@ object SettingsModel {
                 toggle("Critter ESP", "Boxes around critters", { s.esp }) { s.esp = it },
                 toggle("Floor Drops", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
                 toggle("Floor Drop Holograms", "The predicted item floats above the drop. Red: contents not worked out yet", { s.floorDropContents }) { s.floorDropContents = it },
+                toggle("Hideyho Inside / Outside", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
+                toggle("Hideyho Navigation", "The shortest walkable way to Hideyho, around walls", { s.hideyhoNavigation }) { s.hideyhoNavigation = it },
                 choice("Floor Drop Display", "How a known floor drop is shown above it, in its box color",
                     listOf("hologram", "name", "both"),
                     { when (it) { "name" -> "Name"; "both" -> "Hologram + Name"; else -> "Hologram" } },

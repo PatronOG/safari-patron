@@ -59,6 +59,10 @@ object Structures {
     fun wallsLeft(level: net.minecraft.world.level.Level): Int =
         snoozleWalls.count { !level.isLoaded(it) || !level.getBlockState(it).isAir }
 
+    /** The block of a Snoozle wall still standing, for the objectives panel icon. */
+    fun wallBlock(level: net.minecraft.world.level.Level): net.minecraft.world.level.block.state.BlockState? =
+        snoozleWalls.firstNotNullOfOrNull { pos -> level.getBlockState(pos).takeIf { level.isLoaded(pos) && !it.isAir } }
+
     fun collect(client: Minecraft, out: WorldRender.Batch) {
         if (!Safari.inSafari || !Run.running) return
         val level = client.level ?: return

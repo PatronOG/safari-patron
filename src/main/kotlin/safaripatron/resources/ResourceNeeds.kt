@@ -23,6 +23,8 @@ class ResourceNeeds {
     fun placed(kind: DropKind) { if (kind.gem) placed.add(kind) }
     fun hasGem(kind: DropKind) = kind.gem && (kind in placed || (held[kind] ?: 0) > 0)
     private fun count(kind: DropKind) = held[kind] ?: 0
+    /** How many of [kind] are in the inventory. */
+    fun heldCount(kind: DropKind) = count(kind)
     fun needed(kind: DropKind, caught: Set<String>, rules: NeedRules = NeedRules()): Boolean = when {
         kind.gem -> "Gemzie" !in caught && (rules.gems == "always" || !hasGem(kind))
         kind in setOf(DropKind.WORM, DropKind.BERRY, DropKind.SEEDS) ->

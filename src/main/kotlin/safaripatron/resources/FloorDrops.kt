@@ -95,6 +95,9 @@ object FloorDrops {
     }
 
 
+    /** How many of [kind] are in the inventory right now. */
+    fun held(kind: DropKind) = needs.heldCount(kind)
+
     /** Drops in render not picked up yet in [biome], by kind (null = contents not worked out yet). */
     fun remaining(biome: Biome): Map<DropKind?, Int> =
         visible.filter { !it.collected && it.biome == biome }.groupingBy { it.kind }.eachCount()

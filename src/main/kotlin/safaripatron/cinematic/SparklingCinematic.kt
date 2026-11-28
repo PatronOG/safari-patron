@@ -364,7 +364,7 @@ object SparklingCinematic {
             landed = true
             burst(w / 2f, h * MODEL_Y, 70, GOLD)
             burst(w / 2f, h * MODEL_Y, 25, rarityColor)
-            client.player?.playSound(SoundEvents.PLAYER_LEVELUP, 1f, 2f)
+            safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.CINEMATIC)
         }
         val fade = if (t < FADE) 1f else 1f - (t - FADE).toFloat() / (END - FADE)
         // A shake right after the landing, a big one for a Legendary

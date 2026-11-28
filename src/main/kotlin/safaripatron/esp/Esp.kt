@@ -39,7 +39,7 @@ object Esp {
             val color = when (emphasis) {
                 ScrappyPriority.Emphasis.AVAILABLE -> 0xFF55FF55.toInt()
                 ScrappyPriority.Emphasis.UNKNOWN -> 0xFFAAAAAA.toInt()
-                else -> critter.espColor
+                else -> safaripatron.config.Colors.critter(critter)
             }
             out.box(BoxTuner.box(e, critter, capsule = false), color)
         }

@@ -2,10 +2,8 @@ package safaripatron.achievements
 
 import com.google.gson.GsonBuilder
 import net.minecraft.client.Minecraft
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
-import net.minecraft.sounds.SoundEvents
 import org.slf4j.LoggerFactory
 import safaripatron.Brand
 import safaripatron.config.Config
@@ -386,6 +384,6 @@ object Achievements {
             if (a.tier.ordinal >= Tier.LEGENDARY.ordinal) sound = true
         }
         if (sound && Config.s.achievementSound)
-            Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.8f))
+            safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.ACHIEVEMENT)
     }
 }

@@ -226,6 +226,12 @@ class Settings {
     var shardPanelModes: MutableMap<String, String> = HashMap()
     var shardPanelCustom: MutableSet<String> = linkedSetOf()
     var shardPanelPos = PanelPos(0.83f, 0.62f)
+    /** Sound per event (Sounds.Cue id); missing = default. */
+    var sounds: MutableMap<String, safaripatron.sound.SoundChoice> = HashMap()
+    /** Your own ESP color per critter name (RGB); missing = the default. */
+    var critterColors: MutableMap<String, Int> = HashMap()
+    /** Your own floor drop colors: "needed", "coin", "notNeeded", "unknown", or a drop kind (LIME...) when not needed. */
+    var dropColors: MutableMap<String, Int> = HashMap()
     /** What marks a known floor drop: "hologram" (item picture), "name" (item name), "both". */
     var floorDropDisplay = "hologram"
     /** Floor drop holograms also show through walls, fainter while hidden. */
@@ -301,6 +307,9 @@ object Config {
             if (s.menuTheme == null) s.menuTheme = "safari"
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
             if (s.shardPanelModes == null) s.shardPanelModes = HashMap()
+            if (s.sounds == null) s.sounds = HashMap()
+            if (s.critterColors == null) s.critterColors = HashMap()
+            if (s.dropColors == null) s.dropColors = HashMap()
             if (s.floorDropDisplay !in setOf("hologram", "name", "both")) s.floorDropDisplay = "hologram"
             // The single Top Shards switch became a choice per biome
             if (s.shardPanelTop == false) for (b in safaripatron.data.Biome.entries)

@@ -3,8 +3,6 @@ package safaripatron.hud
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
-import net.minecraft.sounds.SoundEvents
 import safaripatron.config.Config
 import safaripatron.config.Settings
 import safaripatron.data.Biome
@@ -45,8 +43,7 @@ object EntryCooldown {
         if (dinged || startedAt <= 0L) return
         if (System.currentTimeMillis() - startedAt < LENGTH_MS) return
         dinged = true
-        if (Config.s.entryCooldownSound)
-            client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.5f, 1f))
+        if (Config.s.entryCooldownSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN)
     }
 }
 

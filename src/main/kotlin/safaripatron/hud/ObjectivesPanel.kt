@@ -59,16 +59,29 @@ object Objectives {
     private var runMarker = -1L
     private var tick = 0
 
-    /** A mound head made from its texture, until a real mound has been seen. */
-    val builtMound: ItemStack by lazy {
-        val stack = ItemStack(Items.PLAYER_HEAD)
-        runCatching {
+    private fun head(profileJson: String): ItemStack? = runCatching {
+        val profile = ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString(profileJson)).result().orElse(null)
+            ?: return null
+        ItemStack(Items.PLAYER_HEAD).also { it.set(DataComponents.PROFILE, profile) }
+    }.getOrNull()
+
+    /** The mound head saved from a real mound, or one made from its texture until a mound has been seen. */
+    val savedMound: ItemStack by lazy {
+        Config.s.moundHead?.let(::head) ?: run {
             val skin = """{"textures":{"SKIN":{"url":"http://textures.minecraft.net/texture/$MOUND_TEXTURE"}}}"""
             val value = Base64.getEncoder().encodeToString(skin.toByteArray())
-            val json = JsonParser.parseString("""{"properties":[{"name":"textures","value":"$value"}]}""")
-            ResolvableProfile.CODEC.parse(JsonOps.INSTANCE, json).result().ifPresent { stack.set(DataComponents.PROFILE, it) }
+            head("""{"properties":[{"name":"textures","value":"$value"}]}""")
+        } ?: ItemStack(Items.PLAYER_HEAD)
+    }
+
+    /** Keeps a real mound's head in the settings, once. */
+    private fun saveMound(stack: ItemStack) {
+        if (Config.s.moundHead != null) return
+        val profile = stack.get(DataComponents.PROFILE) ?: return
+        ResolvableProfile.CODEC.encodeStart(JsonOps.INSTANCE, profile).result().ifPresent {
+            Config.s.moundHead = it.toString()
+            Config.save()
         }
-        stack
     }
 
     fun foodHeld() = FOODS.sumOf { FloorDrops.held(it) }
@@ -95,7 +108,9 @@ object Objectives {
                         Critters.biomeAt(it.x, it.z) == Biome.CAVERN
                 }
                 moundsLeft = mounds.size
-                (mounds.firstOrNull() as? Display.ItemDisplay)?.let { if (moundStack == null) moundStack = it.itemStack.copy() }
+                (mounds.firstOrNull() as? Display.ItemDisplay)?.let {
+                    if (moundStack == null) { moundStack = it.itemStack.copy(); saveMound(it.itemStack) }
+                }
                 // A placed gem sits on top of its podium
                 for ((pos, gem) in PODIUMS) if (level.isLoaded(pos) && !level.getBlockState(pos.above()).isAir) placedGems.add(gem)
             }
@@ -168,7 +183,7 @@ object ObjectivesElement : HudElement {
                     Row(Texture(gui("gem_empty"), 42), "Gemzie Gems", null, false,
                         gems = if (sample) setOf(DropKind.LIME) else Objectives.placedGems),
                     Row(Item { Objectives.wallStack ?: ItemStack(Items.TERRACOTTA) }, "Snoozle Walls", walls.toString(), walls == 0),
-                    Row(Item { Objectives.moundStack ?: Objectives.builtMound }, "Rockmite Mounds", mounds.toString(), mounds == 0))
+                    Row(Item { Objectives.moundStack ?: Objectives.savedMound }, "Rockmite Mounds", mounds.toString(), mounds == 0))
             }
             Biome.ICY -> listOf(caught, capture("Wumpa"))
             Biome.HAUNTED -> {

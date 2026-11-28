@@ -125,9 +125,7 @@ object Prefire {
             val left = masterfulDelayTicks - (tick - firstThrowAt)
             if (left <= 0 && !masterfulDinged) {
                 masterfulDinged = true
-                if (Config.s.prefireSound)
-                    client.soundManager.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                        net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f, 1f))
+                if (Config.s.prefireSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
             }
             if (left < -THROW_NOW_TICKS) firstThrowAt = -1L
         }
@@ -147,9 +145,7 @@ object Prefire {
         val left = THROW_AFTER_TICKS - (tick - emergedAt)
         if (left <= 0 && !dinged) {
             dinged = true
-            if (Config.s.prefireSound && holdingMasterful())
-                client.soundManager.play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                    net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f, 1f))
+            if (Config.s.prefireSound && holdingMasterful()) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
         }
         if (left < -THROW_NOW_TICKS) emergedAt = -1L
     }

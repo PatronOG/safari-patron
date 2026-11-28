@@ -1,9 +1,7 @@
 package safaripatron.contest
 
 import net.minecraft.client.Minecraft
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.network.chat.Component
-import net.minecraft.sounds.SoundEvents
 import safaripatron.config.Config
 import safaripatron.party.Party
 import safaripatron.safari.Sidebar
@@ -206,7 +204,7 @@ object Contest {
             hud.setSubtitle(Component.literal(
                 "§e${format(remaining)} left to reach ${if (selectedFirstClass) "Legendary" else "Uncommon"}"))
         }
-        if (s.contestWarnSound) client.soundManager.play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1f, 1f))
+        if (s.contestWarnSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.CONTEST)
     }
 
     /** Custom text with a blank or unusable entry falls back to INCOMPLETE!. */

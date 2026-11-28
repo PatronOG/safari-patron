@@ -37,6 +37,8 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
     /** Width of the − value + control. */
     private val STEPPER_W = 76
     private val KEY_W = 90
+    private val COLOR_W = 76
+    private val SOUND_W = 130
     private var openMulti: SettingsModel.Multi? = null
     private var multiAnchor: IntArray? = null
     private var popupRect: IntArray? = null
@@ -217,6 +219,8 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
         is SettingsModel.Text -> rw - minOf(150, rw / 2) - 30
         is SettingsModel.Stepper -> rw - STEPPER_W - 30
         is SettingsModel.Key -> rw - KEY_W - 30
+        is SettingsModel.ColorPick -> rw - COLOR_W - 30
+        is SettingsModel.SoundPick -> rw - SOUND_W - 30
         else -> null
     }
 
@@ -353,6 +357,31 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
                 val label = if (waiting) "Press a key..." else Ui.fit(font, safaripatron.input.Keys.label(item.get()).string, KEY_W - 10)
                 g.text(font, label, bx + (KEY_W - font.width(label)) / 2, ry + 9, if (waiting) Ui.WHITE else Ui.PILL_ON_TEXT, false)
                 hit { if (waiting) stopListening() else { listening = key; listeningSet = item.set } }
+            }
+            is SettingsModel.ColorPick -> {
+                g.text(font, Ui.fit(font, item.name, rw - COLOR_W - 30), rx + 10, ry + 5, Ui.WHITE, false)
+                drawDesc()
+                val bx = rx + rw - COLOR_W - 12
+                val custom = item.custom() != null
+                Ui.box(g, bx, ry + 6, COLOR_W, 14, if (hover) Ui.FEATURE_HOVER else Ui.CARD, Ui.FEATURE_BORDER)
+                Ui.box(g, bx + 3, ry + 8, 18, 10, item.get() or (0xFF shl 24), Ui.BORDER)
+                val label = if (custom) "#%06X".format(item.get()) else "Default"
+                g.text(font, label, bx + 25, ry + 9, if (custom) Ui.WHITE else Ui.DIM, false)
+                hit { MenuNav.open(ColorPickerScreen(item, this)) }
+            }
+            is SettingsModel.SoundPick -> {
+                g.text(font, Ui.fit(font, item.name, rw - SOUND_W - 30), rx + 10, ry + 5, Ui.WHITE, false)
+                drawDesc()
+                val bx = rx + rw - SOUND_W - 12
+                Ui.box(g, bx + 18, ry + 6, SOUND_W - 18, 14, if (hover) Ui.FEATURE_HOVER else Ui.CARD, Ui.FEATURE_BORDER)
+                g.text(font, Ui.fit(font, safaripatron.sound.Sounds.label(item.cue), SOUND_W - 28), bx + 23, ry + 9, Ui.PILL_ON_TEXT, false)
+                hit { MenuNav.open(SoundPickerScreen(item.cue, this)) }
+                // Play button, on top of the row's own click
+                val over = Ui.inside(mx, my, bx, ry + 6, 14, 14)
+                Ui.box(g, bx, ry + 6, 14, 14, if (over) Ui.FEATURE_HOVER else Ui.CARD, Ui.FEATURE_BORDER)
+                g.text(font, "▶", bx + 4, ry + 9, Ui.GREEN, false)
+                if (ry + 6 >= clipTop && ry + 20 <= clipBottom)
+                    hits.add(Ui.Hit(bx, ry + 6, 14, 14) { safaripatron.sound.Sounds.play(item.cue) })
             }
             is SettingsModel.Info -> {
                 g.text(font, item.name, rx + 10, ry + 9, 0xFFCFDAC6.toInt(), false)

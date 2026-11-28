@@ -3,7 +3,6 @@ package safaripatron.sparkling
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
-import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.Entity
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.AABB
@@ -153,7 +152,7 @@ object SparklingFinder {
                 .append(Component.literal(" §7or "))
                 .append(Component.literal("§f[Share to §eALL §fchat]")
                     .withStyle { it.withClickEvent(ClickEvent.RunCommand("/sp share all $id")) }))
-        if (Config.s.sparklingSound) player.playSound(SoundEvents.PLAYER_LEVELUP, 1f, 1.6f)
+        if (Config.s.sparklingSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.SPARKLING)
         if (Config.s.sparklingCinematic)
             safaripatron.cinematic.SparklingCinematic.start(s.species, safaripatron.cinematic.SparklingCinematic.entitiesAround(s.body))
         // Auto share: goes through the party chat queue, skipped when not in a party

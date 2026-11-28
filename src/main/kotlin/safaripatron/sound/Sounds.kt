@@ -1,0 +1,146 @@
+package safaripatron.sound
+
+import net.minecraft.client.Minecraft
+import net.minecraft.client.resources.sounds.AbstractSoundInstance
+import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.client.resources.sounds.Sound
+import net.minecraft.client.resources.sounds.SoundInstance
+import net.minecraft.client.sounds.SoundManager
+import net.minecraft.client.sounds.WeighedSoundEvents
+import net.minecraft.resources.Identifier
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.sounds.SoundSource
+import net.minecraft.util.RandomSource
+import net.minecraft.util.valueproviders.ConstantFloat
+import safaripatron.config.Config
+import safaripatron.config.Paths
+import java.nio.file.Files
+import java.nio.file.Path
+import kotlin.io.path.extension
+import kotlin.io.path.isRegularFile
+import kotlin.io.path.name
+
+/** What a sound event plays: "default", "off", a Minecraft sound id, or "file:<name>.ogg" from the sounds folder. */
+class SoundChoice {
+    var sound = "default"
+    /** 0..100 percent. */
+    var volume = 100
+    /** 50..200 percent. */
+    var pitch = 100
+}
+
+/** Every sound the mod plays, each one changeable in Customizations. */
+object Sounds {
+    enum class Cue(val id: String, val label: String, val sound: String?, val volume: Float, val pitch: Float) {
+        SPARKLING("sparkling", "Sparkling Spotted", "entity.player.levelup", 1f, 1.6f),
+        CINEMATIC("cinematic", "Sparkling Cinematic Reveal", "entity.player.levelup", 1f, 2f),
+        PREFIRE("prefire", "Doomspiral and Wumpa Bell", "block.note_block.bell", 1f, 1.6f),
+        ENTRY_COOLDOWN("entryCooldown", "Entry Cooldown Over", "block.note_block.pling", 1f, 1.5f),
+        BIOME_DONE("biomeDone", "Biome Done", null, 1f, 1.2f),
+        CONTEST("contest", "Contest Warning", "block.bell.use", 1f, 1f),
+        ACHIEVEMENT("achievement", "Legendary Achievement", "ui.toast.challenge_complete", 1f, .8f),
+    }
+
+    /** Minecraft sounds offered in the picker. */
+    val MINECRAFT = listOf(
+        "block.note_block.bell", "block.note_block.pling", "block.note_block.chime", "block.note_block.harp",
+        "block.note_block.bit", "block.note_block.xylophone", "block.note_block.iron_xylophone", "block.note_block.flute",
+        "block.note_block.cow_bell", "block.note_block.banjo", "block.note_block.guitar", "block.note_block.didgeridoo",
+        "block.bell.use", "block.amethyst_block.chime", "block.amethyst_cluster.break", "block.beacon.activate",
+        "block.beacon.power_select", "block.enchantment_table.use", "block.end_portal_frame.fill", "block.anvil.land",
+        "entity.player.levelup", "entity.experience_orb.pickup", "entity.arrow.hit_player", "entity.item.pickup",
+        "entity.firework_rocket.blast", "entity.firework_rocket.twinkle", "entity.allay.item_given", "entity.villager.yes",
+        "entity.villager.no", "entity.cat.ambient", "entity.wolf.ambient", "entity.chicken.egg",
+        "ui.toast.challenge_complete", "ui.button.click", "ui.loom.take_result", "item.trident.thunder",
+        "entity.elder_guardian.curse", "entity.ender_dragon.growl", "entity.wither.spawn", "event.raid.horn",
+    )
+
+    /** "block.note_block.bell" -> "Note Block Bell". */
+    fun pretty(id: String): String {
+        if (id.startsWith("file:")) return "♪ " + id.removePrefix("file:").removeSuffix(".ogg")
+        val parts = id.split('.').drop(1).ifEmpty { listOf(id) }
+        return parts.joinToString(" ") { p -> p.split('_').joinToString(" ") { it.replaceFirstChar(Char::uppercase) } }
+    }
+
+    fun choice(cue: Cue): SoundChoice = Config.s.sounds.getOrPut(cue.id) { SoundChoice() }
+
+    fun label(cue: Cue): String = when (val s = choice(cue).sound) {
+        "default" -> "Default" + (cue.sound?.let { "" } ?: " (Off)")
+        "off" -> "Off"
+        else -> pretty(s)
+    }
+
+    /** The folder for your own .ogg sounds. */
+    val folder: Path get() = Paths.dir.resolve("sounds").also { runCatching { Files.createDirectories(it) } }
+
+    /** The .ogg files in the sounds folder, as "file:<name>.ogg". */
+    fun files(): List<String> = runCatching {
+        Files.list(folder).use { s -> s.filter { it.isRegularFile() && it.extension.equals("ogg", true) }
+            .map { "file:" + it.name }.sorted().toList() }
+    }.getOrDefault(emptyList())
+
+    fun play(cue: Cue) {
+        val c = choice(cue)
+        val id = when (c.sound) {
+            "default" -> cue.sound ?: return
+            "off" -> return
+            else -> c.sound
+        }
+        val volume = cue.volume * c.volume / 100f
+        val pitch = (cue.pitch * c.pitch / 100f).coerceIn(.5f, 2f)
+        play(id, volume, pitch)
+    }
+
+    /** Plays a Minecraft sound id or "file:<name>.ogg". */
+    fun play(id: String, volume: Float, pitch: Float) {
+        if (volume <= 0f) return
+        val mc = Minecraft.getInstance()
+        val instance: SoundInstance = if (id.startsWith("file:")) FileSound(id.removePrefix("file:"), volume, pitch)
+        else {
+            val key = Identifier.tryParse(if (':' in id) id else "minecraft:$id") ?: return
+            SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(key), pitch, volume)
+        }
+        mc.soundManager.play(instance)
+    }
+
+    const val FILE_NAMESPACE = "safari-patron-file"
+
+    /** Sound file names to valid ids (lowercase letters, digits, _ - .) and back. */
+    private val fileIds = HashMap<String, String>()
+
+    fun fileId(name: String): Identifier {
+        val clean = name.removeSuffix(".ogg").lowercase().replace(Regex("[^a-z0-9_.-]"), "_").ifEmpty { "sound" }
+        fileIds[clean] = name
+        return Identifier.fromNamespaceAndPath(FILE_NAMESPACE, clean)
+    }
+
+    /** The sounds folder file behind a "sounds/<id>.ogg" path the sound engine asks for. */
+    @JvmStatic
+    fun fileFor(path: Identifier): Path? {
+        if (path.namespace != FILE_NAMESPACE) return null
+        val clean = path.path.removePrefix("sounds/").removeSuffix(".ogg")
+        val name = fileIds[clean] ?: return null
+        return folder.resolve(name).takeIf { it.isRegularFile() }
+    }
+
+    /** One of your own .ogg files, played like a menu sound (no position). */
+    private class FileSound(name: String, volume: Float, pitch: Float) :
+        AbstractSoundInstance(fileId(name), SoundSource.MASTER, RandomSource.create()) {
+        init {
+            this.volume = volume
+            this.pitch = pitch
+            this.relative = true
+            this.attenuation = SoundInstance.Attenuation.NONE
+        }
+
+        override fun getOrResolve(manager: SoundManager): WeighedSoundEvents {
+            val id = identifier
+            val file = Sound(id, ConstantFloat.of(1f), ConstantFloat.of(1f), 1, Sound.Type.FILE, false, false, 16)
+            sound = file
+            val events = WeighedSoundEvents(id, null)
+            events.addSound(file)
+            soundEvent = events
+            return events
+        }
+    }
+}

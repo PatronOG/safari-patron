@@ -116,6 +116,7 @@ object Run {
             if (biome.critters.all { it.name in caught } && "biome:$biome" !in announced) {
                 announce("biome:$biome", "${biome.label} Done!", biome.color, finisher)
                 safaripatron.achievements.Achievements.onBiomeDone(biome, finisher)
+                safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.BIOME_DONE)
             }
         }
         if (caught.size >= Critters.TOTAL) {

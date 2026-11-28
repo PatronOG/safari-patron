@@ -23,6 +23,12 @@ object SettingsModel {
     /** A key, set by clicking the row and pressing it; Esc sets it to none. [get] / [set] use the game's key names. */
     class Key(name: String, desc: String, val get: () -> String, val set: (String) -> Unit) : Item(name, desc)
     class Option(val label: String, val get: () -> Boolean, val set: (Boolean) -> Unit)
+    /** A color (0xRRGGBB); set(null) = back to [default]. Opens the color picker. */
+    class ColorPick(name: String, desc: String, val default: Int, val custom: () -> Int?, val set: (Int?) -> Unit) : Item(name, desc) {
+        fun get() = custom() ?: default
+    }
+    /** Which sound an event plays. Opens the sound picker. */
+    class SoundPick(val cue: safaripatron.sound.Sounds.Cue, desc: String) : Item(cue.label, desc)
 
     class Category(
         val id: String,
@@ -245,7 +251,22 @@ object SettingsModel {
                     { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
                 Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
                     { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
-            )
+                Info("Sounds", "Click a sound to pick another"),
+            ) + safaripatron.sound.Sounds.Cue.entries.map { SoundPick(it, soundDesc(it)) } + listOf(
+                Info("Floor Drop Colors", "Box and name color of each kind of drop"),
+                dropColor("Needed", "A drop you still need", "needed", safaripatron.config.Colors.NEEDED),
+                dropColor("Needed Shining Coin", "A Shining Coin you still need", "coin", safaripatron.config.Colors.COIN),
+                dropColor("Not Needed", "A drop you don't need", "notNeeded", safaripatron.config.Colors.NOT_NEEDED),
+                dropColor("Unknown", "A drop whose contents aren't worked out yet", "unknown", safaripatron.config.Colors.UNKNOWN),
+            ) + safaripatron.resources.DropKind.entries.filter { it != safaripatron.resources.DropKind.REWARD }.map { k ->
+                ColorPick(k.label, "Its own color when you don't need it", safaripatron.config.Colors.drop("notNeeded") and 0xFFFFFF,
+                    { s.dropColors[k.name] }) { v -> if (v == null) s.dropColors.remove(k.name) else s.dropColors[k.name] = v; Config.save() }
+            } + listOf(Info("Critter ESP Colors", "Box color of each critter")) +
+                safaripatron.data.Biome.entries.flatMap { b -> b.critters }.map { c ->
+                    ColorPick(c.name, "${c.biome.label} · ${c.rarity.name.lowercase().replaceFirstChar { ch -> ch.uppercase() }}", c.espColor and 0xFFFFFF, { s.critterColors[c.name] }) { v ->
+                        if (v == null) s.critterColors.remove(c.name) else s.critterColors[c.name] = v; Config.save()
+                    }
+                }
         },
         Category("chat", "Chat prefix", "✎", 0xFF8FD16A.toInt(), "Gradient styles", null) {
             Brand.Style.entries.map { Prefix(it) }
@@ -284,6 +305,21 @@ object SettingsModel {
 
     /** Settings sidebar and search. */
     val categories: List<Category> = all
+
+    private fun dropColor(name: String, desc: String, key: String, default: Int) =
+        ColorPick(name, desc, default and 0xFFFFFF, { Config.s.dropColors[key] }) { v ->
+            if (v == null) Config.s.dropColors.remove(key) else Config.s.dropColors[key] = v; Config.save()
+        }
+
+    private fun soundDesc(cue: safaripatron.sound.Sounds.Cue) = when (cue) {
+        safaripatron.sound.Sounds.Cue.SPARKLING -> "When a Sparkling critter is spotted"
+        safaripatron.sound.Sounds.Cue.CINEMATIC -> "When the cinematic lands on the critter"
+        safaripatron.sound.Sounds.Cue.PREFIRE -> "Doomspiral prefire and Wumpa skip timing"
+        safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN -> "When the 30 second entry cooldown is over"
+        safaripatron.sound.Sounds.Cue.BIOME_DONE -> "When a biome is done"
+        safaripatron.sound.Sounds.Cue.CONTEST -> "Miria's Contest time warnings"
+        safaripatron.sound.Sounds.Cue.ACHIEVEMENT -> "Legendary and higher achievements"
+    }
 
     fun byId(id: String?) = all.firstOrNull { it.id == id } ?: all.first()
 

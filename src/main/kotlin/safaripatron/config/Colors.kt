@@ -22,6 +22,9 @@ object Colors {
         else -> NOT_NEEDED
     }
 
+    /** Your own color for [key] (Customizations, World and Sparkling), or [default]. */
+    fun custom(key: String, default: Int): Int = Config.s.customColors[key]?.let(::opaque) ?: default
+
     /** A drop you don't need: its own color if you picked one, else the Not Needed color. */
     fun dropNotNeeded(kind: DropKind?): Int =
         kind?.let { Config.s.dropColors[it.name] }?.let(::opaque) ?: drop("notNeeded")

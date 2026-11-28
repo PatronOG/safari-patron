@@ -15,10 +15,14 @@ import java.util.PriorityQueue
  * Hideyho in Haunted: whether it hides inside the house, and the shortest walkable way to it.
  */
 object HideyhoGuide {
-    /** The house's corner blocks (x, z), in order around it; empty until filled in. */
-    private val HOUSE: List<Pair<Int, Int>> = emptyList()
-    private const val FLOOR_Y = 0
-    private const val ROOF_Y = 0
+    /** The house's corner blocks (x, z), in order around it. */
+    private val HOUSE: List<Pair<Int, Int>> = listOf(
+        -28 to -46, -28 to -75, -23 to -75, -24 to -85, 10 to -87, 10 to -84,
+        17 to -84, 17 to -76, 21 to -76, 21 to -55, 17 to -55, 17 to -47,
+    )
+    /** From under the ground floor to above the top floor (floors at about 71, 79 and 87). */
+    private const val FLOOR_Y = 66
+    private const val ROOF_Y = 95
 
     private const val INSIDE = 0xFFFFAA33.toInt()
     private const val OUTSIDE = 0xFF55FF55.toInt()

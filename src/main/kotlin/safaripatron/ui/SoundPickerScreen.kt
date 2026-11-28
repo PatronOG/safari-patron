@@ -2,6 +2,7 @@ package safaripatron.ui
 
 import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
@@ -15,7 +16,9 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
     private var scroll = 0
     private var maxScroll = 0
     private var dragging = -1
+    private var all: List<String> = emptyList()
     private var options: List<String> = emptyList()
+    private lateinit var search: EditBox
     private val lineH = 12
     private val sliderW = 120
 
@@ -24,7 +27,27 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
         h = minOf(height - 16, 240)
         x0 = (width - w) / 2
         y0 = ((height - h) / 2).coerceAtLeast(4)
-        options = listOf("default", "off") + Sounds.files() + Sounds.MINECRAFT
+        all = listOf("default", "off") + Sounds.files() + Sounds.MINECRAFT.map { it.id }
+        val old = if (::search.isInitialized) search.value else ""
+        search = EditBox(font, x0 + w - 122, y0 + 8, 112, 10, Component.literal("Search sounds"))
+        search.setBordered(false)
+        search.setMaxLength(40)
+        search.value = old
+        search.setResponder { filter() }
+        addRenderableWidget(search)
+        filter()
+    }
+
+    private fun filter() {
+        val q = if (::search.isInitialized) search.value.trim() else ""
+        options = if (q.isEmpty()) all else all.filter { label(it).contains(q, true) || group(it).contains(q, true) }
+        scroll = 0
+    }
+
+    private fun group(id: String) = when {
+        id == "default" || id == "off" -> ""
+        id.startsWith("file:") -> "Your file"
+        else -> Sounds.MINECRAFT.firstOrNull { it.id == id }?.group ?: ""
     }
 
     private fun label(id: String) = when (id) {
@@ -33,16 +56,18 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
         else -> Sounds.pretty(id)
     }
 
-    private val listTop get() = y0 + 24
-    private val listBottom get() = y0 + h - 64
+    private val listTop get() = y0 + 26
+    private val listBottom get() = y0 + h - 78
 
-    private fun sliderY(i: Int) = y0 + h - 56 + i * 16
+    private fun sliderY(i: Int) = y0 + h - 58 + i * 16
 
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         hits.clear()
         val choice = Sounds.choice(cue)
         Ui.rounded(g, x0, y0, w, h, Ui.WINDOW)
         Ui.text(g, font, cue.label, x0 + 10, y0 + 8, Ui.WHITE, 1f, true)
+        Ui.box(g, x0 + w - 128, y0 + 4, 120, 16, Ui.INPUT, if (search.isFocused) Ui.GREEN else Ui.FEATURE_BORDER)
+        if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search sounds", x0 + w - 122, y0 + 8, Ui.FAINT, false)
 
         // The list of sounds, scrolled
         Ui.box(g, x0 + 8, listTop - 2, w - 16, listBottom - listTop + 4, Ui.INPUT, Ui.FEATURE_BORDER)
@@ -63,7 +88,9 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
                 id == "default" || id == "off" -> Ui.GREEN
                 else -> Ui.MUTED
             }
-            g.text(font, Ui.fit(font, label(id), w - 50), x0 + 14, y + 2, color, false)
+            val grp = group(id)
+            g.text(font, Ui.fit(font, label(id), w - 110), x0 + 14, y + 2, color, false)
+            if (grp.isNotEmpty()) g.text(font, grp, x0 + w - 30 - font.width(grp), y + 2, Ui.FAINT, false)
             if (on) g.text(font, "✔", x0 + w - 22, y + 2, Ui.GREEN, false)
             hits.add(Ui.Hit(x0 + 9, y, w - 18, lineH) { choice.sound = id; Config.save(); Sounds.play(cue) })
         }
@@ -98,9 +125,13 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
             hits.add(Ui.Hit(bx, by, bw, 14, action))
         }
         button("▶ Play", x0 + 10) { Sounds.play(cue) }
-        button("Reload files", x0 + 70) { options = listOf("default", "off") + Sounds.files() + Sounds.MINECRAFT }
+        button("Reload files", x0 + 70) {
+            all = listOf("default", "off") + Sounds.files() + Sounds.MINECRAFT.map { it.id }
+            filter()
+        }
         button("Done", x0 + w - 10 - font.width("Done") - 14) { onClose() }
-        g.text(font, Ui.fit(font, "Your .ogg files: config/safari-patron/sounds", w - 20), x0 + 10, listBottom + 4, Ui.FAINT, false)
+        if (options.isEmpty()) g.text(font, "No sound matches", x0 + 14, listTop + 2, Ui.FAINT, false)
+        g.text(font, Ui.fit(font, "Your .ogg files: config/safari-patron/sounds", w - 20), x0 + 10, listBottom + 5, Ui.FAINT, false)
         super.extractRenderState(g, mx, my, delta)
     }
 

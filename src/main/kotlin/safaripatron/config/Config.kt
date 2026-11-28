@@ -239,6 +239,8 @@ class Settings {
     var critterColors: MutableMap<String, Int> = HashMap()
     /** Your own floor drop colors: "needed", "coin", "notNeeded", "unknown", or a drop kind (LIME...) when not needed. */
     var dropColors: MutableMap<String, Int> = HashMap()
+    /** Other colors from Customizations: nest, wall, honeyhive, capsulePath, capsuleHit, sparkling, sparklingWaypoint, hideyhoInside, hideyhoOutside. */
+    var customColors: MutableMap<String, Int> = HashMap()
     /** What marks a known floor drop: "hologram" (item picture), "name" (item name), "both". */
     var floorDropDisplay = "hologram"
     /** Floor drop holograms also show through walls, fainter while hidden. */
@@ -319,6 +321,7 @@ object Config {
             if (s.sounds == null) s.sounds = HashMap()
             if (s.critterColors == null) s.critterColors = HashMap()
             if (s.dropColors == null) s.dropColors = HashMap()
+            if (s.customColors == null) s.customColors = HashMap()
             if (s.floorDropDisplay !in setOf("hologram", "name", "both")) s.floorDropDisplay = "hologram"
             // The single Top Shards switch became a choice per biome
             if (s.shardPanelTop == false) for (b in safaripatron.data.Biome.entries)

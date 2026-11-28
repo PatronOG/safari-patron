@@ -18,8 +18,8 @@ object HideyhoGuide {
     private const val FLOOR_Y = 66
     private const val ROOF_Y = 95
 
-    private const val INSIDE = 0xFFFFAA33.toInt()
-    private const val OUTSIDE = 0xFF55FF55.toInt()
+    const val INSIDE = 0xFFFFAA33.toInt()
+    const val OUTSIDE = 0xFF55FF55.toInt()
 
     /** Whether a block position is inside the house (its walls count as inside). Null = the house isn't known. */
     fun inside(x: Double, y: Double, z: Double): Boolean? {
@@ -58,7 +58,7 @@ object HideyhoGuide {
         if (Config.s.hideyhoInside) hideyho(client)?.let { e ->
             inside(e.x, e.y, e.z)?.let { inside ->
                 out.label(if (inside) "Inside" else "Outside", e.position().add(0.0, e.bbHeight + 0.8, 0.0),
-                    if (inside) INSIDE else OUTSIDE, bold = true)
+                    if (inside) safaripatron.config.Colors.custom("hideyhoInside", INSIDE) else safaripatron.config.Colors.custom("hideyhoOutside", OUTSIDE), bold = true)
             }
         }
     }

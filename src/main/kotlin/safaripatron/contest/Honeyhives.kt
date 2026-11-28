@@ -34,7 +34,7 @@ object Honeyhives {
     private const val CLICK_WINDOW_MS = 5_000L
     private const val RANGE = 160.0
     private const val LABEL_RANGE = 48.0
-    private const val READY_COLOR = 0xFFFFC800.toInt()
+    const val READY_COLOR = 0xFFFFC800.toInt()
     private const val WAIT_COLOR = 0xFF9A8A5A.toInt()
     private val countdown = Regex("(?i)^Refill in: (?:(\\d+)m\\s*)?(?:(\\d+)s)?$")
 
@@ -190,8 +190,8 @@ object Honeyhives {
             }
             val top = Vec3(pos.x + .5, pos.y + 1.4, pos.z + .5)
             if (isReady(hive, now)) {
-                out.box(AABB(pos).inflate(0.01), READY_COLOR)
-                out.label("Honeyhive", top, READY_COLOR, bold = true)
+                out.box(AABB(pos).inflate(0.01), safaripatron.config.Colors.custom("honeyhive", READY_COLOR))
+                out.label("Honeyhive", top, safaripatron.config.Colors.custom("honeyhive", READY_COLOR), bold = true)
             } else if (distSq <= LABEL_RANGE * LABEL_RANGE) {
                 val left = ((refill[hive.key] ?: now) - now).coerceAtLeast(0)
                 out.label("${(left + 59_999) / 60_000}m", top, WAIT_COLOR)

@@ -21,8 +21,8 @@ import safaripatron.safari.Safari
  * Konumlar CritterMod (MIT) verisinden.
  */
 object Structures {
-    private const val NEST_COLOR = 0xFFFFC800.toInt()
-    private const val WALL_COLOR = 0xFFFF7F50.toInt()
+    const val NEST_COLOR = 0xFFFFC800.toInt()
+    const val WALL_COLOR = 0xFFFF7F50.toInt()
     private const val RANGE_SQ = 200.0 * 200.0
 
     private val beeNests = listOf(
@@ -74,14 +74,14 @@ object Structures {
                 for (pos in beeNests) {
                     if (pos in punched || pos.distToCenterSqr(cam) > RANGE_SQ) continue
                     if (level.isLoaded(pos) && !level.getBlockState(pos).`is`(Blocks.BEE_NEST)) continue
-                    out.box(AABB(pos).inflate(0.005), NEST_COLOR)
+                    out.box(AABB(pos).inflate(0.005), safaripatron.config.Colors.custom("nest", NEST_COLOR))
                 }
             }
             Biome.CAVERN -> if (Config.s.snoozleWalls) {
                 for (pos in snoozleWalls) {
                     if (pos.distToCenterSqr(cam) > RANGE_SQ) continue
                     if (level.isLoaded(pos) && level.getBlockState(pos).isAir) continue
-                    out.box(AABB(pos).inflate(0.005), WALL_COLOR)
+                    out.box(AABB(pos).inflate(0.005), safaripatron.config.Colors.custom("wall", WALL_COLOR))
                 }
             }
             else -> {}

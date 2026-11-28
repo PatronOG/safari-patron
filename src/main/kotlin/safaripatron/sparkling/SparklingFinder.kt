@@ -22,8 +22,8 @@ import kotlin.math.sqrt
  * İlk görüldüğü bloğa köşeleri vurgulanan bir waypoint konur.
  */
 object SparklingFinder {
-    private const val GOLD = 0xFFFFAA00.toInt()
-    private const val WAYPOINT = 0xFFFFE066.toInt()
+    const val GOLD = 0xFFFFAA00.toInt()
+    const val WAYPOINT = 0xFFFFE066.toInt()
 
     class Spark(key: UUID, val species: String, val foundAt: Long, var firstBlock: BlockPos) {
         /** Aynı sparkling'e ait bütün yazı entity'leri (Hypixel bazen birden fazla yazı entity'si kullanıyor). */
@@ -186,9 +186,9 @@ object SparklingFinder {
         if (!Config.s.sparklingFinder) return
         for (s in sparks) {
             // İlk görüldüğü blok: köşeleri vurgulanmış waypoint + üstünde SPARKLING yazısı
-            out.corners(AABB(s.firstBlock), WAYPOINT)
+            out.corners(AABB(s.firstBlock), safaripatron.config.Colors.custom("sparklingWaypoint", WAYPOINT))
             val top = Vec3(s.firstBlock.x + 0.5, s.firstBlock.y + 1.9, s.firstBlock.z + 0.5)
-            out.label("✦ SPARKLING ✦", top, GOLD, bold = true, line = 0)
+            out.label("✦ SPARKLING ✦", top, safaripatron.config.Colors.custom("sparkling", GOLD), bold = true, line = 0)
             out.label(s.species, top, 0xFFFFFF55.toInt(), bold = false, line = 1)
             if (!s.live) continue
             val body = s.body?.takeIf { !it.isRemoved }
@@ -196,7 +196,7 @@ object SparklingFinder {
                 val l = s.label ?: continue
                 AABB(l.x - .3, l.y, l.z - .3, l.x + .3, l.y + .6, l.z + .3)
             }
-            out.box(box, GOLD)
+            out.box(box, safaripatron.config.Colors.custom("sparkling", GOLD))
         }
     }
 

@@ -40,9 +40,9 @@ object CapsuleModel {
 }
 
 object Trajectory {
-    private const val GREEN = 0xFF55FF55.toInt()
+    const val GREEN = 0xFF55FF55.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
-    private const val YELLOW = 0xFFFFD24A.toInt()
+    const val YELLOW = 0xFFFFD24A.toInt()
     private const val RED = 0xFFFF5555.toInt()
     private const val STEP = 0.25
 
@@ -108,9 +108,9 @@ object Trajectory {
         val allowed = !filtered || MasterfulTargetPolicy.permits(true, true, prediction.target?.name)
         val hit = prediction.hitBox != null && allowed
         for ((a, b) in prediction.points.zipWithNext()) {
-            out.line(a.first, b.first, if (!allowed) RED else if (hit) GREEN else if (b.second) WHITE else YELLOW)
+            out.line(a.first, b.first, if (!allowed) RED else if (hit) safaripatron.config.Colors.custom("capsuleHit", GREEN) else if (b.second) WHITE else safaripatron.config.Colors.custom("capsulePath", YELLOW))
         }
-        prediction.hitBox?.let { out.box(it, if (allowed) GREEN else RED) }
+        prediction.hitBox?.let { out.box(it, if (allowed) safaripatron.config.Colors.custom("capsuleHit", GREEN) else RED) }
         prediction.blockHit?.let { p ->
             val s = 0.12
             out.box(AABB(p.x - s, p.y - s, p.z - s, p.x + s, p.y + s, p.z + s), RED)

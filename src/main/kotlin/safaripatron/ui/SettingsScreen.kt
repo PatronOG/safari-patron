@@ -11,8 +11,14 @@ import safaripatron.Brand
 import safaripatron.config.Config
 
 /** Settings: categories on the left, rows on the right, search on top. */
-class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Component.literal("Safari Patron Settings")) {
-    private var selected = SettingsModel.byId(initial).takeIf { it in SettingsModel.categories } ?: SettingsModel.categories.first()
+class SettingsScreen(
+    initial: String?,
+    private val parent: Screen?,
+    /** The categories on the left: Settings, or the Customizations headings. */
+    private val cats: List<SettingsModel.Category> = SettingsModel.categories,
+    private val heading: String = "Settings",
+) : Screen(Component.literal("Safari Patron $heading")) {
+    private var selected = SettingsModel.byId(initial).takeIf { it in cats } ?: cats.first()
     private val hits = ArrayList<Ui.Hit>()
     private lateinit var search: EditBox
     /** Shared text field for Text rows; moved onto the row being edited. */
@@ -81,7 +87,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
     private fun rows(): List<Row> {
         val q = search.value.trim()
         if (q.isEmpty()) return selected.items().map { Row(it, selected) }
-        return SettingsModel.categories.flatMap { c ->
+        return cats.flatMap { c ->
             c.items().filter { it.name.contains(q, true) || it.desc.contains(q, true) || c.title.contains(q, true) }
                 .map { Row(it, c) }
         }
@@ -100,10 +106,10 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
         val backHover = Ui.inside(mx, my, x0 + 6, y0 + 6, 40, 14)
         g.text(font, "← Back", x0 + 8, y0 + 9, if (backHover) Ui.WHITE else Ui.GREEN, false)
         hits.add(Ui.Hit(x0 + 6, y0 + 6, 40, 14) { onClose() })
-        Ui.text(g, font, "Settings", x0 + 54, y0 + 7, Ui.WHITE, 1.2f)
+        Ui.text(g, font, heading, x0 + 54, y0 + 7, Ui.WHITE, 1.2f)
         val sx = x0 + w - 128
         Ui.box(g, sx, y0 + 5, 120, 16, Ui.INPUT, Ui.BORDER)
-        if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search settings", sx + 6, y0 + 9, Ui.FAINT, false)
+        if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search", sx + 6, y0 + 9, Ui.FAINT, false)
 
         // Left: categories
         val top = y0 + topH + 4
@@ -111,7 +117,7 @@ class SettingsScreen(initial: String?, private val parent: Screen?) : Screen(Com
         val nx = x0 + 8
         Ui.box(g, nx, top, navW, bottom - top, Ui.CARD, Ui.BORDER)
         val searching = search.value.isNotBlank()
-        SettingsModel.categories.forEachIndexed { i, c ->
+        cats.forEachIndexed { i, c ->
             val cy = top + 4 + i * 17
             val isSel = !searching && c === selected
             val hover = Ui.inside(mx, my, nx + 3, cy, navW - 6, 15)

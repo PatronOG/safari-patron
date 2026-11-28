@@ -99,7 +99,7 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
             val top = hsb(hue, k / (SQ - 1f), 1f) or (0xFF shl 24)
             g.fillGradient(sqX + k, sqY, sqX + k + 1, sqY + SQ, top, 0xFF000000.toInt())
         }
-        Ui.box(g, sqX - 1, sqY - 1, SQ + 2, SQ + 2, 0, Ui.BORDER_HOVER)
+        outline(g, sqX - 1, sqY - 1, SQ + 2, SQ + 2)
         val cx = sqX + (sat * (SQ - 1)).toInt()
         val cy = sqY + ((1f - bri) * (SQ - 1)).toInt()
         val ring = if (bri > .6f && sat < .5f) 0xFF000000.toInt() else Ui.WHITE
@@ -108,7 +108,7 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
 
         // Hue strip
         for (k in 0 until SQ) g.fill(hueX, sqY + k, hueX + HUE_W, sqY + k + 1, hsb(k / (SQ - 1f), 1f, 1f) or (0xFF shl 24))
-        Ui.box(g, hueX - 1, sqY - 1, HUE_W + 2, SQ + 2, 0, Ui.BORDER_HOVER)
+        outline(g, hueX - 1, sqY - 1, HUE_W + 2, SQ + 2)
         val hy = sqY + (hue * (SQ - 1)).toInt()
         g.fill(hueX - 2, hy - 1, hueX + HUE_W + 2, hy + 2, Ui.WHITE)
         g.fill(hueX - 1, hy, hueX + HUE_W + 1, hy + 1, 0xFF000000.toInt())
@@ -143,6 +143,13 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
         }
         button("Done", x0 + w - 10 - font.width("Done") - 14) { onClose() }
         super.extractRenderState(g, mx, my, delta)
+    }
+
+    /** A 1 px frame only (Ui.box fills the inside with the border color first). */
+    private fun outline(g: GuiGraphicsExtractor, x: Int, y: Int, w: Int, h: Int) {
+        val c = Ui.BORDER_HOVER
+        g.fill(x, y, x + w, y + 1, c); g.fill(x, y + h - 1, x + w, y + h, c)
+        g.fill(x, y, x + 1, y + h, c); g.fill(x + w - 1, y, x + w, y + h, c)
     }
 
     /** 0 = the square, 1 = the hue strip. */

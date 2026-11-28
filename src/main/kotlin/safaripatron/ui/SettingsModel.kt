@@ -278,6 +278,7 @@ object SettingsModel {
                 toggle("Safari Entry Cooldown", "30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
                 toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it },
                 toggle("Biome Splits", "Each biome's time as soon as it is done", { s.biomeSplitsHud }) { s.biomeSplitsHud = it },
+                toggle("Biome Objectives", "The current biome's objectives, ticked off when done", { s.objectivesHud }) { s.objectivesHud = it },
                 toggle("Compare Splits to PB", "Green when faster than your PB, red when slower", { s.biomeSplitsCompare }) { s.biomeSplitsCompare = it },
             )
         },

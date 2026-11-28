@@ -95,6 +95,10 @@ object FloorDrops {
     }
 
 
+    /** Drops in render not picked up yet in [biome], by kind (null = contents not worked out yet). */
+    fun remaining(biome: Biome): Map<DropKind?, Int> =
+        visible.filter { !it.collected && it.biome == biome }.groupingBy { it.kind }.eachCount()
+
     fun collect(client: Minecraft, out: WorldRender.Batch) {
         if (!Config.s.floorDrops || !Safari.inSafari || !Run.running) return
         val player = client.player ?: return

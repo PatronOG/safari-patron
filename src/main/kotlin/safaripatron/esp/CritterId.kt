@@ -183,6 +183,9 @@ object CritterId {
         return critter
     }
 
+    /** A Rockmite mound (the head display a Rockmite hides in). */
+    fun isMound(e: Entity) = e is Display.ItemDisplay && texture(e.itemStack) == Tex.ROCKMITE
+
     /** How big a critter is drawn: a display's own scale, a mob's scale attribute (1 = normal size). */
     fun drawnScale(e: Entity): Float = when (e) {
         is Display -> e.renderState()?.transformation()?.get(1f)?.scale()?.let { maxOf(it.x(), it.y(), it.z()) } ?: 1f

@@ -246,6 +246,39 @@ object SettingsModel {
                 toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it },
             )
         },
+        Category("customize", "Customizations", "❖", 0xFFE59BD0.toInt(), "Theme, colors and sounds", null) {
+            listOf<Item>(
+                choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
+                    { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
+                Info("Sounds", "Click a sound to pick another"),
+            ) + safaripatron.sound.Sounds.Cue.entries.map { SoundPick(it, soundDesc(it)) } + listOf(
+                Info("Colors", "Sparkling, world and helpers"),
+                colorPick("Sparkling Box", "Box and title around a sparkling", "sparkling", safaripatron.sparkling.SparklingFinder.GOLD),
+                colorPick("Sparkling Waypoint", "Where the sparkling was first seen", "sparklingWaypoint", safaripatron.sparkling.SparklingFinder.WAYPOINT),
+                colorPick("Bee Nests", "Honeybug nests in Forest", "nest", safaripatron.esp.Structures.NEST_COLOR),
+                colorPick("Snoozle Walls", "Breakable walls in Cavern", "wall", safaripatron.esp.Structures.WALL_COLOR),
+                colorPick("Honeyhives", "Ready honeyhives in Miria's Contest", "honeyhive", safaripatron.contest.Honeyhives.READY_COLOR),
+                colorPick("Capsule Path", "The Capsule Helper's flight path", "capsulePath", safaripatron.capsule.Trajectory.YELLOW),
+                colorPick("Capsule Hit", "The path and box when it will hit a critter", "capsuleHit", safaripatron.capsule.Trajectory.GREEN),
+                colorPick("Hideyho Inside", "Text over Hideyho inside the house", "hideyhoInside", safaripatron.safari.HideyhoGuide.INSIDE),
+                colorPick("Hideyho Outside", "Text over Hideyho outside the house", "hideyhoOutside", safaripatron.safari.HideyhoGuide.OUTSIDE),
+                Info("Floor Drop Colors", "Box and name color of each kind of drop"),
+                dropColor("Needed", "A drop you still need", "needed", safaripatron.config.Colors.NEEDED),
+                dropColor("Needed Shining Coin", "A Shining Coin you still need", "coin", safaripatron.config.Colors.COIN),
+                dropColor("Not Needed", "A drop you don't need", "notNeeded", safaripatron.config.Colors.NOT_NEEDED),
+                dropColor("Unknown", "A drop whose contents aren't worked out yet", "unknown", safaripatron.config.Colors.UNKNOWN),
+            ) + safaripatron.resources.DropKind.entries.filter { it != safaripatron.resources.DropKind.REWARD }.map { k ->
+                ColorPick(k.label, "Its own color when you don't need it", safaripatron.config.Colors.drop("notNeeded") and 0xFFFFFF,
+                    { s.dropColors[k.name] }) { v -> if (v == null) s.dropColors.remove(k.name) else s.dropColors[k.name] = v; Config.save() }
+            } + safaripatron.data.Biome.entries.flatMap { b ->
+                listOf<Item>(Info("${b.label} ESP Colors", "Box color of each critter")) + b.critters.map { c ->
+                    ColorPick(c.name, c.rarity.name.lowercase().replaceFirstChar { ch -> ch.uppercase() }, c.espColor and 0xFFFFFF,
+                        { s.critterColors[c.name] }) { v ->
+                        if (v == null) s.critterColors.remove(c.name) else s.critterColors[c.name] = v; Config.save()
+                    }
+                }
+            }
+        },
         Category("chat", "Chat prefix", "✎", 0xFF8FD16A.toInt(), "Gradient styles", null) {
             Brand.Style.entries.map { Prefix(it) }
         },
@@ -289,61 +322,8 @@ object SettingsModel {
             if (v == null) Config.s.customColors.remove(key) else Config.s.customColors[key] = v; Config.save()
         }
 
-    /** The Customizations screen: looks, colors and sounds, by heading. */
-    val customize: List<Category> = listOf(
-        Category("theme", "Theme & Prefix", "✎", 0xFFE59BD0.toInt(), "Menu colors and chat prefix", null) {
-            listOf<Item>(
-                choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
-                    { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
-            )
-        },
-        Category("critters", "Critters", "◈", 0xFF5DCAA5.toInt(), "ESP color of each critter", null) {
-            safaripatron.data.Biome.entries.flatMap { b ->
-                listOf<Item>(Info(b.label, "ESP box colors")) + b.critters.map { c ->
-                    ColorPick(c.name, c.rarity.name.lowercase().replaceFirstChar { ch -> ch.uppercase() }, c.espColor and 0xFFFFFF,
-                        { s.critterColors[c.name] }) { v ->
-                        if (v == null) s.critterColors.remove(c.name) else s.critterColors[c.name] = v; Config.save()
-                    }
-                }
-            }
-        },
-        Category("csparkling", "Sparkling", "✦", 0xFFFFB627.toInt(), "Cinematic, colors and sounds", null) {
-            listOf(
-                colorPick("Sparkling Box", "Box and title around a sparkling", "sparkling", safaripatron.sparkling.SparklingFinder.GOLD),
-                colorPick("Sparkling Waypoint", "Where the sparkling was first seen", "sparklingWaypoint", safaripatron.sparkling.SparklingFinder.WAYPOINT),
-                SoundPick(safaripatron.sound.Sounds.Cue.SPARKLING, soundDesc(safaripatron.sound.Sounds.Cue.SPARKLING)),
-                SoundPick(safaripatron.sound.Sounds.Cue.CINEMATIC, soundDesc(safaripatron.sound.Sounds.Cue.CINEMATIC)),
-            )
-        },
-        Category("cdrops", "Floor Drops", "◆", 0xFFB04CFF.toInt(), "Holograms and colors", null) {
-            listOf(
-                Info("Colors", "Box and name color of each drop"),
-                dropColor("Needed", "A drop you still need", "needed", safaripatron.config.Colors.NEEDED),
-                dropColor("Needed Shining Coin", "A Shining Coin you still need", "coin", safaripatron.config.Colors.COIN),
-                dropColor("Not Needed", "A drop you don't need", "notNeeded", safaripatron.config.Colors.NOT_NEEDED),
-                dropColor("Unknown", "A drop whose contents aren't worked out yet", "unknown", safaripatron.config.Colors.UNKNOWN),
-                Info("Each Drop", "Its own color when you don't need it"),
-            ) + safaripatron.resources.DropKind.entries.filter { it != safaripatron.resources.DropKind.REWARD }.map { k ->
-                ColorPick(k.label, "When you don't need it", safaripatron.config.Colors.drop("notNeeded") and 0xFFFFFF,
-                    { s.dropColors[k.name] }) { v -> if (v == null) s.dropColors.remove(k.name) else s.dropColors[k.name] = v; Config.save() }
-            }
-        },
-        Category("world", "World", "☀", 0xFF85B7EB.toInt(), "Water, waypoints and helpers", null) {
-            listOf(
-                colorPick("Bee Nests", "Honeybug nests in Forest", "nest", safaripatron.esp.Structures.NEST_COLOR),
-                colorPick("Snoozle Walls", "Breakable walls in Cavern", "wall", safaripatron.esp.Structures.WALL_COLOR),
-                colorPick("Honeyhives", "Ready honeyhives in Miria's Contest", "honeyhive", safaripatron.contest.Honeyhives.READY_COLOR),
-                colorPick("Capsule Path", "The Capsule Helper's flight path", "capsulePath", safaripatron.capsule.Trajectory.YELLOW),
-                colorPick("Capsule Hit", "The path and box when it will hit a critter", "capsuleHit", safaripatron.capsule.Trajectory.GREEN),
-                colorPick("Hideyho Inside", "Text over Hideyho inside the house", "hideyhoInside", safaripatron.safari.HideyhoGuide.INSIDE),
-                colorPick("Hideyho Outside", "Text over Hideyho outside the house", "hideyhoOutside", safaripatron.safari.HideyhoGuide.OUTSIDE),
-            )
-        },
-        Category("sounds", "Sounds", "♪", 0xFFCFDAC6.toInt(), "Every other sound", null) {
-            listOf(safaripatron.sound.Sounds.Cue.PREFIRE, safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN, safaripatron.sound.Sounds.Cue.BIOME_DONE,
-                safaripatron.sound.Sounds.Cue.CONTEST, safaripatron.sound.Sounds.Cue.ACHIEVEMENT).map { SoundPick(it, soundDesc(it)) }
-        },
-    )
+    /** The Customizations screen: empty until its headings are decided. */
+    val customize: List<Category> = emptyList()
 
     /** Settings sidebar and search. */
     val categories: List<Category> = all

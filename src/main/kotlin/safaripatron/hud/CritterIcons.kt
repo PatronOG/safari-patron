@@ -39,6 +39,16 @@ internal object CritterIcons {
             0f, 0f, width, height, icon.width, icon.height, icon.width, icon.height)
     }
 
+    /** The icon fitted in a [size] square at (x, y), whatever the list icon setting is. */
+    fun drawFit(g: GuiGraphicsExtractor, name: String, x: Int, y: Int, size: Int) {
+        val icon = icons[name] ?: return
+        val scale = size.toDouble() / maxOf(icon.width, icon.height)
+        val width = (icon.width * scale).roundToInt().coerceAtLeast(1)
+        val height = (icon.height * scale).roundToInt().coerceAtLeast(1)
+        g.blit(RenderPipelines.GUI_TEXTURED, icon.texture, x + (size - width) / 2, y + (size - height) / 2,
+            0f, 0f, width, height, icon.width, icon.height, icon.width, icon.height)
+    }
+
     /** The icon centered on (0, 0), 16 pixels at most, whatever the list icon setting is (the cinematic's fallback). */
     fun drawCentered(g: GuiGraphicsExtractor, name: String) {
         val icon = icons[name] ?: return

@@ -17,6 +17,8 @@ class SettingsScreen(
     /** The categories on the left: Settings, or the Customizations headings. */
     private val cats: List<SettingsModel.Category> = SettingsModel.categories,
     private val heading: String = "Settings",
+    /** Headings as tabs along the top with a close button, instead of the list on the left (Customizations). */
+    private val tabs: Boolean = false,
 ) : Screen(Component.literal("Safari Patron $heading")) {
     private var selected = SettingsModel.byId(initial).takeIf { it in cats } ?: cats.first()
     private val hits = ArrayList<Ui.Hit>()
@@ -57,7 +59,7 @@ class SettingsScreen(
     private val rowH = 26
 
     private fun layout() {
-        w = minOf(width - 20, 430)
+        w = minOf(width - 20, if (tabs) 520 else 430)
         h = minOf(height - 16, 270)
         x0 = (width - w) / 2
         y0 = ((height - h) / 2).coerceAtLeast(4)
@@ -73,6 +75,7 @@ class SettingsScreen(
         search.value = old
         search.setResponder { scroll = 0 }
         addRenderableWidget(search)
+        search.visible = !tabs
         textBox = EditBox(font, 0, 0, 100, 10, Component.literal("Text"))
         textBox.setBordered(false)
         textBox.setMaxLength(240)
@@ -102,34 +105,69 @@ class SettingsScreen(
         editingSeen = false
         Ui.rounded(g, x0, y0, w, h, Ui.WINDOW)
 
-        // Top bar: back, title, search
-        val backHover = Ui.inside(mx, my, x0 + 6, y0 + 6, 40, 14)
-        g.text(font, "← Back", x0 + 8, y0 + 9, if (backHover) Ui.WHITE else Ui.GREEN, false)
-        hits.add(Ui.Hit(x0 + 6, y0 + 6, 40, 14) { onClose() })
-        Ui.text(g, font, heading, x0 + 54, y0 + 7, Ui.WHITE, 1.2f)
-        val sx = x0 + w - 128
-        Ui.box(g, sx, y0 + 5, 120, 16, Ui.INPUT, Ui.BORDER)
-        if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search", sx + 6, y0 + 9, Ui.FAINT, false)
-
-        // Left: categories
-        val top = y0 + topH + 4
+        val top: Int
         val bottom = y0 + h - 8
-        val nx = x0 + 8
-        Ui.box(g, nx, top, navW, bottom - top, Ui.CARD, Ui.BORDER)
         val searching = search.value.isNotBlank()
-        cats.forEachIndexed { i, c ->
-            val cy = top + 4 + i * 17
-            val isSel = !searching && c === selected
-            val hover = Ui.inside(mx, my, nx + 3, cy, navW - 6, 15)
-            if (isSel || hover) Ui.rounded(g, nx + 3, cy, navW - 6, 15, if (isSel) Ui.SELECTED else Ui.CARD_HOVER)
-            g.text(font, c.icon, nx + 8, cy + 4, c.iconColor, false)
-            g.text(font, Ui.fit(font, c.title, navW - 30), nx + 20, cy + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
-            hits.add(Ui.Hit(nx + 3, cy, navW - 6, 15) { selected = c; scroll = 0; search.value = "" })
+        val rx: Int
+        val rw: Int
+        if (tabs) {
+            // Tabs along the top, close button on the right
+            val closeX = x0 + w - 18
+            val closeHover = Ui.inside(mx, my, closeX - 2, y0 + 5, 14, 14)
+            g.text(font, "✕", closeX + 1, y0 + 8, if (closeHover) Ui.WHITE else Ui.MUTED, false)
+            hits.add(Ui.Hit(closeX - 2, y0 + 5, 14, 14) { onClose() })
+            val room = closeX - 8 - (x0 + 8)
+            val gap = 4
+            val withIcons = cats.sumOf { font.width(it.title) + 22 } + gap * (cats.size - 1) <= room
+            val tabW = cats.map { c ->
+                val full = font.width(c.title) + if (withIcons) 22 else 12
+                full
+            }
+            val scale = minOf(1.0, (room - gap * (cats.size - 1)).toDouble() / tabW.sum())
+            var tx = x0 + 8
+            cats.forEachIndexed { i, c ->
+                val tw = (tabW[i] * scale).toInt()
+                val isSel = c === selected
+                val hover = Ui.inside(mx, my, tx, y0 + 5, tw, 16)
+                Ui.box(g, tx, y0 + 5, tw, 16, if (isSel) Ui.SELECTED else if (hover) Ui.CARD_HOVER else Ui.CARD,
+                    if (isSel) Ui.GREEN else Ui.BORDER)
+                var lx = tx + 6
+                if (withIcons) { g.text(font, c.icon, lx, y0 + 9, c.iconColor, false); lx += 10 }
+                g.text(font, Ui.fit(font, c.title, tw - (lx - tx) - 4), lx, y0 + 9, if (isSel) Ui.WHITE else Ui.MUTED, false)
+                hits.add(Ui.Hit(tx, y0 + 5, tw, 16) { selected = c; scroll = 0 })
+                tx += tw + gap
+            }
+            top = y0 + topH + 4
+            rx = x0 + 8
+            rw = w - 16
+        } else {
+            // Top bar: back, title, search
+            val backHover = Ui.inside(mx, my, x0 + 6, y0 + 6, 40, 14)
+            g.text(font, "← Back", x0 + 8, y0 + 9, if (backHover) Ui.WHITE else Ui.GREEN, false)
+            hits.add(Ui.Hit(x0 + 6, y0 + 6, 40, 14) { onClose() })
+            Ui.text(g, font, heading, x0 + 54, y0 + 7, Ui.WHITE, 1.2f)
+            val sx = x0 + w - 128
+            Ui.box(g, sx, y0 + 5, 120, 16, Ui.INPUT, Ui.BORDER)
+            if (search.value.isEmpty() && !search.isFocused) g.text(font, "Search", sx + 6, y0 + 9, Ui.FAINT, false)
+
+            // Left: categories
+            top = y0 + topH + 4
+            val nx = x0 + 8
+            Ui.box(g, nx, top, navW, bottom - top, Ui.CARD, Ui.BORDER)
+            cats.forEachIndexed { i, c ->
+                val cy = top + 4 + i * 17
+                val isSel = !searching && c === selected
+                val hover = Ui.inside(mx, my, nx + 3, cy, navW - 6, 15)
+                if (isSel || hover) Ui.rounded(g, nx + 3, cy, navW - 6, 15, if (isSel) Ui.SELECTED else Ui.CARD_HOVER)
+                g.text(font, c.icon, nx + 8, cy + 4, c.iconColor, false)
+                g.text(font, Ui.fit(font, c.title, navW - 30), nx + 20, cy + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
+                hits.add(Ui.Hit(nx + 3, cy, navW - 6, 15) { selected = c; scroll = 0; search.value = "" })
+            }
+            rx = nx + navW + 6
+            rw = x0 + w - 8 - rx
         }
 
-        // Right: rows
-        val rx = nx + navW + 6
-        val rw = x0 + w - 8 - rx
+        // Rows
         Ui.box(g, rx, top, rw, bottom - top, Ui.CARD, Ui.BORDER)
         val heading = if (searching) "Results for \"${search.value.trim()}\"" else selected.title
         g.text(font, Ui.fit(font, heading, rw - 16), rx + 8, top + 7, Ui.GREEN, false)

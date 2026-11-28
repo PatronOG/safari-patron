@@ -75,6 +75,7 @@ object SafariPatron : ClientModInitializer {
             safaripatron.visual.ClearWater.tick(client)
             safaripatron.hud.EntryCooldown.tick(client)
             safaripatron.hud.RenderCounts.tick(client)
+            safaripatron.hud.Objectives.tick(client)
         }
 
         // Hypixel bazı NPC mesajlarını oyuncu sohbeti olarak gönderebiliyor; Hideyho seçenekleri için onu da dinle
@@ -100,6 +101,7 @@ object SafariPatron : ClientModInitializer {
             client.execute {
                 HideyhoClick.onMessage(message)
                 gemPlacer.onMessage(raw)
+                safaripatron.hud.Objectives.onMessage(raw)
                 safaripatron.resources.FloorDrops.onMessage(raw)
                 safaripatron.helpers.RockmiteHoldClick.onMessage(raw)
                 Party.onChatLine(raw)

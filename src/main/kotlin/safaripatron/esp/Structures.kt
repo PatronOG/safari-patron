@@ -47,11 +47,23 @@ object Structures {
         }
     }
 
+    private fun newRun() { if (Run.startStamp != runMarker) { runMarker = Run.startStamp; punched.clear() } }
+
+    /** Bee nests not hit yet this run (a nest out of loaded chunks still counts). */
+    fun nestsLeft(level: net.minecraft.world.level.Level): Int {
+        newRun()
+        return beeNests.count { it !in punched && (!level.isLoaded(it) || level.getBlockState(it).`is`(Blocks.BEE_NEST)) }
+    }
+
+    /** Snoozle walls still standing (a wall out of loaded chunks still counts). */
+    fun wallsLeft(level: net.minecraft.world.level.Level): Int =
+        snoozleWalls.count { !level.isLoaded(it) || !level.getBlockState(it).isAir }
+
     fun collect(client: Minecraft, out: WorldRender.Batch) {
         if (!Safari.inSafari || !Run.running) return
         val level = client.level ?: return
         val cam = client.player?.position() ?: return
-        if (Run.startStamp != runMarker) { runMarker = Run.startStamp; punched.clear() }
+        newRun()
 
         when (Safari.biome) {
             Biome.FOREST -> if (Config.s.beeNests) {

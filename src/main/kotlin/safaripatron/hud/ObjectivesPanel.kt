@@ -139,6 +139,9 @@ object ObjectivesElement : HudElement {
     private const val PAD = 4
     private const val LINE = 13
     private const val ICON = 11
+    /** The gem slots are bigger, on a taller row. */
+    private const val GEM = 15
+    private const val GEM_LINE = 17
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val GRAY = 0xFF777777.toInt()
     private const val GREEN = 0xFF55FF55.toInt()
@@ -180,7 +183,7 @@ object ObjectivesElement : HudElement {
                 val walls = if (sample) 2 else Objectives.wallsLeft
                 val mounds = if (sample) 7 else Objectives.moundsLeft
                 listOf(caught,
-                    Row(Texture(gui("gem_empty"), 42), "Gemzie Gems", null, false,
+                    Row(Texture(gui("gem_empty"), 42), "Gemzie Gems", null, !sample && "Gemzie" in Run.caught,
                         gems = if (sample) setOf(DropKind.LIME) else Objectives.placedGems),
                     Row(Item { Objectives.wallStack ?: ItemStack(Items.TERRACOTTA) }, "Snoozle Walls", walls.toString(), walls == 0),
                     Row(Item { Objectives.moundStack ?: Objectives.savedMound }, "Rockmite Mounds", mounds.toString(), mounds == 0))
@@ -196,8 +199,6 @@ object ObjectivesElement : HudElement {
             }
         }
     }
-
-    private fun biomeIcon(biome: Biome) = gui("biome_" + biome.name.lowercase())
 
     private fun drawIcon(g: GuiGraphicsExtractor, icon: Icon, x: Int, y: Int, size: Int) {
         when (icon) {
@@ -222,30 +223,33 @@ object ObjectivesElement : HudElement {
         val textX = PAD + ICON + 4
         val rightW = list.maxOf { r ->
             when {
-                r.gems != null -> 3 * (ICON + 1)
+                r.gems != null -> 3 * (GEM + 1)
                 else -> maxOf(font.width("✔"), font.width(r.value ?: ""))
             }
         }
         val w = maxOf(textX + font.width(title) + PAD, textX + list.maxOf { font.width(it.label) } + 10 + rightW + PAD)
-        val h = PAD + LINE + list.sumOf { LINE + (if (it.ground != null) LINE else 0) } + PAD - 2
+        fun rowH(r: Row) = if (r.gems != null && !r.done) GEM_LINE else LINE
+        val h = PAD + LINE + list.sumOf { rowH(it) + (if (it.ground != null) LINE else 0) } + PAD - 2
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, background())
-        g.blit(RenderPipelines.GUI_TEXTURED, biomeIcon(biome), PAD, PAD, 0f, 0f, ICON, ICON, 16, 16, 16, 16)
+        BiomeIcons.draw(g, biome, PAD, PAD, ICON)
         g.text(font, title, textX, PAD + 2, biome.color, true)
         var y = PAD + LINE
         for (r in list) {
-            drawIcon(g, r.icon, PAD, y, ICON)
-            g.text(font, r.label, textX, y + 2, if (r.done) GRAY else WHITE, true)
+            val rh = rowH(r)
+            val mid = y + (rh - LINE) / 2
+            drawIcon(g, r.icon, PAD, mid, ICON)
+            g.text(font, r.label, textX, mid + 2, if (r.done) GRAY else WHITE, true)
             when {
+                r.done -> g.text(font, "✔", w - PAD - font.width("✔"), mid + 2, GREEN, true)
                 r.gems != null -> Objectives.PODIUMS.forEachIndexed { i, (_, gem) ->
-                    val x = w - PAD - (3 - i) * (ICON + 1)
+                    val x = w - PAD - (3 - i) * (GEM + 1)
                     val tex = if (gem in r.gems) Texture(drop(gem), 42) else Texture(gui("gem_empty"), 42)
-                    drawIcon(g, tex, x, y, ICON)
+                    drawIcon(g, tex, x, y + 1, GEM)
                 }
-                r.done -> g.text(font, "✔", w - PAD - font.width("✔"), y + 2, GREEN, true)
-                r.value != null -> g.text(font, r.value, w - PAD - font.width(r.value), y + 2, WHITE, true)
+                r.value != null -> g.text(font, r.value, w - PAD - font.width(r.value), mid + 2, WHITE, true)
             }
-            y += LINE
+            y += rh
             if (r.ground != null) {
                 var x = textX
                 for ((kind, n) in r.ground) {

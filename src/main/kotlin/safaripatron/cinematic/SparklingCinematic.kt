@@ -354,10 +354,16 @@ object SparklingCinematic {
             if (i >= 0 && i != lastTick) {
                 lastTick = i
                 val k = if (slotTimes.size > 1) i / (slotTimes.size - 1f) else 1f
-                client.player?.let { p ->
-                    p.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), .6f + .3f * k, 1f + .4f * k)
-                    p.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), .35f + .45f * k, .6f + 1.2f * k)
-                }
+                val roll = safaripatron.sound.Sounds.Cue.CINEMATIC_ROLL
+                if (safaripatron.sound.Sounds.isDefault(roll)) {
+                    // Default: hat and pling together, with the sound's own volume and pitch on top
+                    val c = safaripatron.sound.Sounds.choice(roll)
+                    val v = c.volume / 100f; val pt = c.pitch / 100f
+                    client.player?.let { p ->
+                        p.playSound(SoundEvents.NOTE_BLOCK_HAT.value(), (.6f + .3f * k) * v, ((1f + .4f * k) * pt).coerceIn(.5f, 2f))
+                        p.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), (.35f + .45f * k) * v, ((.6f + 1.2f * k) * pt).coerceIn(.5f, 2f))
+                    }
+                } else safaripatron.sound.Sounds.play(roll, .6f + .4f * k, 1f + .4f * k)
             }
         }
         if (!landed && t >= LAND) {

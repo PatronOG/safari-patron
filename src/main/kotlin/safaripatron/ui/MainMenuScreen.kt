@@ -20,6 +20,12 @@ object MenuNav {
         client.execute { client.setScreenAndShow(screen) }
     }
     fun openMain() = open(MainMenuScreen())
+    /** The hitbox editor with one biome's critters, back to the screen it was opened from. */
+    fun openBoxes(biome: safaripatron.data.Biome? = null) {
+        val client = Minecraft.getInstance()
+        val parent = client.gui.screen()
+        client.execute { client.setScreenAndShow(BoxScreen(biome, parent)) }
+    }
     fun openSettings(category: String? = null) = open(SettingsScreen(category, MainMenuScreen()))
     fun openHud() {
         val client = Minecraft.getInstance()
@@ -56,7 +62,7 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
     private fun extraCards(): List<Card> = listOf(
         Card("❖", 0xFFE59BD0.toInt(), "Customizations", "Every setting you can customize, in one place",
             "Theme: ${Theme.current.label}", Ui.GOLD,
-            action = { MenuNav.open(SettingsScreen("customize", this)) }),
+            action = { MenuNav.open(SettingsScreen(null, this, SettingsModel.customize, "Customizations", tabs = true)) }),
         Card("✦", 0xFFFFB627.toInt(), "Critterdex", "Coming soon", soon = true, action = {}),
         Card("♦", 0xFF8FD16A.toInt(), "Safari Shards Data", "Coming soon", soon = true, action = {}),
     )

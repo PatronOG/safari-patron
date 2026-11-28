@@ -17,7 +17,12 @@ import java.util.Locale
  * /sp boxes: set the box width and height of every critter (ESP and Capsule Helper).
  * The panel sits on the right so the critter stays visible on the left; changes show at once.
  */
-class BoxScreen : Screen(Component.literal("Critter boxes")) {
+class BoxScreen(
+    /** Only this biome's critters in the list; null = every critter. */
+    private val biome: safaripatron.data.Biome? = null,
+    private val parent: Screen? = null,
+) : Screen(Component.literal("Critter boxes")) {
+    private val list get() = if (biome == null) Critters.all else Critters.all.filter { it.biome == biome }
     private val hits = ArrayList<Ui.Hit>()
     private var selected: Critter? = null
     private var target: Entity? = null
@@ -143,10 +148,10 @@ class BoxScreen : Screen(Component.literal("Critter boxes")) {
         val top = y
         val bottom = y0 + ph - 8
         val rowH = 11
-        maxScroll = (Critters.all.size * rowH - (bottom - top)).coerceAtLeast(0)
+        maxScroll = (list.size * rowH - (bottom - top)).coerceAtLeast(0)
         scroll = scroll.coerceIn(0, maxScroll)
         g.enableScissor(ix, top, ix + iw, bottom)
-        Critters.all.forEachIndexed { i, cr ->
+        list.forEachIndexed { i, cr ->
             val ry = top + i * rowH - scroll
             if (ry + rowH < top || ry > bottom) return@forEachIndexed
             val on = cr == selected
@@ -176,4 +181,8 @@ class BoxScreen : Screen(Component.literal("Critter boxes")) {
     }
 
     override fun isPauseScreen() = false
+
+    override fun onClose() {
+        if (parent != null) minecraft.gui.setScreen(parent) else super.onClose()
+    }
 }

@@ -8,7 +8,7 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import safaripatron.config.Config
 
-/** Color picker for a Customizations color row: palette, hex code, and hue / saturation / brightness sliders. */
+/** Color picker for a Customizations color row: a saturation / brightness square with a hue strip, hex code and palette. */
 class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val parent: Screen?) :
     Screen(Component.literal(item.name)) {
 
@@ -19,7 +19,7 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
     private var dragging = -1
     private val hits = ArrayList<Ui.Hit>()
     private var x0 = 0; private var y0 = 0
-    private val w = 260; private val h = 196
+    private val w = 284; private val h = 148
     private var settingHex = false
 
     companion object {
@@ -28,7 +28,9 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
             0xFFFF55, 0xC6FF00, 0x55FF55, 0x00AA00, 0x00FFAA, 0x55FFFF, 0x00AAAA, 0x40C4FF,
             0x5555FF, 0x0000AA, 0xB04CFF, 0xAA00AA, 0xFF55FF, 0xFF4FA3, 0xFF8A65, 0x8D6E63,
         )
-        private const val SLIDER_W = 150
+        /** The saturation / brightness square and the hue strip next to it. */
+        private const val SQ = 100
+        private const val HUE_W = 10
     }
 
     private val rgb get() = hsb(hue, sat, bri)
@@ -69,7 +71,7 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
         x0 = (width - w) / 2
         y0 = ((height - h) / 2).coerceAtLeast(4)
         load(item.get())
-        hex = EditBox(font, x0 + 64, y0 + 33, 60, 10, Component.literal("Hex"))
+        hex = EditBox(font, rightX + 50, y0 + 37, 60, 10, Component.literal("Hex"))
         hex.setBordered(false)
         hex.setMaxLength(7)
         hex.value = hexText(item.get())
@@ -81,54 +83,49 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
         addRenderableWidget(hex)
     }
 
-    private fun sliderY(i: Int) = y0 + 122 + i * 18
+    private val sqX get() = x0 + 10
+    private val sqY get() = y0 + 22
+    private val hueX get() = sqX + SQ + 6
+    private val rightX get() = hueX + HUE_W + 12
 
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         hits.clear()
         Ui.rounded(g, x0, y0, w, h, Ui.WINDOW)
         Ui.text(g, font, item.name, x0 + 10, y0 + 8, Ui.WHITE, 1f, true)
-
-        // Preview: the color now, and the default under it
         val now = rgb
-        Ui.box(g, x0 + 10, y0 + 24, 44, 28, now or (0xFF shl 24), Ui.BORDER_HOVER)
-        g.text(font, "Default", x0 + 10, y0 + 56, Ui.DIM, false)
-        Ui.box(g, x0 + 50, y0 + 56, 8, 8, item.default or (0xFF shl 24), Ui.BORDER)
 
-        // Hex field
-        g.text(font, "Hex", x0 + 64, y0 + 22, Ui.DIM, false)
-        Ui.box(g, x0 + 60, y0 + 30, 70, 14, Ui.INPUT, if (hex.isFocused) Ui.GREEN else Ui.FEATURE_BORDER)
+        // Saturation left to right, brightness top to bottom: each column fades from the bright color to black
+        for (k in 0 until SQ) {
+            val top = hsb(hue, k / (SQ - 1f), 1f) or (0xFF shl 24)
+            g.fillGradient(sqX + k, sqY, sqX + k + 1, sqY + SQ, top, 0xFF000000.toInt())
+        }
+        Ui.box(g, sqX - 1, sqY - 1, SQ + 2, SQ + 2, 0, Ui.BORDER_HOVER)
+        val cx = sqX + (sat * (SQ - 1)).toInt()
+        val cy = sqY + ((1f - bri) * (SQ - 1)).toInt()
+        val ring = if (bri > .6f && sat < .5f) 0xFF000000.toInt() else Ui.WHITE
+        g.fill(cx - 3, cy - 3, cx + 4, cy - 2, ring); g.fill(cx - 3, cy + 3, cx + 4, cy + 4, ring)
+        g.fill(cx - 3, cy - 2, cx - 2, cy + 3, ring); g.fill(cx + 3, cy - 2, cx + 4, cy + 3, ring)
 
-        // Palette
-        val px = x0 + 140; val py = y0 + 22
+        // Hue strip
+        for (k in 0 until SQ) g.fill(hueX, sqY + k, hueX + HUE_W, sqY + k + 1, hsb(k / (SQ - 1f), 1f, 1f) or (0xFF shl 24))
+        Ui.box(g, hueX - 1, sqY - 1, HUE_W + 2, SQ + 2, 0, Ui.BORDER_HOVER)
+        val hy = sqY + (hue * (SQ - 1)).toInt()
+        g.fill(hueX - 2, hy - 1, hueX + HUE_W + 2, hy + 2, Ui.WHITE)
+        g.fill(hueX - 1, hy, hueX + HUE_W + 1, hy + 1, 0xFF000000.toInt())
+
+        // Right side: preview, hex, default, palette
+        val rx = rightX
+        Ui.box(g, rx, sqY, 40, 26, now or (0xFF shl 24), Ui.BORDER_HOVER)
+        g.text(font, "Hex", rx + 50, sqY, Ui.DIM, false)
+        Ui.box(g, rx + 46, sqY + 11, 70, 14, Ui.INPUT, if (hex.isFocused) Ui.GREEN else Ui.FEATURE_BORDER)
+        g.text(font, "Default", rx, sqY + 32, Ui.DIM, false)
+        Ui.box(g, rx + font.width("Default") + 4, sqY + 32, 8, 8, item.default or (0xFF shl 24), Ui.BORDER)
+        val py = sqY + 46
         PALETTE.forEachIndexed { i, c ->
-            val cx = px + (i % 8) * 14; val cy = py + (i / 8) * 14
-            val on = c == now
-            Ui.box(g, cx, cy, 12, 12, c or (0xFF shl 24), if (on) Ui.WHITE else Ui.BORDER)
-            hits.add(Ui.Hit(cx, cy, 12, 12) { load(c); commit() })
+            val px = rx + (i % 8) * 14; val y = py + (i / 8) * 14
+            Ui.box(g, px, y, 12, 12, c or (0xFF shl 24), if (c == now) Ui.WHITE else Ui.BORDER)
+            hits.add(Ui.Hit(px, y, 12, 12) { load(c); commit() })
         }
-
-        // Sliders
-        val labels = listOf("Hue", "Saturation", "Brightness")
-        val sx = x0 + 80
-        for (i in 0 until 3) {
-            val y = sliderY(i)
-            g.text(font, labels[i], x0 + 10, y + 1, Ui.MUTED, false)
-            for (k in 0 until SLIDER_W) {
-                val t = k / (SLIDER_W - 1f)
-                val c = when (i) {
-                    0 -> hsb(t, 1f, 1f)
-                    1 -> hsb(hue, t, bri.coerceAtLeast(.25f))
-                    else -> hsb(hue, sat, t)
-                }
-                g.fill(sx + k, y, sx + k + 1, y + 10, c or (0xFF shl 24))
-            }
-            val v = when (i) { 0 -> hue; 1 -> sat; else -> bri }
-            val kx = sx + (v * (SLIDER_W - 1)).toInt()
-            g.fill(kx - 1, y - 2, kx + 2, y + 12, Ui.WHITE)
-            g.fill(kx, y - 1, kx + 1, y + 11, 0xFF000000.toInt())
-        }
-        g.text(font, hexText(now), x0 + 10, y0 + 80, Ui.WHITE, false)
-        g.text(font, "Drag the sliders or click a color", x0 + 10, y0 + 96, Ui.FAINT, false)
 
         // Buttons
         fun button(label: String, bx: Int, action: () -> Unit) {
@@ -148,27 +145,32 @@ class ColorPickerScreen(private val item: SettingsModel.ColorPick, private val p
         super.extractRenderState(g, mx, my, delta)
     }
 
-    private fun dragTo(mx: Double) {
-        val t = ((mx - (x0 + 80)) / (SLIDER_W - 1)).toFloat().coerceIn(0f, 1f)
-        when (dragging) { 0 -> hue = t; 1 -> sat = t; 2 -> bri = t }
+    /** 0 = the square, 1 = the hue strip. */
+    private fun dragTo(mx: Double, my: Double) {
+        when (dragging) {
+            0 -> {
+                sat = ((mx - sqX) / (SQ - 1)).toFloat().coerceIn(0f, 1f)
+                bri = 1f - ((my - sqY) / (SQ - 1)).toFloat().coerceIn(0f, 1f)
+            }
+            1 -> hue = ((my - sqY) / (SQ - 1)).toFloat().coerceIn(0f, 1f)
+        }
         commit()
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            for (i in 0 until 3) {
-                val y = sliderY(i)
-                if (event.x() >= x0 + 78 && event.x() < x0 + 82 + SLIDER_W && event.y() >= y - 2 && event.y() < y + 12) {
-                    dragging = i; dragTo(event.x()); return true
-                }
+            val x = event.x(); val y = event.y()
+            if (y >= sqY - 2 && y < sqY + SQ + 2) {
+                if (x >= sqX - 2 && x < sqX + SQ + 2) { dragging = 0; dragTo(x, y); return true }
+                if (x >= hueX - 3 && x < hueX + HUE_W + 3) { dragging = 1; dragTo(x, y); return true }
             }
-            hits.lastOrNull { it.contains(event.x(), event.y()) }?.let { it.action(); return true }
+            hits.lastOrNull { it.contains(x, y) }?.let { it.action(); return true }
         }
         return super.mouseClicked(event, doubleClick)
     }
 
     override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
-        if (dragging >= 0) { dragTo(event.x()); return true }
+        if (dragging >= 0) { dragTo(event.x(), event.y()); return true }
         return super.mouseDragged(event, dx, dy)
     }
 

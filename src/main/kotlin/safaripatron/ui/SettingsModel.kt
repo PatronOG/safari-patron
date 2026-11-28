@@ -64,11 +64,19 @@ object SettingsModel {
         Category("sparkling", "Sparkling", "✦", 0xFFFFB627.toInt(), "Finder and panels", { s.sparklingFinder }) {
             listOf(
                 toggle("Sparkling Finder", "Alert, box and waypoint §c(Use at your own risk)", { s.sparklingFinder }) { s.sparklingFinder = it },
+                toggle("Sparkling Finder Cinematic", "A full-screen scene when a sparkling is found, the HUD hides while it plays", { s.sparklingCinematic }) { s.sparklingCinematic = it },
+                choice("Cinematic Hides Held Item", "Hides your hand and held item while it plays. Hide and lock throws also stops right clicks, so nothing is thrown by mistake",
+                    listOf("off", "hide", "lock"), { when (it) { "hide" -> "Just hide held item"; "lock" -> "Hide and lock throws"; else -> "Off" } },
+                    { s.sparklingCinematicHand }) { s.sparklingCinematicHand = it },
                 toggle("Auto share to party", "Sends its location to party chat", { s.sparklingAutoShare }) { s.sparklingAutoShare = it },
                 toggle("Last Sparkling Message", "Runs and time since the last one", { s.sparklingInterval }) { s.sparklingInterval = it },
                 toggle("Sound", "Ding when a sparkling is found", { s.sparklingSound }) { s.sparklingSound = it },
                 toggle("Sparklings Panel", "Caught in this biome, all time", { s.sparklingCollectionHud }) { s.sparklingCollectionHud = it },
                 toggle("Total Sparklings Panel", "All 37, in the middle area", { s.sparklingTotalHud }) { s.sparklingTotalHud = it },
+                toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it },
+                choice("Panel List", "What the sparklings panels list", listOf("missing", "all"),
+                    { if (it == "missing") "Missing only" else "All" },
+                    { if (s.sparklingCollectionMissingOnly) "missing" else "all" }) { s.sparklingCollectionMissingOnly = it == "missing" },
                 Info("Critterdex Sync", "Open the Sparkling Critterdex"),
                 Action("Reset Sparklings", "Forget all caught sparklings", "Reset", confirm = true) {
                     s.sparklingCollection.clear(); Config.save()
@@ -82,6 +90,13 @@ object SettingsModel {
                 toggle("Floor Drops", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
                 toggle("Floor Drop Holograms", "The predicted item floats above the drop. Red: contents not worked out yet", { s.floorDropContents }) { s.floorDropContents = it },
                 toggle("Hideyho Inside / Outside", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
+                choice("Floor Drop Display", "How a known floor drop is shown above it, in its box color",
+                    listOf("hologram", "name", "both"),
+                    { when (it) { "name" -> "Name"; "both" -> "Hologram + Name"; else -> "Hologram" } },
+                    { s.floorDropDisplay }) { s.floorDropDisplay = it },
+                toggle("Holograms Through Walls", "Floor drop holograms also show behind walls, fainter while hidden", { s.floorHologramWalls }) { s.floorHologramWalls = it },
+                Stepper("Through-Wall Opacity", "How strong a hologram behind a wall is", 1, 20,
+                    { "${it * 5}%" }, { s.floorHologramWallOpacity / 5 }) { s.floorHologramWallOpacity = it * 5; Config.save() },
                 toggle("Needed Resource Priority", "Drops you still need for the run are purple, the rest green", { s.floorResourcePriority }) { s.floorResourcePriority = it },
                 toggle("Reward Floor Drops", "Show the combined XP / Essence / Shard category", { s.floorRewardDrops }) { s.floorRewardDrops = it },
                 toggle("Forest Food Drops Only", "In Forest, show predicted bird food and unknown drops", { s.floorFoodOnly }) { s.floorFoodOnly = it },
@@ -97,6 +112,9 @@ object SettingsModel {
                     { if (it == "one") "At 1 Coin" else "Always gold" }, { s.floorCoinRule }) { s.floorCoinRule = it },
                 toggle("Bee Nests", "Honeybug nests in Forest", { s.beeNests }) { s.beeNests = it },
                 toggle("Snoozle Walls", "Breakable walls in Cavern", { s.snoozleWalls }) { s.snoozleWalls = it },
+                toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
+                choice("Water Opacity", "With clear water on", listOf("0", "30", "60"), { "$it%" },
+                    { s.clearWaterOpacity.toString() }) { s.clearWaterOpacity = it.toInt() },
             )
         },
         Category("party", "Party", "⚑", 0xFFC9A0F0.toInt(), "Warp check, hotspot",
@@ -208,6 +226,8 @@ object SettingsModel {
                 choice("Total Panel Shows", "Never inside the Safari", listOf("entrance", "all"),
                     { if (it == "entrance") "Critter Safari Entrance" else "All Places" },
                     { s.totalProfitWhere }) { s.totalProfitWhere = it },
+                choice("Total Panel Rows", "More scroll in inventories", listOf("5", "10", "15", "20"), { it },
+                    { s.totalProfitRows.toString() }) { s.totalProfitRows = it.toInt(); safaripatron.hud.TotalProfitElement.scroll = 0 },
                 choice("Price", "Bazaar price used for values", listOf("instant", "offer"),
                     { if (it == "offer") "Sell Offer" else "Instant Sell" },
                     { if (s.profitSellOffer) "offer" else "instant" }) { s.profitSellOffer = it == "offer" },
@@ -217,13 +237,24 @@ object SettingsModel {
                 Action("Reset Total", "Forget all-time profit", "Reset", confirm = true) { safaripatron.profit.Profit.resetTotal() },
             )
         },
-        Category("achievements", "Achievements", "★", 0xFFFFAA00.toInt(), "Sound", null) {
+        Category("achievements", "Achievements", "★", 0xFFFFAA00.toInt(), "Toasts and sound", null) {
             listOf(
+                choice("Achievement Panel", "On-screen box when you unlock one",
+                    listOf("off", "common", "uncommon", "rare", "epic", "legendary", "mythic"),
+                    { when (it) { "off" -> "Off"; "common" -> "All"; else -> it.replaceFirstChar { c -> c.uppercase() } + "+" } },
+                    { s.achievementToasts }) { s.achievementToasts = it },
                 toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it },
             )
         },
-        Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Extra panels", null) {
+        Category("chat", "Chat prefix", "✎", 0xFF8FD16A.toInt(), "Gradient styles", null) {
+            Brand.Style.entries.map { Prefix(it) }
+        },
+        Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move, resize, extra panels", null) {
             listOf(
+                Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
+                Action("Reset all panels", "Back to default places", "Reset", confirm = true) { safaripatron.hud.Hud.resetAll() },
+                Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
+                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
                 toggle("Safari Entry Cooldown", "30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
                 toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it },
                 toggle("Biome Splits", "Each biome's time as soon as it is done", { s.biomeSplitsHud }) { s.biomeSplitsHud = it },
@@ -264,25 +295,6 @@ object SettingsModel {
             listOf<Item>(
                 choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
                     { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
-                Info("Chat Prefix", "Click a style to use it"),
-            ) + Brand.Style.entries.map { Prefix(it) }
-        },
-        Category("cpanels", "Panels", "✥", 0xFFE3C35A.toInt(), "Look of the on-screen panels", null) {
-            listOf(
-                Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
-                Action("Reset all panels", "Back to default places", "Reset", confirm = true) { safaripatron.hud.Hud.resetAll() },
-                Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
-                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
-                toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it },
-                choice("Panel List", "What the sparklings panels list", listOf("missing", "all"),
-                    { if (it == "missing") "Missing only" else "All" },
-                    { if (s.sparklingCollectionMissingOnly) "missing" else "all" }) { s.sparklingCollectionMissingOnly = it == "missing" },
-                choice("Total Panel Rows", "More scroll in inventories", listOf("5", "10", "15", "20"), { it },
-                    { s.totalProfitRows.toString() }) { s.totalProfitRows = it.toInt(); safaripatron.hud.TotalProfitElement.scroll = 0 },
-                choice("Achievement Panel", "On-screen box when you unlock one",
-                    listOf("off", "common", "uncommon", "rare", "epic", "legendary", "mythic"),
-                    { when (it) { "off" -> "Off"; "common" -> "All"; else -> it.replaceFirstChar { c -> c.uppercase() } + "+" } },
-                    { s.achievementToasts }) { s.achievementToasts = it },
             )
         },
         Category("critters", "Critters", "◈", 0xFF5DCAA5.toInt(), "ESP color of each critter", null) {
@@ -297,10 +309,6 @@ object SettingsModel {
         },
         Category("csparkling", "Sparkling", "✦", 0xFFFFB627.toInt(), "Cinematic, colors and sounds", null) {
             listOf(
-                toggle("Sparkling Finder Cinematic", "A full-screen scene when a sparkling is found, the HUD hides while it plays", { s.sparklingCinematic }) { s.sparklingCinematic = it },
-                choice("Cinematic Hides Held Item", "Hides your hand and held item while it plays. Hide and lock throws also stops right clicks, so nothing is thrown by mistake",
-                    listOf("off", "hide", "lock"), { when (it) { "hide" -> "Just hide held item"; "lock" -> "Hide and lock throws"; else -> "Off" } },
-                    { s.sparklingCinematicHand }) { s.sparklingCinematicHand = it },
                 colorPick("Sparkling Box", "Box and title around a sparkling", "sparkling", safaripatron.sparkling.SparklingFinder.GOLD),
                 colorPick("Sparkling Waypoint", "Where the sparkling was first seen", "sparklingWaypoint", safaripatron.sparkling.SparklingFinder.WAYPOINT),
                 SoundPick(safaripatron.sound.Sounds.Cue.SPARKLING, soundDesc(safaripatron.sound.Sounds.Cue.SPARKLING)),
@@ -309,13 +317,6 @@ object SettingsModel {
         },
         Category("cdrops", "Floor Drops", "◆", 0xFFB04CFF.toInt(), "Holograms and colors", null) {
             listOf(
-                choice("Floor Drop Display", "How a known floor drop is shown above it, in its box color",
-                    listOf("hologram", "name", "both"),
-                    { when (it) { "name" -> "Name"; "both" -> "Hologram + Name"; else -> "Hologram" } },
-                    { s.floorDropDisplay }) { s.floorDropDisplay = it },
-                toggle("Holograms Through Walls", "Floor drop holograms also show behind walls, fainter while hidden", { s.floorHologramWalls }) { s.floorHologramWalls = it },
-                Stepper("Through-Wall Opacity", "How strong a hologram behind a wall is", 1, 20,
-                    { "${it * 5}%" }, { s.floorHologramWallOpacity / 5 }) { s.floorHologramWallOpacity = it * 5; Config.save() },
                 Info("Colors", "Box and name color of each drop"),
                 dropColor("Needed", "A drop you still need", "needed", safaripatron.config.Colors.NEEDED),
                 dropColor("Needed Shining Coin", "A Shining Coin you still need", "coin", safaripatron.config.Colors.COIN),
@@ -329,9 +330,6 @@ object SettingsModel {
         },
         Category("world", "World", "☀", 0xFF85B7EB.toInt(), "Water, waypoints and helpers", null) {
             listOf(
-                toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
-                choice("Water Opacity", "With clear water on", listOf("0", "30", "60"), { "$it%" },
-                    { s.clearWaterOpacity.toString() }) { s.clearWaterOpacity = it.toInt() },
                 colorPick("Bee Nests", "Honeybug nests in Forest", "nest", safaripatron.esp.Structures.NEST_COLOR),
                 colorPick("Snoozle Walls", "Breakable walls in Cavern", "wall", safaripatron.esp.Structures.WALL_COLOR),
                 colorPick("Honeyhives", "Ready honeyhives in Miria's Contest", "honeyhive", safaripatron.contest.Honeyhives.READY_COLOR),

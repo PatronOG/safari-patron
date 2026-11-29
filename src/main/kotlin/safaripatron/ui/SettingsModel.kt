@@ -210,20 +210,19 @@ object SettingsModel {
             listOf<Item>(
                 choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
                     { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
-                Info("Chat Prefix", "Click a style"),
+                Info("Chat Prefix", "Select a style from below"),
             ) + Brand.Style.entries.map { Prefix(it) }
         },
         Category("c_panels", "Panels", "✥", 0xFFE3C35A.toInt(), "", null, subs = listOf(
-            page("c_panels_lists", "Critter Lists") { listOf(
-                toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it },
-            ) },
-            page("c_panels_ach", "Achievements") { listOf(
-                choice("Achievement Panel", "On-screen box when you unlock one",
+            page("c_panels_general", "General") { buildList<Item> {
+                add(Info("Critter Lists", "Biome and sparkling lists"))
+                add(toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it })
+                add(Info("Achievements", "Unlock box"))
+                add(choice("Achievement Panel", "On-screen box when you unlock one",
                     listOf("off", "common", "uncommon", "rare", "epic", "legendary", "mythic"),
                     { when (it) { "off" -> "Off"; "common" -> "All"; else -> it.replaceFirstChar { c -> c.uppercase() } + "+" } },
-                    { s.achievementToasts }) { s.achievementToasts = it },
-            ) },
-            page("c_panels_contest", "Contest") { buildList {
+                    { s.achievementToasts }) { s.achievementToasts = it })
+                add(Info("Contest", "Miria's Contest panel and messages"))
                 add(choice("Ticket Tier", "Which ticket counts as done", listOf("basic", "first"),
                     { if (it == "first") "First-Class" else "Basic" },
                     { if (s.contestFirstClass) "first" else "basic" }) { s.contestFirstClass = it == "first" })
@@ -246,7 +245,7 @@ object SettingsModel {
                 if (s.contestWarnTitleMode == "custom")
                     add(text("Custom Warning Title", "Your own text", { s.contestWarnTitleCustom }) { s.contestWarnTitleCustom = it })
             } },
-            page("c_panels_shards", "Best Shards") { safaripatron.data.Biome.entries.map { biome ->
+            page("c_panels_profit", "Profit") { listOf<Item>(Info("Best Shards", "What the Best Shards panel lists")) + safaripatron.data.Biome.entries.map { biome ->
                 val key = biome.name
                 fun mode() = s.shardPanelModes[key] ?: "top"
                 Multi("${biome.label} Shards", "What the panel lists in ${biome.label}. Default is the 5 best, like /sp topshards",
@@ -269,15 +268,14 @@ object SettingsModel {
                             }
                         }
                     })
-            } },
-            page("c_panels_total", "Total Profit") { listOf(
+            } + listOf(
+                Info("Total Profit", "The total profit panel"),
                 choice("Total Panel Shows", "Never inside the Safari", listOf("entrance", "all"),
                     { if (it == "entrance") "Critter Safari Entrance" else "All Places" },
                     { s.totalProfitWhere }) { s.totalProfitWhere = it },
                 choice("Total Panel Rows", "More scroll in inventories", listOf("5", "10", "15", "20"), { it },
                     { s.totalProfitRows.toString() }) { s.totalProfitRows = it.toInt(); safaripatron.hud.TotalProfitElement.scroll = 0 },
-            ) },
-            page("c_panels_profit", "Profit Tracker") { listOf(
+                Info("Profit Tracker", "Prices"),
                 choice("Price", "Bazaar price used for values", listOf("instant", "offer"),
                     { if (it == "offer") "Sell Offer" else "Instant Sell" },
                     { if (s.profitSellOffer) "offer" else "instant" }) { s.profitSellOffer = it == "offer" },

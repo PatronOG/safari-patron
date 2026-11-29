@@ -37,14 +37,7 @@ object SparklingFinder {
 
     val sparks = ArrayList<Spark>()
 
-    private val pattern = Regex("""\bSPARKLING\s+([A-Za-z][A-Za-z ]*[A-Za-z])""", RegexOption.IGNORE_CASE)
-
-    fun species(name: String?): String? {
-        if (name == null) return null
-        val clean = ChatParser.clean(name)
-        if (clean.startsWith("CAPTURING", ignoreCase = true)) return null
-        return pattern.find(clean)?.groupValues?.get(1)?.trim()
-    }
+    fun species(name: String?): String? = name?.let { SparklingName.parse(ChatParser.clean(it)) }
 
     /** Yakalanan sparkling'lerin yazısı bir an daha görünebilir; tekrar eklenmesin diye 10 sn hatırlanır. */
     private class Caught(val key: UUID, val species: String, val pos: Vec3, val at: Long)

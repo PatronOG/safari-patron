@@ -82,7 +82,7 @@ object ShardPanelElement : HudElement {
         return names.mapNotNull { n ->
             val c = Critters.named(n) ?: return@mapNotNull null
             Row(n, c.rarity.color, Bazaar.price(Bazaar.shardId(n), s.profitSellOffer), counts[n] ?: 0)
-        }
+        }.sortedByDescending { it.price } // most expensive on top
     }
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {

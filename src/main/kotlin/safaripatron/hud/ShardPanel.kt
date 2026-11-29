@@ -36,9 +36,9 @@ object RenderCounts {
     }
 }
 
-/** The current biome's best shards (Top Shards or your own picks), each with its price and how many are in render. */
+/** Best Profit Shards: the current biome's best shards (Top Shards or your own picks), each with its price and how many are in render. */
 object ShardPanelElement : HudElement {
-    override val name = "Best shards panel"
+    override val name = "Best Profit Shards panel"
     override val pos get() = Config.s.shardPanelPos
     override val defaultPos get() = Settings.DEFAULT_SHARDS
     override fun visible() = Config.s.shardPanel && Safari.inSafari && Safari.biome != null && rows(Safari.biome!!).isNotEmpty()
@@ -49,7 +49,23 @@ object ShardPanelElement : HudElement {
     private const val WHITE = 0xFFFFFFFF.toInt()
     private const val GRAY = 0xFF777777.toInt()
 
-    private class Row(val name: String, val color: Int, val price: Double, val count: Int)
+    private const val HINT = 0xFFAAAAAA.toInt()
+
+    /** Critters that don't show up on their own: what to do instead of "×0". */
+    private val HINTS = mapOf(
+        "Honeybug" to "Check Beehives",
+        "Rockmite" to "Check Mounds",
+        "Snoozle" to "Check Walls",
+        "Gemzie" to "Place Gems",
+        "Gazer" to "Check Beds",
+        "Gimmiegold" to "Drop Coins",
+        "Doomspiral" to "Place Incenses",
+    )
+
+    private class Row(val name: String, val color: Int, val price: Double, val count: Int) {
+        /** "×2", or what to do when none are around yet. */
+        val right get() = if (count == 0) HINTS[name] ?: "×0" else "×$count"
+    }
 
     private fun rows(biome: Biome): List<Row> {
         val s = Config.s
@@ -72,10 +88,10 @@ object ShardPanelElement : HudElement {
         val list = if (sample) listOf(
             Row("Hideonwall", 0xFF5555FF.toInt(), 124_000.0, 2), Row("Hideyho", 0xFF5555FF.toInt(), 98_500.0, 1),
             Row("Doomspiral", 0xFFFFAA00.toInt(), 61_200.0, 0)) else rows(biome)
-        val title = "Best Shards · ${biome.label}"
+        val title = "Best Profit Shards · ${biome.label}"
         val nameW = list.maxOfOrNull { font.width(it.name) } ?: 0
         val priceW = list.maxOfOrNull { font.width(Profit.coins(it.price)) } ?: 0
-        val countW = font.width("×00")
+        val countW = maxOf(font.width("×00"), list.maxOfOrNull { font.width(it.right) } ?: 0)
         val w = maxOf(PAD + font.width(title) + PAD, PAD + nameW + 8 + priceW + 8 + countW + PAD)
         val h = PAD + LINE + list.size * LINE + PAD
         if (g == null) return Panels.Size(w, h)
@@ -84,8 +100,9 @@ object ShardPanelElement : HudElement {
         var y = PAD + LINE
         for (r in list) {
             g.text(font, r.name, PAD, y, r.color, true)
-            val count = "×${r.count}"
-            g.text(font, count, w - PAD - font.width(count), y, if (r.count > 0) WHITE else GRAY, true)
+            val count = r.right
+            val color = when { r.count > 0 -> WHITE; r.name in HINTS -> HINT; else -> GRAY }
+            g.text(font, count, w - PAD - font.width(count), y, color, true)
             val price = Profit.coins(r.price)
             g.text(font, price, w - PAD - countW - 8 - font.width(price), y, GOLD, true)
             y += LINE

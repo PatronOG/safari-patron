@@ -137,7 +137,7 @@ object SettingsModel {
                 toggle("Profit Tracker", "Shards, feathers, essence, dyes", { s.profitTracker }) { s.profitTracker = it },
                 toggle("Total Profit Panel", "All-time, outside the Safari", { s.totalProfitHud }) { s.totalProfitHud = it },
                 toggle("Session Profit Panel", "Shown in the Safari", { s.profitHud }) { s.profitHud = it },
-                toggle("Best Shards Panel", "The biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
+                toggle("Best Profit Shards Panel", "The biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
                 Action("New Session", "Reset your session profit.", "Reset", confirm = true) {
                     safaripatron.profit.Profit.newSession()
                 },
@@ -233,7 +233,7 @@ object SettingsModel {
                 if (s.contestWarnTitleMode == "custom")
                     add(text("Custom Warning Title", "Your own text", { s.contestWarnTitleCustom }) { s.contestWarnTitleCustom = it })
             } },
-            page("c_panels_profit", "Profit") { listOf<Item>(Info("Best Shards", "What the Best Shards panel lists")) + safaripatron.data.Biome.entries.map { biome ->
+            page("c_panels_profit", "Profit") { listOf<Item>(Info("Best Profit Shards", "What the Best Profit Shards panel lists")) + safaripatron.data.Biome.entries.map { biome ->
                 val key = biome.name
                 fun mode() = s.shardPanelModes[key] ?: "top"
                 Multi("${biome.label} Shards", "What the panel lists in ${biome.label}. Default is the 5 best, like /sp topshards",

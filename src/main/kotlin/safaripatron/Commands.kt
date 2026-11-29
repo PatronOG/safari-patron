@@ -100,7 +100,6 @@ object Commands {
                         1
                     })
                     .then(toggle("sparkling", "Sparkling finder", { s().sparklingFinder }, { s().sparklingFinder = it })
-                        .then(toggle("sound", "Sparkling sound", { s().sparklingSound }, { s().sparklingSound = it }))
                         .then(ClientCommands.literal("clear").executes {
                             SparklingFinder.clear()
                             it.source.sendFeedback(msg("Sparkling panel cleared"))

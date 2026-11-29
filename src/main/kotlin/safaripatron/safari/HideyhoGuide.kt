@@ -18,8 +18,10 @@ object HideyhoGuide {
     private const val FLOOR_Y = 66
     private const val ROOF_Y = 95
 
-    const val INSIDE = 0xFFFFAA33.toInt()
-    const val OUTSIDE = 0xFF55FF55.toInt()
+    const val INSIDE = 0xFFB04CFF.toInt()
+    const val OUTSIDE = 0xFFFF5555.toInt()
+    /** "Hideyho:" on the screen alert. */
+    const val LABEL = 0xFFC9A0F0.toInt()
 
     /** Whether a block position is inside the house (its walls count as inside). Null = the house isn't known. */
     fun inside(x: Double, y: Double, z: Double): Boolean? {
@@ -56,6 +58,9 @@ object HideyhoGuide {
     var state: Boolean? = null
         private set
 
+    /** Where Hideyho was last seen (x, z); a new spot means it moved. */
+    private var spot: Pair<Int, Int>? = null
+
     /** When the screen alert last popped up (0 = never). */
     var alertAt = 0L
         private set
@@ -72,13 +77,16 @@ object HideyhoGuide {
 
     // ---------------- Drawing ----------------
     fun collect(client: Minecraft, out: WorldRender.Batch) {
-        if (!active() || !Config.s.hideyhoInside) { state = null; return }
+        if (!active() || !Config.s.hideyhoInside) { state = null; spot = null; return }
         val e = hideyho(client)
         val inside = e?.let { inside(it.x, it.y, it.z) }
         // Keeps the last answer while Hideyho moves between spots
         if (inside != null) {
-            // First seen, or moved between inside and outside: the screen alert pops up
-            if (inside != state && Config.s.hideyhoDisplay != "above") {
+            // First seen, or showed up at a new hiding spot: the screen alert pops up
+            val here = e.blockX to e.blockZ
+            val moved = spot.let { it == null || kotlin.math.abs(it.first - here.first) > 3 || kotlin.math.abs(it.second - here.second) > 3 }
+            spot = here
+            if (moved && Config.s.hideyhoDisplay != "above") {
                 alertAt = System.currentTimeMillis()
                 safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.HIDEYHO)
             }

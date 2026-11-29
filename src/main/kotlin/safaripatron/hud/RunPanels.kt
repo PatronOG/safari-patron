@@ -157,7 +157,7 @@ object HideyhoElement : HudElement {
         val h = PAD + LINE + PAD - 2
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, ((backgroundAlpha() * fade).toInt() shl 24))
-        g.text(font, label, PAD, PAD, a(GOLD), true)
+        g.text(font, label, PAD, PAD, a(safaripatron.safari.HideyhoGuide.LABEL), true)
         g.text(font, value, PAD + font.width(label), PAD, a(safaripatron.safari.HideyhoGuide.color(inside)), true)
         return Panels.Size(w, h)
     }

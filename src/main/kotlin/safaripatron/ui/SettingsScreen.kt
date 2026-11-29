@@ -54,13 +54,13 @@ class SettingsScreen(
     // Layout (computed in init and each frame)
     private var x0 = 0; private var y0 = 0; private var w = 0; private var h = 0
 
-    private val navW = 96
+    private val navW = 112
     private val topH = 24
     private val rowH = 26
 
     private fun layout() {
-        w = minOf(width - 20, if (tabs) 640 else 430)
-        h = minOf(height - 16, if (tabs) 310 else 270)
+        w = minOf(width - 20, if (tabs) 640 else 560)
+        h = minOf(height - 16, 310)
         x0 = (width - w) / 2
         y0 = ((height - h) / 2).coerceAtLeast(4)
     }

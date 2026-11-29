@@ -69,7 +69,6 @@ object SettingsModel {
                 toggle("Sparkling Finder Cinematic", "A full-screen scene when a sparkling is found, the HUD hides while it plays", { s.sparklingCinematic }) { s.sparklingCinematic = it },
                 toggle("Auto share to party", "Sends its location to party chat", { s.sparklingAutoShare }) { s.sparklingAutoShare = it },
                 toggle("Last Sparkling Message", "Runs and time since the last one", { s.sparklingInterval }) { s.sparklingInterval = it },
-                toggle("Sound", "Ding when a sparkling is found", { s.sparklingSound }) { s.sparklingSound = it },
                 toggle("Sparklings Panel", "Caught in this biome, all time", { s.sparklingCollectionHud }) { s.sparklingCollectionHud = it },
                 toggle("Total Sparklings Panel", "All 37, in the middle area", { s.sparklingTotalHud }) { s.sparklingTotalHud = it },
                 Info("Critterdex Sync", "Open the Sparkling Critterdex"),
@@ -84,9 +83,6 @@ object SettingsModel {
                 toggle("Critter ESP", "Boxes around critters", { s.esp }) { s.esp = it },
                 toggle("Floor Drops", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
                 toggle("Floor Drop Holograms", "The predicted item floats above the drop. Red: contents not worked out yet", { s.floorDropContents }) { s.floorDropContents = it },
-                toggle("Hideyho Inside / Outside", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
-                toggle("Holograms Through Walls", "Floor drop holograms also show behind walls, fainter while hidden", { s.floorHologramWalls }) { s.floorHologramWalls = it },
-                toggle("Needed Resource Priority", "Drops you still need for the run get their priority color, the rest green", { s.floorResourcePriority }) { s.floorResourcePriority = it },
                 toggle("Bee Nests", "Honeybug nests in Forest", { s.beeNests }) { s.beeNests = it },
                 toggle("Snoozle Walls", "Breakable walls in Cavern", { s.snoozleWalls }) { s.snoozleWalls = it },
                 toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
@@ -110,7 +106,7 @@ object SettingsModel {
                 toggle("Masterful Target Filter", "Only throw at Doomspiral, Wumpa, Macaw, Gemzie or Scrappy §c(Use at your own risk)", { s.masterfulTargetFilter }) { s.masterfulTargetFilter = it },
                 toggle("Wumpa Skip Helper", "Where to stand and aim, with a Masterful timer", { s.wumpaSkip }) { s.wumpaSkip = it },
                 toggle("Doomspiral Timer", "Over Doomspiral while it rises: when a capsule can first hit it", { s.doomspiralTimer }) { s.doomspiralTimer = it },
-                toggle("Masterful Helper Sounds", "Bell when Doomspiral can be hit and when to throw the Wumpa Masterful", { s.prefireSound }) { s.prefireSound = it },
+                toggle("Hideyho Inside / Outside", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
                 choice("Cavern Gem Helper", "Selects the matching hotbar gem while looking at its podium §c(Use at your own risk)", listOf("off", "select", "auto"),
                     { when (it) { "off" -> "Off"; "auto" -> "Select and Place"; else -> "Select Gem" } },
                     { s.cavernGemMode }) { s.cavernGemMode = it },
@@ -129,7 +125,6 @@ object SettingsModel {
                 add(toggle("Ticket Message", "When your ticket is earned", { s.contestTicketAnnounce }) { s.contestTicketAnnounce = it })
                 add(toggle("Start Message", "When a new contest starts", { s.contestStartAnnounce }) { s.contestStartAnnounce = it })
                 add(toggle("Incomplete Warnings", "If your ticket isn't done", { s.contestWarn }) { s.contestWarn = it })
-                add(toggle("Warning Sound", "Bell sound", { s.contestWarnSound }) { s.contestWarnSound = it })
             }
         },
         Category("profit", "Profit", "♦", 0xFF8FD16A.toInt(), "Session and total", { s.profitTracker }) {
@@ -144,11 +139,6 @@ object SettingsModel {
                 Action("Reset Total", "Forget all-time profit", "Reset", confirm = true) { safaripatron.profit.Profit.resetTotal() },
             )
         },
-        Category("achievements", "Achievements", "★", 0xFFFFAA00.toInt(), "Toasts and sound", null) {
-            listOf(
-                toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it },
-            )
-        },
         Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move, resize, extra panels", null) {
             listOf(
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
@@ -156,7 +146,6 @@ object SettingsModel {
                 Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
                     { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
                 toggle("Safari Entry Cooldown", "30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
-                toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it },
                 toggle("Biome Splits", "Each biome's time as soon as it is done", { s.biomeSplitsHud }) { s.biomeSplitsHud = it },
                 toggle("Biome Objectives", "The current biome's objectives, ticked off when done", { s.objectivesHud }) { s.objectivesHud = it },
                 toggle("Compare Splits to PB", "Green when faster than your PB, red when slower", { s.biomeSplitsCompare }) { s.biomeSplitsCompare = it },
@@ -298,6 +287,8 @@ object SettingsModel {
         },
         Category("c_floor", "Floor Drops", "▣", 0xFFC9A0F0.toInt(), "", null, subs = listOf(
             page("c_floor_settings", "Settings") { listOf<Item>(
+                toggle("Needed Resource Priority", "Drops you still need for the run get their priority color, the rest green", { s.floorResourcePriority }) { s.floorResourcePriority = it },
+                toggle("Holograms Through Walls", "Floor drop holograms also show behind walls, fainter while hidden", { s.floorHologramWalls }) { s.floorHologramWalls = it },
                 choice("Floor Drop Display", "How a priority drop (or every known drop, with priority off) is shown above it, in its box color",
                     listOf("hologram", "name", "both"),
                     { when (it) { "name" -> "Name"; "both" -> "Hologram + Name"; else -> "Hologram" } },
@@ -381,7 +372,20 @@ object SettingsModel {
         },
         Category("c_sounds", "Sounds", "♪", 0xFFFFCC66.toInt(), "", null) {
             listOf<Item>(Info("Sounds", "Click a sound to pick another, ▶ to hear it")) +
-                safaripatron.sound.Sounds.Cue.entries.map { SoundPick(it, soundDesc(it)) }
+                safaripatron.sound.Sounds.Cue.entries.flatMap { cue ->
+                    // The on/off switch of a sound sits right under it
+                    listOfNotNull<Item>(SoundPick(cue, soundDesc(cue)), when (cue) {
+                        safaripatron.sound.Sounds.Cue.PREFIRE ->
+                            toggle("Masterful Helper Sounds", "Bell when Doomspiral can be hit and when to throw the Wumpa Masterful", { s.prefireSound }) { s.prefireSound = it }
+                        safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN ->
+                            toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it }
+                        safaripatron.sound.Sounds.Cue.CONTEST ->
+                            toggle("Contest Warning Sound", "Plays with the Miria's Contest warning", { s.contestWarnSound }) { s.contestWarnSound = it }
+                        safaripatron.sound.Sounds.Cue.ACHIEVEMENT ->
+                            toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it }
+                        else -> null
+                    })
+                }
         },
     ) }
 

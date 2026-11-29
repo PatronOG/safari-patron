@@ -152,7 +152,7 @@ object SparklingFinder {
                 .append(Component.literal(" §7or "))
                 .append(Component.literal("§f[Share to §eALL §fchat]")
                     .withStyle { it.withClickEvent(ClickEvent.RunCommand("/sp share all $id")) }))
-        if (Config.s.sparklingSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.SPARKLING)
+        safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.SPARKLING)
         if (Config.s.sparklingCinematic)
             safaripatron.cinematic.SparklingCinematic.start(s.species, safaripatron.cinematic.SparklingCinematic.entitiesAround(s.body))
         // Auto share: goes through the party chat queue, skipped when not in a party

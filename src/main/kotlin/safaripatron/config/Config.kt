@@ -328,6 +328,11 @@ object Config {
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
             if (s.shardPanelModes == null) s.shardPanelModes = HashMap()
             if (s.sounds == null) s.sounds = HashMap()
+            // The sparkling Sound switch is gone: a sound that was off becomes "Off" in its sound picker
+            if (!s.sparklingSound) {
+                s.sounds.getOrPut("sparkling") { safaripatron.sound.SoundChoice() }.sound = "off"
+                s.sparklingSound = true
+            }
             if (s.critterColors == null) s.critterColors = HashMap()
             if (s.dropColors == null) s.dropColors = HashMap()
             if (s.customColors == null) s.customColors = HashMap()

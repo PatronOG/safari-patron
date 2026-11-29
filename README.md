@@ -276,7 +276,7 @@ Reset buttons ask before deleting.
 | `/sp warp` | Toggle the warp check in party chat |
 | `/sp hotspot` | Toggle Hotspot sharing in party chat |
 | `/sp announce` | Toggle biome announcements in party chat |
-| `/sp prefix <style>` | Chat prefix style: `safari`, `gold`, `emerald`, `sunset`, `aurora` |
+| `/sp prefix <style>` | Chat prefix style: `safari`, `gold`, `emerald`, `galaxy`, `aurora` |
 | `/sp status` | Show your current run status |
 | `/sp newrun` | Manually reset the run |
 

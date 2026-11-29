@@ -185,7 +185,7 @@ class Settings {
     /** 2.2.1: the PBs were set once from Run History (the old timer made some too fast). */
     var pbsFromHistory = false
 
-    // Chat prefix color style (safari, gold, emerald, sunset, aurora)
+    // Chat prefix color style (safari, gold, emerald, galaxy, aurora)
     var prefixStyle = "safari"
 
     // HUD elements
@@ -230,7 +230,7 @@ class Settings {
     /** The current biome's objectives, each ticked off when done. */
     var objectivesHud = true
     var objectivesPanel = PanelPos(0.83f, 0.30f)
-    /** Colors of every menu screen: safari, gold, emerald, sunset, aurora. */
+    /** Colors of every menu screen: safari, gold, emerald, galaxy, aurora. */
     var menuTheme = "safari"
     /** The current biome's best shards and how many of each critter are in render right now. */
     var shardPanel = true
@@ -327,6 +327,9 @@ object Config {
             if (s.floorDoneDisplay !in listOf("none", "hologram", "name", "both")) s.floorDoneDisplay = "hologram"
             if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()
             if (s.menuTheme == null) s.menuTheme = "safari"
+            // Sunset was replaced by Galaxy
+            if (s.menuTheme == "sunset") s.menuTheme = "galaxy"
+            if (s.prefixStyle == "sunset") s.prefixStyle = "galaxy"
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
             if (s.shardPanelModes == null) s.shardPanelModes = HashMap()
             if (s.sounds == null) s.sounds = HashMap()

@@ -49,7 +49,7 @@ object Commands {
         "§e/sp announce §7— toggle biome announcements in party chat (Forest Done! ...)",
         "§e/sp warp §7— toggle the warp check in party chat",
         "§e/sp hotspot §7— toggle sharing your Hunting Hotspot in party chat",
-        "§e/sp prefix <safari|gold|emerald|sunset|aurora> §7— chat prefix colors",
+        "§e/sp prefix <safari|gold|emerald|galaxy|aurora> §7— chat prefix colors",
         "§e/sp status §7— show mod status",
         "§e/sp newrun §7— manually reset the run",
     )

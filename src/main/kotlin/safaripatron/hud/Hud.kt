@@ -154,8 +154,15 @@ object SparklingElement : HudElement {
         if (pieces.isNotEmpty()) {
             if (alphaF > .6) {
                 val spin = ((time * 40.0) % 360.0).toFloat()
-                safaripatron.cinematic.SparklingCinematic.drawPieces(g, pieces, w / 2, PAD + MODEL / 2, MODEL * .85f, spin, MODEL / 2 + 6,
-                    safaripatron.cinematic.CritterTweaks.get(main), main)
+                // A model is drawn at screen coordinates and ignores the panel's move and scale, so work them out here
+                val pose = g.pose()
+                val at = pose.transformPosition(org.joml.Vector2f(w / 2f, PAD + MODEL / 2f), org.joml.Vector2f())
+                val scale = org.joml.Vector2f(1f, 0f).let { pose.transformDirection(it); it.length() }
+                pose.pushMatrix()
+                pose.identity()
+                safaripatron.cinematic.SparklingCinematic.drawPieces(g, pieces, at.x.toInt(), at.y.toInt(), MODEL * .85f * scale, spin,
+                    ((MODEL / 2 + 6) * scale).toInt(), safaripatron.cinematic.CritterTweaks.get(main), main)
+                pose.popMatrix()
             }
             y += modelH
         }
@@ -164,7 +171,9 @@ object SparklingElement : HudElement {
         g.pose().pushMatrix()
         g.pose().translate(center, y)
         g.pose().scale(NAME_SCALE, NAME_SCALE)
-        g.text(font, main, -font.width(main) / 2, 0, c(NAME_COLOR), true)
+        // The critter's name in its rarity color
+        val nameColor = safaripatron.data.Critters.named(main)?.rarity?.color ?: NAME_COLOR
+        g.text(font, main, -font.width(main) / 2, 0, c(nameColor), true)
         g.pose().popMatrix()
         y += nameH + 2
         for (e in extra) {

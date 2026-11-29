@@ -115,7 +115,7 @@ object FloorDrops {
                 s.floorHideNotNeeded, rules)
             val color = when (emphasis) {
                 DropEmphasis.HIDDEN -> continue
-                DropEmphasis.NEEDED -> safaripatron.config.Colors.drop(if (kind == DropKind.COIN) "coin" else "needed")
+                DropEmphasis.NEEDED -> safaripatron.config.Colors.dropNeeded(kind)
                 DropEmphasis.UNKNOWN -> safaripatron.config.Colors.drop("unknown")
                 DropEmphasis.NORMAL -> safaripatron.config.Colors.dropNotNeeded(kind)
             }

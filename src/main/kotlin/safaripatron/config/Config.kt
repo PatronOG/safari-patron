@@ -240,7 +240,7 @@ class Settings {
     var sounds: MutableMap<String, safaripatron.sound.SoundChoice> = HashMap()
     /** Your own ESP color per critter name (RGB); missing = the default. */
     var critterColors: MutableMap<String, Int> = HashMap()
-    /** Your own floor drop colors: "needed", "coin", "notNeeded", "unknown", or a drop kind (LIME...) when not needed. */
+    /** Your own floor drop colors: "notNeeded" (Other), "unknown", or "need_" + a drop kind (LIME...) for its priority color. */
     var dropColors: MutableMap<String, Int> = HashMap()
     /** Other colors from Customizations: nest, wall, honeyhive, capsulePath, capsuleHit, sparkling, sparklingWaypoint, hideyhoInside, hideyhoOutside. */
     var customColors: MutableMap<String, Int> = HashMap()

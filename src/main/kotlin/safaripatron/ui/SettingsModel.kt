@@ -67,10 +67,10 @@ object SettingsModel {
             listOf(
                 toggle("Sparkling Finder", "Alert, box and waypoint §c(Use at your own risk)", { s.sparklingFinder }) { s.sparklingFinder = it },
                 toggle("Sparkling Finder Cinematic", "A full-screen scene when a sparkling is found, the HUD hides while it plays", { s.sparklingCinematic }) { s.sparklingCinematic = it },
-                toggle("Auto share to party", "Sends its location to party chat", { s.sparklingAutoShare }) { s.sparklingAutoShare = it },
+                toggle("Auto share to party", "Sends the sparkling's location to party chat", { s.sparklingAutoShare }) { s.sparklingAutoShare = it },
                 toggle("Last Sparkling Message", "Runs and time since the last one", { s.sparklingInterval }) { s.sparklingInterval = it },
-                toggle("Sparklings Panel", "Caught in this biome, all time", { s.sparklingCollectionHud }) { s.sparklingCollectionHud = it },
-                toggle("Total Sparklings Panel", "All 37, in the middle area", { s.sparklingTotalHud }) { s.sparklingTotalHud = it },
+                toggle("Sparklings Panel", "Shows the caught and missing sparklings of the biome", { s.sparklingCollectionHud }) { s.sparklingCollectionHud = it },
+                toggle("Total Sparklings Panel", "Shows all 37 sparklings, caught and missing, in the middle area", { s.sparklingTotalHud }) { s.sparklingTotalHud = it },
                 Info("Critterdex Sync", "Open the Sparkling Critterdex"),
                 Action("Reset Sparklings", "Forget all caught sparklings", "Reset", confirm = true) {
                     s.sparklingCollection.clear(); Config.save()
@@ -81,22 +81,25 @@ object SettingsModel {
         Category("esp", "ESP", "◈", 0xFF5DCAA5.toInt(), "Critters and drops", { s.esp }, "(Use at your own risk)") {
             listOf(
                 toggle("Critter ESP", "Boxes around critters", { s.esp }) { s.esp = it },
-                toggle("Floor Drops", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
-                toggle("Floor Drop Holograms", "The predicted item floats above the drop. Red: contents not worked out yet", { s.floorDropContents }) { s.floorDropContents = it },
-                toggle("Bee Nests", "Honeybug nests in Forest", { s.beeNests }) { s.beeNests = it },
-                toggle("Snoozle Walls", "Breakable walls in Cavern", { s.snoozleWalls }) { s.snoozleWalls = it },
+                toggle("Floor Drop ESP", "Mark floor drop spots", { s.floorDrops }) { s.floorDrops = it },
+                toggle("Floor Drop Holograms", "The predicted item floats above the floor drop ESP", { s.floorDropContents }) { s.floorDropContents = it },
+                toggle("Bee Nest ESP", "Honeybug nests in Forest", { s.beeNests }) { s.beeNests = it },
+                toggle("Snoozle Wall ESP", "Breakable walls in Cavern", { s.snoozleWalls }) { s.snoozleWalls = it },
                 toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
             )
         },
         Category("party", "Party", "⚑", 0xFFC9A0F0.toInt(), "Warp check, hotspot",
             { s.warpCheck || s.hotspotAnnounce || s.hotspotAssign || s.biomeAnnouncements || s.warpScreen || s.hotspotScreen || s.biomeScreen }) {
             listOf(
-                toggle("Warp Check", "4/4 Players in Safari.", { s.warpCheck }) { s.warpCheck = it },
-                toggle("Hotspot Sharing", "Hotspot: Haunted §eYou can turn this off while using Hotspot assignment.", { s.hotspotAnnounce }) { s.hotspotAnnounce = it },
+                toggle("Warp Check", "Checks the party: 4/4 Players in Safari.", { s.warpCheck }) { s.warpCheck = it },
+                toggle("Hotspot Sharing", "Shares your hotspot biome with the party §eYou can turn this off while using Hotspot assignment.", { s.hotspotAnnounce }) { s.hotspotAnnounce = it },
                 toggle("Hotspot Assignment", "Places everyone by their hotspot: IGN: Forest | IGN: Icy ✦ ...",
                     { s.hotspotAssign }) { s.hotspotAssign = it },
-                toggle("Biome Announcements", "Forest Done! and more", { s.biomeAnnouncements }) { s.biomeAnnouncements = it },
-                toggle("Completion Times", "Time and PB after Done!", { s.biomeTimes }) { s.biomeTimes = it },
+                choice("Biome Announcements", "Shares finished biomes in party chat: Forest Done!", listOf("off", "done", "times"),
+                    { when (it) { "off" -> "Off"; "times" -> "Done! + Time and PB"; else -> "Done!" } },
+                    { if (!s.biomeAnnouncements) "off" else if (s.biomeTimes) "times" else "done" }) {
+                    s.biomeAnnouncements = it != "off"; s.biomeTimes = it == "times"
+                },
             )
         },
         Category("capsule", "Helpers", "➶", 0xFF85B7EB.toInt(), "Capsules, gems and food",
@@ -106,33 +109,33 @@ object SettingsModel {
                 toggle("Masterful Target Filter", "Only throw at Doomspiral, Wumpa, Macaw, Gemzie or Scrappy §c(Use at your own risk)", { s.masterfulTargetFilter }) { s.masterfulTargetFilter = it },
                 toggle("Wumpa Skip Helper", "Where to stand and aim, with a Masterful timer", { s.wumpaSkip }) { s.wumpaSkip = it },
                 toggle("Doomspiral Timer", "Over Doomspiral while it rises: when a capsule can first hit it", { s.doomspiralTimer }) { s.doomspiralTimer = it },
-                toggle("Hideyho Inside / Outside", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
+                toggle("Hideyho Check", "Shows whether Hideyho hides inside the house", { s.hideyhoInside }) { s.hideyhoInside = it },
+                toggle("Hideyho Auto-Sure", "Accepts Hideyho's challenge §c(Use at your own risk)", { s.hideyhoAutoSure }) { s.hideyhoAutoSure = it },
                 choice("Cavern Gem Helper", "Selects the matching hotbar gem while looking at its podium §c(Use at your own risk)", listOf("off", "select", "auto"),
                     { when (it) { "off" -> "Off"; "auto" -> "Select and Place"; else -> "Select Gem" } },
                     { s.cavernGemMode }) { s.cavernGemMode = it },
-                toggle("Scrappy Food", "Shows its food icon before feeding, identified by the nearby Hunter", { s.scrappyFoodHints }) { s.scrappyFoodHints = it },
+                toggle("Scrappy Food", "Shows its food icon before feeding", { s.scrappyFoodHints }) { s.scrappyFoodHints = it },
                 toggle("Rockmite Clicker", "Hold left mouse on a Rockmite mound to repeat attacks §c(Use at your own risk)", { s.rockmiteHoldClick }) { s.rockmiteHoldClick = it },
-                toggle("Hideyho Auto-Sure", "Accepts Hideyho's challenge §c(Use at your own risk)", { s.hideyhoAutoSure }) { s.hideyhoAutoSure = it },
                 toggle("Incense Candle Hitbox", "Target the full red candle block while holding Soothing Incense in Haunted §c(Use at your own risk)", { s.incenseCandleTarget }) { s.incenseCandleTarget = it },
             )
         },
         Category("contest", "Miria's Contest", "✪", 0xFFFFCC66.toInt(), "Timer, ticket, alerts", { s.contest }) {
             buildList {
-                add(toggle("Contest Tracker", "Timer, bracket, score and ticket", { s.contest }) { s.contest = it })
-                add(toggle("Contest Panel", "Time, bracket, score, ticket", { s.contestHud }) { s.contestHud = it })
-                add(toggle("Honeyhives", "Waypoints and refill timers", { s.honeyhives }) { s.honeyhives = it })
+                add(toggle("Contest Tracker", "Turns the whole Miria's Contest system on or off", { s.contest }) { s.contest = it })
+                add(toggle("Contest Panel", "On-screen panel with time, bracket, score and ticket", { s.contestHud }) { s.contestHud = it })
+                add(toggle("Honeyhives", "Honeyhive waypoints and refill timers", { s.honeyhives }) { s.honeyhives = it })
                 add(toggle("Hide Hives When Done", "Once your ticket is earned", { s.honeyhivesHideWhenDone }) { s.honeyhivesHideWhenDone = it })
-                add(toggle("Ticket Message", "When your ticket is earned", { s.contestTicketAnnounce }) { s.contestTicketAnnounce = it })
-                add(toggle("Start Message", "When a new contest starts", { s.contestStartAnnounce }) { s.contestStartAnnounce = it })
-                add(toggle("Incomplete Warnings", "If your ticket isn't done", { s.contestWarn }) { s.contestWarn = it })
+                add(toggle("Ticket Message", "Tells party chat when you earn your ticket", { s.contestTicketAnnounce }) { s.contestTicketAnnounce = it })
+                add(toggle("Start Message", "Tells party chat when a new Miria's Contest starts", { s.contestStartAnnounce }) { s.contestStartAnnounce = it })
+                add(toggle("Incomplete Warnings", "Warns you on screen when your ticket isn't earned yet", { s.contestWarn }) { s.contestWarn = it })
             }
         },
         Category("profit", "Profit", "♦", 0xFF8FD16A.toInt(), "Session and total", { s.profitTracker }) {
             listOf(
-                toggle("Profit Tracker", "Shards, feathers, essence, dyes", { s.profitTracker }) { s.profitTracker = it },
-                toggle("Total Profit Panel", "All-time, outside the Safari", { s.totalProfitHud }) { s.totalProfitHud = it },
-                toggle("Session Profit Panel", "Shown in the Safari", { s.profitHud }) { s.profitHud = it },
-                toggle("Best Profit Shards Panel", "The biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
+                toggle("Profit Tracker", "Turns the whole Profit Tracker system on or off", { s.profitTracker }) { s.profitTracker = it },
+                toggle("Total Profit Panel", "Shows the items you've earned of all time (outside the Safari)", { s.totalProfitHud }) { s.totalProfitHud = it },
+                toggle("Session Profit Panel", "Shows this session's total profit, runs and average run time (in the Safari)", { s.profitHud }) { s.profitHud = it },
+                toggle("Best Profit Shards Panel", "Shows the biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
                 Action("New Session", "Reset your session profit.", "Reset", confirm = true) {
                     safaripatron.profit.Profit.newSession()
                 },
@@ -143,12 +146,13 @@ object SettingsModel {
             listOf(
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
                 Action("Reset all panels", "Back to default places", "Reset", confirm = true) { safaripatron.hud.Hud.resetAll() },
-                Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
-                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() },
-                toggle("Safari Entry Cooldown", "30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
-                toggle("Biome Splits", "Each biome's time as soon as it is done", { s.biomeSplitsHud }) { s.biomeSplitsHud = it },
-                toggle("Biome Objectives", "The current biome's objectives, ticked off when done", { s.objectivesHud }) { s.objectivesHud = it },
-                toggle("Compare Splits to PB", "Green when faster than your PB, red when slower", { s.biomeSplitsCompare }) { s.biomeSplitsCompare = it },
+                toggle("Safari Entry Cooldown", "Shows a 30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
+                choice("Biome Splits", "Shows each biome's time as soon as it is done. Compare: green when faster than your PB, red when slower",
+                    listOf("off", "on", "compare"), { when (it) { "off" -> "Off"; "compare" -> "On + Compare to PB"; else -> "On" } },
+                    { if (!s.biomeSplitsHud) "off" else if (s.biomeSplitsCompare) "compare" else "on" }) {
+                    s.biomeSplitsHud = it != "off"; s.biomeSplitsCompare = it == "compare"
+                },
+                toggle("Biome Objectives", "Shows the current biome's objectives, ticked off when done", { s.objectivesHud }) { s.objectivesHud = it },
             )
         },
         Category("commands", "Commands", "☰", 0xFFCFDAC6.toInt(), "All /sp commands", null) {
@@ -192,6 +196,8 @@ object SettingsModel {
         },
         Category("c_panels", "Panels", "✥", 0xFFE3C35A.toInt(), "", null, subs = listOf(
             page("c_panels_general", "General") { buildList<Item> {
+                add(Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
+                    { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() })
                 add(Info("Critter Lists", "Biome and sparkling lists"))
                 add(toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it })
                 add(Info("Achievements", "Unlock box"))

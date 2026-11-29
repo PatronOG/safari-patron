@@ -43,7 +43,7 @@ object EntryCooldown {
         if (dinged || startedAt <= 0L) return
         if (System.currentTimeMillis() - startedAt < LENGTH_MS) return
         dinged = true
-        if (Config.s.entryCooldownSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN)
+        safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN)
     }
 }
 

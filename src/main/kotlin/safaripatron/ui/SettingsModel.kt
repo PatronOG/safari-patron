@@ -373,18 +373,13 @@ object SettingsModel {
         Category("c_sounds", "Sounds", "♪", 0xFFFFCC66.toInt(), "", null) {
             listOf<Item>(Info("Sounds", "Click a sound to pick another, ▶ to hear it")) +
                 safaripatron.sound.Sounds.Cue.entries.flatMap { cue ->
-                    // The on/off switch of a sound sits right under it
-                    listOfNotNull<Item>(SoundPick(cue, soundDesc(cue)), when (cue) {
-                        safaripatron.sound.Sounds.Cue.PREFIRE ->
-                            toggle("Masterful Helper Sounds", "Bell when Doomspiral can be hit and when to throw the Wumpa Masterful", { s.prefireSound }) { s.prefireSound = it }
-                        safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN ->
-                            toggle("Entry Cooldown Sound", "Plays when the cooldown is over", { s.entryCooldownSound }) { s.entryCooldownSound = it }
-                        safaripatron.sound.Sounds.Cue.CONTEST ->
-                            toggle("Contest Warning Sound", "Plays with the Miria's Contest warning", { s.contestWarnSound }) { s.contestWarnSound = it }
-                        safaripatron.sound.Sounds.Cue.ACHIEVEMENT ->
-                            toggle("Achievement Sound", "Legendary and rarer", { s.achievementSound }) { s.achievementSound = it }
-                        else -> null
-                    })
+                    // Achievement Sound: which rarities it plays for, right under it
+                    listOfNotNull<Item>(SoundPick(cue, soundDesc(cue)), if (cue == safaripatron.sound.Sounds.Cue.ACHIEVEMENT)
+                        choice("Achievement Sound Rarity", "Plays for achievements of this rarity and rarer",
+                            listOf("common", "uncommon", "rare", "epic", "legendary", "mythic"),
+                            { if (it == "common") "All" else it.replaceFirstChar { c -> c.uppercase() } + "+" },
+                            { s.achievementSoundTier }) { s.achievementSoundTier = it }
+                    else null)
                 }
         },
     ) }
@@ -405,7 +400,7 @@ object SettingsModel {
         safaripatron.sound.Sounds.Cue.ENTRY_COOLDOWN -> "When the 30 second entry cooldown is over"
         safaripatron.sound.Sounds.Cue.BIOME_DONE -> "When a biome is done"
         safaripatron.sound.Sounds.Cue.CONTEST -> "Miria's Contest time warnings"
-        safaripatron.sound.Sounds.Cue.ACHIEVEMENT -> "Legendary and higher achievements"
+        safaripatron.sound.Sounds.Cue.ACHIEVEMENT -> "When you unlock an achievement"
         safaripatron.sound.Sounds.Cue.HIDEYHO -> "When the Hideyho screen alert pops up"
     }
 

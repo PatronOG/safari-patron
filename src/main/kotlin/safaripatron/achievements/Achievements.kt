@@ -360,6 +360,12 @@ object Achievements {
         }
     }
 
+    /** Achievement Sound: plays from the chosen rarity up. */
+    private fun soundFor(tier: Tier): Boolean {
+        val minTier = Tier.entries.firstOrNull { it.name.equals(Config.s.achievementSoundTier, ignoreCase = true) } ?: Tier.LEGENDARY
+        return tier.ordinal >= minTier.ordinal
+    }
+
     private fun toastsFor(tier: Tier): Boolean {
         val min = Config.s.achievementToasts
         if (min == "off") return false
@@ -381,9 +387,9 @@ object Achievements {
                 Component.literal("${a.tier.code}${a.name}").withStyle { it.withHoverEvent(HoverEvent.ShowText(Component.literal(hover))) })
             player?.sendSystemMessage(msg)
             if (toastsFor(a.tier)) AchievementToasts.show(a)
-            if (a.tier.ordinal >= Tier.LEGENDARY.ordinal) sound = true
+            if (soundFor(a.tier)) sound = true
         }
-        if (sound && Config.s.achievementSound)
+        if (sound)
             safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.ACHIEVEMENT)
     }
 }

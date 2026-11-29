@@ -176,6 +176,8 @@ class Settings {
     var achievementToasts = "common"
     /** Sound for Legendary and rarer achievements. */
     var achievementSound = true
+    /** The rarest-first cut for the achievement sound: it plays from this rarity up. */
+    var achievementSoundTier = "legendary"
     var achievementPanel = PanelPos(-1f, 0.08f)
     /** "Completed in 2:31 (PB 2:05 by IGN)" after biome announcements. */
     var biomeTimes = true
@@ -328,11 +330,16 @@ object Config {
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)
             if (s.shardPanelModes == null) s.shardPanelModes = HashMap()
             if (s.sounds == null) s.sounds = HashMap()
-            // The sparkling Sound switch is gone: a sound that was off becomes "Off" in its sound picker
-            if (!s.sparklingSound) {
-                s.sounds.getOrPut("sparkling") { safaripatron.sound.SoundChoice() }.sound = "off"
-                s.sparklingSound = true
+            // The sound on/off switches are gone: a sound that was off becomes "Off" in its sound picker
+            fun soundOff(was: Boolean, id: String) {
+                if (!was) s.sounds.getOrPut(id) { safaripatron.sound.SoundChoice() }.sound = "off"
             }
+            soundOff(s.sparklingSound, "sparkling"); s.sparklingSound = true
+            soundOff(s.prefireSound, "prefire"); s.prefireSound = true
+            soundOff(s.entryCooldownSound, "entryCooldown"); s.entryCooldownSound = true
+            soundOff(s.contestWarnSound, "contest"); s.contestWarnSound = true
+            soundOff(s.achievementSound, "achievement"); s.achievementSound = true
+            if (s.achievementSoundTier !in listOf("common", "uncommon", "rare", "epic", "legendary", "mythic")) s.achievementSoundTier = "legendary"
             if (s.critterColors == null) s.critterColors = HashMap()
             if (s.dropColors == null) s.dropColors = HashMap()
             if (s.customColors == null) s.customColors = HashMap()

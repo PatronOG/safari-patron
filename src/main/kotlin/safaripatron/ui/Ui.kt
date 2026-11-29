@@ -45,7 +45,11 @@ object Ui {
     val TRACK get() = Theme.current.tint(0xFF2A3324.toInt())
     val SOON get() = Theme.current.tint(0xFF4F5C48.toInt())
 
-    private val LOGO = Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, "textures/gui/logo.png")
+    /** The Capsule Dawn emblem, one per menu theme. */
+    private val LOGOS = HashMap<String, Identifier>()
+    private fun logoFor(theme: Theme) = LOGOS.getOrPut(theme.id) {
+        Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, "textures/gui/logo_${theme.id}.png")
+    }
 
     /** Rectangle with 1px cut corners (reads as slightly rounded at GUI scale). */
     fun rounded(g: GuiGraphicsExtractor, x: Int, y: Int, w: Int, h: Int, color: Int) {
@@ -127,7 +131,7 @@ object Ui {
     }
 
     fun logo(g: GuiGraphicsExtractor, x: Int, y: Int, size: Int) {
-        g.blit(RenderPipelines.GUI_TEXTURED, LOGO, x, y, 0f, 0f, size, size, 128, 128, 128, 128, -1)
+        g.blit(RenderPipelines.GUI_TEXTURED, logoFor(Theme.current), x, y, 0f, 0f, size, size, 128, 128, 128, 128, -1)
     }
 
     class Hit(val x: Int, val y: Int, val w: Int, val h: Int, val action: () -> Unit) {

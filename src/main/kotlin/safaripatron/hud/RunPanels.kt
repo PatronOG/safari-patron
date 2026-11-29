@@ -105,7 +105,11 @@ object BiomeSplitsElement : HudElement {
 
     private fun delta(ms: Long, pb: Long): Pair<String, Int> {
         val d = ms - pb
-        val text = (if (d < 0) "-" else "+") + String.format(java.util.Locale.ROOT, "%.1f", kotlin.math.abs(d) / 1000.0)
+        val abs = kotlin.math.abs(d)
+        // A minute or more reads like a time (+2:43.2) instead of +163.2
+        val body = if (abs >= 60_000) Run.timeTenths(abs)
+            else String.format(java.util.Locale.ROOT, "%.1f", abs / 1000.0)
+        val text = (if (d < 0) "-" else "+") + body
         return text to if (d < 0) GREEN else RED
     }
 
@@ -115,7 +119,9 @@ object BiomeSplitsElement : HudElement {
         val compare = Config.s.biomeSplitsCompare
         val labelW = list.maxOf { font.width(it.label) }
         val timeW = maxOf(font.width("0:00:00.0"), font.width(EMPTY))
-        val deltaW = if (compare) font.width(" +00.0") else 0
+        // Wide enough for the longest difference shown, with a gap before it
+        val deltaW = if (!compare) 0 else maxOf(font.width("+00.0"),
+            list.maxOfOrNull { r -> if (r.ms != null && r.pb != null) font.width(delta(r.ms, r.pb).first) else 0 } ?: 0) + 5
         val w = maxOf(PAD + font.width(title) + PAD, PAD + 11 + labelW + 8 + timeW + deltaW + PAD)
         val h = PAD + LINE + list.size * LINE + PAD
         if (g == null) return Panels.Size(w, h)

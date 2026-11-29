@@ -154,9 +154,12 @@ object HideyhoElement : HudElement {
         val label = "Hideyho: "
         val value = if (inside) "Inside" else "Outside"
         val w = PAD + font.width(label) + maxOf(font.width("Inside"), font.width("Outside")) + PAD
-        val h = PAD + LINE + PAD - 2
+        val h = PAD + LINE + PAD
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, ((backgroundAlpha() * fade).toInt() shl 24))
+        // Timer line along the bottom, shrinking from the right as the alert runs out
+        val progress = if (preview && !visible()) 1f else safaripatron.safari.HideyhoGuide.alertProgress()
+        g.fill(0, h - 2, (w * progress).toInt(), h, a(safaripatron.safari.HideyhoGuide.LABEL))
         g.text(font, label, PAD, PAD, a(safaripatron.safari.HideyhoGuide.LABEL), true)
         g.text(font, value, PAD + font.width(label), PAD, a(safaripatron.safari.HideyhoGuide.color(inside)), true)
         return Panels.Size(w, h)

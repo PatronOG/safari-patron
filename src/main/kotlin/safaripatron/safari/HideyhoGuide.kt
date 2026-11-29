@@ -66,6 +66,13 @@ object HideyhoGuide {
         private set
 
     /** How far through the alert we are: 1 = just shown, 0 = gone. Fades over the last half second. */
+    /** Share of the alert time still left, 1 → 0 (the timer line under the alert). */
+    fun alertProgress(): Float {
+        if (state == null || alertAt == 0L) return 0f
+        val total = Config.s.hideyhoAlertSeconds * 1000f
+        return (1f - (System.currentTimeMillis() - alertAt) / total).coerceIn(0f, 1f)
+    }
+
     fun alertLeft(): Float {
         if (state == null || alertAt == 0L) return 0f
         val left = Config.s.hideyhoAlertSeconds * 1000L - (System.currentTimeMillis() - alertAt)

@@ -179,13 +179,13 @@ object Sounds {
             this.attenuation = SoundInstance.Attenuation.NONE
         }
 
-        override fun getOrResolve(manager: SoundManager): WeighedSoundEvents {
+        // 26.2 calls it resolve and keeps no events field (26.3: getOrResolve + soundEvent)
+        override fun resolve(manager: SoundManager): WeighedSoundEvents {
             val id = identifier
             val file = Sound(id, ConstantFloat.of(1f), ConstantFloat.of(1f), 1, Sound.Type.FILE, false, false, 16)
             sound = file
             val events = WeighedSoundEvents(id, null)
             events.addSound(file)
-            soundEvent = events
             return events
         }
     }

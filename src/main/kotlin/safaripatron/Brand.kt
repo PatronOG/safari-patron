@@ -11,9 +11,9 @@ import safaripatron.config.Config
 object Brand {
     enum class Style(val id: String, val stops: IntArray) {
         SAFARI("safari", intArrayOf(0x5FD35F, 0xE3C35A)),
-        GOLD("gold", intArrayOf(0xB8860B, 0xFFF2B0, 0xB8860B)),
+        GOLD("gold", intArrayOf(0xF5C518, 0xFFFBE0, 0xF5C518)),
         EMERALD("emerald", intArrayOf(0x1E8F4E, 0xB6FFC9, 0x1E8F4E)),
-        SUNSET("sunset", intArrayOf(0xFF7A3D, 0xFFD166)),
+        SUNSET("sunset", intArrayOf(0xFF4E50, 0xFF9A3D, 0xFFE066)),
         AURORA("aurora", intArrayOf(0x4FD1C5, 0x9F7AEA)),
         ;
 

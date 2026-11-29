@@ -13,7 +13,7 @@ object Brand {
         SAFARI("safari", intArrayOf(0x5FD35F, 0xE3C35A)),
         GOLD("gold", intArrayOf(0xF5C518, 0xFFFBE0, 0xF5C518)),
         EMERALD("emerald", intArrayOf(0x1E8F4E, 0xB6FFC9, 0x1E8F4E)),
-        SUNSET("sunset", intArrayOf(0xFF4E50, 0xFF9A3D, 0xFFE066)),
+        GALAXY("galaxy", intArrayOf(0x6A3DFF, 0xC65BFF, 0xFF7AD9)),
         AURORA("aurora", intArrayOf(0x4FD1C5, 0x9F7AEA)),
         ;
 

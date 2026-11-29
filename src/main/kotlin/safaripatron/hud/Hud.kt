@@ -76,8 +76,8 @@ object BiomeElement : HudElement {
 }
 
 /**
- * Stays on screen until the sparkling is caught: the critter's model turning on the left, a waving
- * SPARKLING title in the menu theme's colors and the critter's name.
+ * Stays on screen until the sparkling is caught: the critter's model turning on top, the SPARKLING title
+ * with the menu theme's colors sliding across it, and the critter's name.
  */
 object SparklingElement : HudElement {
     override val name = "Sparkling panel"
@@ -88,7 +88,7 @@ object SparklingElement : HudElement {
 
     private const val TITLE_SCALE = 2f
     private const val NAME_SCALE = 1.5f
-    private const val MODEL = 46
+    private const val MODEL = 56
     private const val PAD = 8
     private const val NAME_COLOR = 0xFFFF55
 
@@ -112,8 +112,7 @@ object SparklingElement : HudElement {
             // Back and forth along the colors, so the wave never jumps
             val p = ((i.toDouble() / text.length) * .8 + time * .45) % 2.0
             val t = if (p > 1.0) 2.0 - p else p
-            val bob = (kotlin.math.sin(time * 3.2 + i * .55) * .9).toInt()
-            g.text(font, s, cx, bob, (alpha shl 24) or safaripatron.Brand.colorAt(style, t), true)
+            g.text(font, s, cx, 0, (alpha shl 24) or safaripatron.Brand.colorAt(style, t), true)
             cx += font.width(s)
         }
         g.pose().popMatrix()
@@ -126,15 +125,14 @@ object SparklingElement : HudElement {
         val extra = names.drop(1).map { "✦ $it" }
         val title = "✦ SPARKLING ✦"
         val pieces = model(main)
-        val modelW = if (pieces.isEmpty()) 0 else MODEL + PAD
+        val modelH = if (pieces.isEmpty()) 0 else MODEL + 4
 
         val titleH = font.lineHeight * TITLE_SCALE
         val nameH = font.lineHeight * NAME_SCALE
         var textW = maxOf(font.width(title) * TITLE_SCALE, font.width(main) * NAME_SCALE).toInt()
         for (e in extra) textW = maxOf(textW, font.width(e))
-        val w = PAD + modelW + textW + PAD + 4
-        val textH = (titleH + 3 + nameH + extra.size * (font.lineHeight + 2)).toInt()
-        val h = maxOf(textH, if (pieces.isEmpty()) 0 else MODEL) + PAD * 2
+        val w = PAD + maxOf(textW, MODEL) + PAD + 4
+        val h = (PAD + modelH + titleH + 3 + nameH + extra.size * (font.lineHeight + 2) + PAD).toInt()
         if (g == null) return Panels.Size(w, h)
 
         val time = System.currentTimeMillis() / 1000.0
@@ -151,15 +149,16 @@ object SparklingElement : HudElement {
             g.fill(x, h - 1, minOf(x + 4, w), h, col)
         }
 
-        if (pieces.isNotEmpty() && alphaF > .6) {
-            val spin = ((time * 40.0) % 360.0).toFloat()
-            safaripatron.cinematic.SparklingCinematic.drawPieces(g, pieces, PAD + MODEL / 2, h / 2, MODEL * .82f, spin, MODEL / 2 + 6,
-                safaripatron.cinematic.CritterTweaks.get(main), main)
+        val center = w / 2f
+        var y = PAD.toFloat()
+        if (pieces.isNotEmpty()) {
+            if (alphaF > .6) {
+                val spin = ((time * 40.0) % 360.0).toFloat()
+                safaripatron.cinematic.SparklingCinematic.drawPieces(g, pieces, w / 2, PAD + MODEL / 2, MODEL * .85f, spin, MODEL / 2 + 6,
+                    safaripatron.cinematic.CritterTweaks.get(main), main)
+            }
+            y += modelH
         }
-
-        val left = PAD + modelW
-        val center = left + textW / 2f
-        var y = (h - textH) / 2f
         wave(g, font, title, center - font.width(title) * TITLE_SCALE / 2f, y, TITLE_SCALE, alpha, time)
         y += titleH + 3
         g.pose().pushMatrix()

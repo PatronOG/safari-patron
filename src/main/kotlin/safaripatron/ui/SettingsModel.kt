@@ -85,7 +85,6 @@ object SettingsModel {
                 toggle("Floor Drop Holograms", "The predicted item floats above the floor drop ESP", { s.floorDropContents }) { s.floorDropContents = it },
                 toggle("Bee Nest ESP", "Honeybug nests in Forest", { s.beeNests }) { s.beeNests = it },
                 toggle("Snoozle Wall ESP", "Breakable walls in Cavern", { s.snoozleWalls }) { s.snoozleWalls = it },
-                toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
             )
         },
         Category("party", "Party", "⚑", 0xFFC9A0F0.toInt(), "Warp check, hotspot",
@@ -103,7 +102,7 @@ object SettingsModel {
             )
         },
         Category("capsule", "Helpers", "➶", 0xFF85B7EB.toInt(), "Capsules, gems and food",
-            { s.capsuleTrajectory || s.masterfulTargetFilter || s.wumpaSkip || s.doomspiralTimer || s.cavernGemMode != "off" || s.scrappyFoodHints || s.hideyhoAutoSure || s.incenseCandleTarget || s.rockmiteHoldClick }) {
+            { s.capsuleTrajectory || s.masterfulTargetFilter || s.wumpaSkip || s.doomspiralTimer || s.cavernGemMode != "off" || s.scrappyFoodHints || s.hideyhoAutoSure || s.incenseCandleTarget || s.rockmiteHoldClick || s.clearWater }) {
             listOf(
                 toggle("Capsule Helper", "Shows the capsule's flight path and where it lands §c(Use at your own risk)", { s.capsuleTrajectory }) { s.capsuleTrajectory = it },
                 toggle("Masterful Target Filter", "Only throw at Doomspiral, Wumpa, Macaw, Gemzie or Scrappy §c(Use at your own risk)", { s.masterfulTargetFilter }) { s.masterfulTargetFilter = it },
@@ -117,6 +116,7 @@ object SettingsModel {
                 toggle("Scrappy Food", "Shows its food icon before feeding", { s.scrappyFoodHints }) { s.scrappyFoodHints = it },
                 toggle("Rockmite Clicker", "Hold left mouse on a Rockmite mound to repeat attacks §c(Use at your own risk)", { s.rockmiteHoldClick }) { s.rockmiteHoldClick = it },
                 toggle("Incense Candle Hitbox", "Target the full red candle block while holding Soothing Incense in Haunted §c(Use at your own risk)", { s.incenseCandleTarget }) { s.incenseCandleTarget = it },
+                toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
             )
         },
         Category("contest", "Miria's Contest", "✪", 0xFFFFCC66.toInt(), "Timer, ticket, alerts", { s.contest }) {

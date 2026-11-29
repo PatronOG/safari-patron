@@ -122,7 +122,9 @@ class SettingsScreen(
         val rw: Int
         if (tabs) {
             // Title and close button, then the tabs (wrapping to a second line when they don't fit)
-            g.text(font, boldHeading(), x0 + 8, y0 + 9, Ui.WHITE, false)
+            // The Customizations emblem, like on its main menu card
+            g.text(font, "❖", x0 + 8, y0 + 9, 0xFFE59BD0.toInt(), false)
+            g.text(font, boldHeading(), x0 + 8 + font.width("❖") + 4, y0 + 9, Ui.WHITE, false)
             val closeX = x0 + w - 18
             val closeHover = Ui.inside(mx, my, closeX - 2, y0 + 5, 14, 14)
             g.text(font, "✕", closeX + 1, y0 + 8, if (closeHover) Ui.WHITE else Ui.MUTED, false)

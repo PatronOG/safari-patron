@@ -76,8 +76,8 @@ object BiomeElement : HudElement {
 }
 
 /**
- * Stays on screen until the sparkling is caught: the critter's model turning on top, the SPARKLING title
- * with the menu theme's colors sliding across it, and the critter's name.
+ * Stays on screen until the sparkling is caught: the SPARKLING title with the menu theme's colors sliding
+ * across it, and the critter's name in its rarity color.
  */
 object SparklingElement : HudElement {
     override val name = "Sparkling panel"
@@ -88,17 +88,8 @@ object SparklingElement : HudElement {
 
     private const val TITLE_SCALE = 2f
     private const val NAME_SCALE = 1.5f
-    private const val MODEL = 56
     private const val PAD = 8
     private const val NAME_COLOR = 0xFFFF55
-
-    /** The critter's model: the saved one, else the live critter. Empty when neither can be shown. */
-    private fun model(species: String): List<safaripatron.cinematic.SparklingCinematic.Live> = try {
-        safaripatron.cinematic.CritterModels.pieces(species).ifEmpty {
-            safaripatron.cinematic.SparklingCinematic.entitiesAround(
-                SparklingFinder.sparks.firstOrNull { it.species.equals(species, true) }?.body)
-        }
-    } catch (_: Throwable) { emptyList() }
 
     /** [text] one character at a time, each in the gradient's color at a point that keeps sliding along. */
     private fun wave(g: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, scale: Float, alpha: Int, time: Double) {
@@ -124,15 +115,13 @@ object SparklingElement : HudElement {
         val main = names.firstOrNull() ?: "Litterbug"
         val extra = names.drop(1).map { "✦ $it" }
         val title = "✦ SPARKLING ✦"
-        val pieces = model(main)
-        val modelH = if (pieces.isEmpty()) 0 else MODEL + 4
 
         val titleH = font.lineHeight * TITLE_SCALE
         val nameH = font.lineHeight * NAME_SCALE
         var textW = maxOf(font.width(title) * TITLE_SCALE, font.width(main) * NAME_SCALE).toInt()
         for (e in extra) textW = maxOf(textW, font.width(e))
-        val w = PAD + maxOf(textW, MODEL) + PAD + 4
-        val h = (PAD + modelH + titleH + 3 + nameH + extra.size * (font.lineHeight + 2) + PAD).toInt()
+        val w = PAD + textW + PAD + 4
+        val h = (PAD + titleH + 3 + nameH + extra.size * (font.lineHeight + 2) + PAD).toInt()
         if (g == null) return Panels.Size(w, h)
 
         val time = System.currentTimeMillis() / 1000.0
@@ -151,21 +140,6 @@ object SparklingElement : HudElement {
 
         val center = w / 2f
         var y = PAD.toFloat()
-        if (pieces.isNotEmpty()) {
-            if (alphaF > .6) {
-                val spin = ((time * 40.0) % 360.0).toFloat()
-                // A model is drawn at screen coordinates and ignores the panel's move and scale, so work them out here
-                val pose = g.pose()
-                val at = pose.transformPosition(org.joml.Vector2f(w / 2f, PAD + MODEL / 2f), org.joml.Vector2f())
-                val scale = org.joml.Vector2f(1f, 0f).let { pose.transformDirection(it); it.length() }
-                pose.pushMatrix()
-                pose.identity()
-                safaripatron.cinematic.SparklingCinematic.drawPieces(g, pieces, at.x.toInt(), at.y.toInt(), MODEL * .85f * scale, spin,
-                    ((MODEL / 2 + 6) * scale).toInt(), safaripatron.cinematic.CritterTweaks.get(main), main)
-                pose.popMatrix()
-            }
-            y += modelH
-        }
         wave(g, font, title, center - font.width(title) * TITLE_SCALE / 2f, y, TITLE_SCALE, alpha, time)
         y += titleH + 3
         g.pose().pushMatrix()

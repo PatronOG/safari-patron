@@ -9,8 +9,8 @@ internal object ScrappyPriority {
 
     fun evaluate(enabled: Boolean, caught: Boolean, sparkling: Boolean, food: ScrappyFood?,
                  available: Set<ScrappyFood>): Emphasis = when {
+        // Catching one Scrappy doesn't hide the others; [caught] no longer changes anything
         !enabled || sparkling -> Emphasis.NORMAL
-        caught -> Emphasis.HIDDEN
         food == null -> Emphasis.UNKNOWN
         food in available -> Emphasis.AVAILABLE
         else -> Emphasis.NORMAL

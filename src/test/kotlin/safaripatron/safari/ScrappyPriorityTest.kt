@@ -57,9 +57,9 @@ class ScrappyPriorityTest {
         assertNull(ScrappyFood.fromHunterTexture("different-skin"))
     }
 
-    @Test fun uniqueCatchStopsHighlightingOtherNormalScrappies() {
-        for (food in ScrappyFood.entries) assertEquals(Emphasis.HIDDEN, style(food, caught = true))
-        assertEquals(Emphasis.HIDDEN, style(null, caught = true))
+    @Test fun aUniqueCatchKeepsTheOtherScrappiesShown() {
+        for (food in ScrappyFood.entries) assertEquals(style(food), style(food, caught = true))
+        assertEquals(Emphasis.UNKNOWN, style(null, caught = true))
     }
 
     @Test fun sparklingIsNotHiddenByFoodAvailabilityOrAUniqueCatch() {

@@ -138,25 +138,27 @@ object BiomeSplitsElement : HudElement {
     }
 }
 
-/** Hideyho: Inside / Outside, on screen. */
+/** Hideyho: Inside / Outside, a short alert on screen. */
 object HideyhoElement : HudElement {
     override val name = "Hideyho panel"
     override val pos get() = Config.s.hideyhoPanel
     override val defaultPos get() = Settings.DEFAULT_HIDEYHO
     override val centered get() = true
     override fun visible() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above" &&
-        safaripatron.safari.HideyhoGuide.state != null
+        safaripatron.safari.HideyhoGuide.alertLeft() > 0f
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val inside = safaripatron.safari.HideyhoGuide.state ?: true
+        val fade = if (preview && !visible()) 1f else safaripatron.safari.HideyhoGuide.alertLeft()
+        fun a(c: Int) = ((((c ushr 24) * fade).toInt().coerceIn(4, 255)) shl 24) or (c and 0xFFFFFF)
         val label = "Hideyho: "
         val value = if (inside) "Inside" else "Outside"
         val w = PAD + font.width(label) + maxOf(font.width("Inside"), font.width("Outside")) + PAD
         val h = PAD + LINE + PAD - 2
         if (g == null) return Panels.Size(w, h)
-        g.fill(0, 0, w, h, background())
-        g.text(font, label, PAD, PAD, GOLD, true)
-        g.text(font, value, PAD + font.width(label), PAD, safaripatron.safari.HideyhoGuide.color(inside), true)
+        g.fill(0, 0, w, h, ((backgroundAlpha() * fade).toInt() shl 24))
+        g.text(font, label, PAD, PAD, a(GOLD), true)
+        g.text(font, value, PAD + font.width(label), PAD, a(safaripatron.safari.HideyhoGuide.color(inside)), true)
         return Panels.Size(w, h)
     }
 }

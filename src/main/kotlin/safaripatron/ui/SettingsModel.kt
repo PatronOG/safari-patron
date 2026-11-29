@@ -351,8 +351,10 @@ object SettingsModel {
                     { s.masterfulDelayTenths }) { s.masterfulDelayTenths = it; Config.save() },
                 Info("Hideyho", "Inside / Outside the house"),
                 choice("Hideyho Display", "Where Inside / Outside is shown", listOf("above", "panel", "both"),
-                    { when (it) { "panel" -> "Screen Panel"; "both" -> "Both"; else -> "Above Hideyho" } },
+                    { when (it) { "panel" -> "Screen Alert"; "both" -> "Both"; else -> "Above Hideyho" } },
                     { s.hideyhoDisplay }) { s.hideyhoDisplay = it },
+                Stepper("Hideyho Alert Time", "How long the screen alert stays, when Hideyho is first seen or moves in or out", 1, 10,
+                    { "${it}s" }, { s.hideyhoAlertSeconds }) { s.hideyhoAlertSeconds = it; Config.save() },
                 colorPick("Hideyho Inside", "Inside text color", "hideyhoInside", safaripatron.safari.HideyhoGuide.INSIDE),
                 colorPick("Hideyho Outside", "Outside text color", "hideyhoOutside", safaripatron.safari.HideyhoGuide.OUTSIDE),
             )
@@ -400,6 +402,7 @@ object SettingsModel {
         safaripatron.sound.Sounds.Cue.BIOME_DONE -> "When a biome is done"
         safaripatron.sound.Sounds.Cue.CONTEST -> "Miria's Contest time warnings"
         safaripatron.sound.Sounds.Cue.ACHIEVEMENT -> "Legendary and higher achievements"
+        safaripatron.sound.Sounds.Cue.HIDEYHO -> "When the Hideyho screen alert pops up"
     }
 
     fun byId(id: String?) = (all + customize + customize.flatMap { it.subs }).firstOrNull { it.id == id } ?: all.first()

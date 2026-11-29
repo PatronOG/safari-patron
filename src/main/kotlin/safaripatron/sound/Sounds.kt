@@ -41,6 +41,7 @@ object Sounds {
         BIOME_DONE("biomeDone", "Biome Done", null, 1f, 1.2f),
         CONTEST("contest", "Contest Warning", "block.bell.use", 1f, 1f),
         ACHIEVEMENT("achievement", "Legendary Achievement", "ui.toast.challenge_complete", 1f, .8f),
+        HIDEYHO("hideyho", "Hideyho Alert", "block.note_block.chime", 1f, 1.2f),
     }
 
     /** A Minecraft sound offered in the picker, with the name and group it is listed under. */

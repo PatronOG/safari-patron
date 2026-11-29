@@ -56,6 +56,17 @@ object HideyhoGuide {
     var state: Boolean? = null
         private set
 
+    /** When the screen alert last popped up (0 = never). */
+    var alertAt = 0L
+        private set
+
+    /** How far through the alert we are: 1 = just shown, 0 = gone. Fades over the last half second. */
+    fun alertLeft(): Float {
+        if (state == null || alertAt == 0L) return 0f
+        val left = Config.s.hideyhoAlertSeconds * 1000L - (System.currentTimeMillis() - alertAt)
+        return (left / 500f).coerceIn(0f, 1f)
+    }
+
     fun color(inside: Boolean) =
         if (inside) safaripatron.config.Colors.custom("hideyhoInside", INSIDE) else safaripatron.config.Colors.custom("hideyhoOutside", OUTSIDE)
 
@@ -65,7 +76,14 @@ object HideyhoGuide {
         val e = hideyho(client)
         val inside = e?.let { inside(it.x, it.y, it.z) }
         // Keeps the last answer while Hideyho moves between spots
-        if (inside != null) state = inside
+        if (inside != null) {
+            // First seen, or moved between inside and outside: the screen alert pops up
+            if (inside != state && Config.s.hideyhoDisplay != "above") {
+                alertAt = System.currentTimeMillis()
+                safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.HIDEYHO)
+            }
+            state = inside
+        }
         if (e != null && inside != null && Config.s.hideyhoDisplay != "panel")
             out.label(if (inside) "Inside" else "Outside", e.position().add(0.0, e.bbHeight + 0.8, 0.0), color(inside), bold = true)
     }

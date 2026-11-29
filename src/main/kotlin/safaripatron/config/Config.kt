@@ -223,6 +223,8 @@ class Settings {
     /** Where Inside / Outside shows: "above" Hideyho, a screen "panel", or "both". */
     var hideyhoDisplay = "above"
     var hideyhoPanel = PanelPos(-1f, 0.50f)
+    /** How long the Hideyho alert stays on screen, seconds. */
+    var hideyhoAlertSeconds = 4
     /** The current biome's objectives, each ticked off when done. */
     var objectivesHud = true
     var objectivesPanel = PanelPos(0.83f, 0.30f)

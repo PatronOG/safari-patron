@@ -18,13 +18,15 @@ object RenderCounts {
     private const val RANGE_SQ = 128.0 * 128.0
     var counts: Map<String, Int> = emptyMap()
         private set
+    /** Critters seen in render since you entered the Safari. */
+    val seen = HashSet<String>()
     private var tick = 0
 
     fun tick(client: Minecraft) {
         if (++tick % 10 != 0) return
         val level = client.level
         val player = client.player
-        if (level == null || player == null || !Safari.inSafari) { counts = emptyMap(); return }
+        if (level == null || player == null || !Safari.inSafari) { counts = emptyMap(); seen.clear(); return }
         val out = HashMap<String, Int>()
         for (e in level.entitiesForRendering()) {
             if (e === player || e.distanceToSqr(player) > RANGE_SQ) continue
@@ -33,6 +35,7 @@ object RenderCounts {
             out.merge(c.name, 1, Int::plus)
         }
         counts = out
+        seen.addAll(out.keys)
     }
 }
 
@@ -63,8 +66,9 @@ object ShardPanelElement : HudElement {
     )
 
     private class Row(val name: String, val color: Int, val price: Double, val count: Int) {
-        /** "×2", or what to do when none are around yet. */
-        val right get() = if (count == 0) HINTS[name] ?: "×0" else "×$count"
+        /** What to do until the first one shows up this run; after that just the count. */
+        val hint get() = count == 0 && name in HINTS && name !in RenderCounts.seen && name !in safaripatron.safari.Run.caught
+        val right get() = if (hint) HINTS.getValue(name) else "×$count"
     }
 
     private fun rows(biome: Biome): List<Row> {
@@ -101,7 +105,7 @@ object ShardPanelElement : HudElement {
         for (r in list) {
             g.text(font, r.name, PAD, y, r.color, true)
             val count = r.right
-            val color = when { r.count > 0 -> WHITE; r.name in HINTS -> HINT; else -> GRAY }
+            val color = when { r.count > 0 -> WHITE; r.hint -> HINT; else -> GRAY }
             g.text(font, count, w - PAD - font.width(count), y, color, true)
             val price = Profit.coins(r.price)
             g.text(font, price, w - PAD - countW - 8 - font.width(price), y, GOLD, true)

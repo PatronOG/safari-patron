@@ -81,8 +81,8 @@ class Settings {
     var floorIncenseRule = "four"
     var floorCoinRule = "one"
     var floorIceRule = "always"
-    /** Hide the green (not needed) floor drops, every biome. */
-    var floorHideNotNeeded = false
+    /** How a drop that's no longer a priority is shown: "hide", "hologram", "name" or "both". */
+    var floorOtherDisplay = "hologram"
     var incenseCandleTarget = true
     /** Off by default: it attacks for you while the button is held. */
     var rockmiteHoldClick = false
@@ -320,6 +320,7 @@ object Config {
             if (s.objectivesPanel == null) s.objectivesPanel = Settings.DEFAULT_OBJECTIVES.copy()
             if (s.hideyhoPanel == null) s.hideyhoPanel = Settings.DEFAULT_HIDEYHO.copy()
             if (s.hideyhoDisplay !in listOf("above", "panel", "both")) s.hideyhoDisplay = "above"
+            if (s.floorOtherDisplay !in listOf("hide", "hologram", "name", "both")) s.floorOtherDisplay = "hologram"
             if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()
             if (s.menuTheme == null) s.menuTheme = "safari"
             s.floorHologramWallOpacity = s.floorHologramWallOpacity.coerceIn(5, 100)

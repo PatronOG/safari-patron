@@ -37,8 +37,11 @@ class ResourceNeedsTest {
         for (kind in listOf(DropKind.WORM, DropKind.BERRY, DropKind.SEEDS))
             assertEquals(DropEmphasis.NEEDED, emphasis(kind, ResourceNeeds(), hide = true))
         assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.REWARD, ResourceNeeds(), hide = true))
-        assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.COIN, ResourceNeeds(), hide = true))
-        assertEquals(DropEmphasis.NORMAL, emphasis(DropKind.COIN, ResourceNeeds()))
+        // A coin turns green once you hold one
+        val coin = ResourceNeeds(); coin.inventory(mapOf(DropKind.COIN to 1))
+        assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.COIN, coin, hide = true))
+        assertEquals(DropEmphasis.NORMAL, emphasis(DropKind.COIN, coin))
+        assertEquals(DropEmphasis.NEEDED, emphasis(DropKind.COIN, ResourceNeeds(), hide = true))
     }
     @Test fun birdFoodStaysPurpleByDefault() {
         val birds = setOf("Macaw", "Parakeet", "Bluebird")

@@ -30,8 +30,6 @@ object Prefire {
     )
 
     val spots = listOf(
-        Spot("Doomspiral", Biome.HAUNTED, intArrayOf(11, 48, -29), listOf(Aim(intArrayOf(-8, 51, -25), "Aim here")),
-            enabled = { Config.s.doomspiralTimer }),
         // Wumpa skip: a normal capsule first, the Masterful one right after it
         Spot("Wumpa", Biome.ICY, intArrayOf(-95, 79, -67), listOf(
             Aim(intArrayOf(-117, 89, -68), "1 · Capsule", 0),
@@ -43,12 +41,10 @@ object Prefire {
     /** Wumpa skip: the Masterful throw comes this long after the first capsule (Helpers → Masterful delay). */
     private val masterfulDelayTicks get() = safaripatron.config.Config.s.masterfulDelayTenths.coerceIn(5, 30) * 2
 
-    /**
-     * Doomspiral rises for 134 ticks (6.7 s) after it appears and can only be caught once it stands.
-     * A capsule from the stand spot flies ~21 ticks, so the best throw is 116 ticks after it appears
-     * (measured in game: throws from 194 ticks after "the ground shifts" hit, earlier ones flew over it).
-     */
-    private const val THROW_AFTER_TICKS = 116
+    /** Doomspiral rises for 134 ticks (6.7 s) after it appears; a capsule can hit it once it stands. */
+    private const val HITTABLE_AFTER_TICKS = 134
+    /** "Hittable" stays this long over it. */
+    private const val HITTABLE_SHOWN_TICKS = 40
     private const val THROW_NOW_TICKS = 12
 
     private const val GREEN = 0xFF55FF55.toInt()
@@ -92,9 +88,6 @@ object Prefire {
     private var emergedAt = -1L
     private var emergedId = -1
     private var dinged = false
-    private var onSpotNow = false
-
-    private fun doomspiralSpot() = spots.first { it.critter == "Doomspiral" }
 
     private fun look(client: Minecraft, player: net.minecraft.world.entity.player.Player, aim: Vec3): Boolean {
         val eye = player.getEyePosition(client.deltaTracker.getGameTimeDeltaPartialTick(false))
@@ -130,8 +123,6 @@ object Prefire {
             if (left < -THROW_NOW_TICKS) firstThrowAt = -1L
         }
         if (Safari.biome != Biome.HAUNTED || !Config.s.doomspiralTimer) { emergedAt = -1L; return }
-        val s = doomspiralSpot()
-        onSpotNow = onSpot(player, s)
         val rising = level.entitiesForRendering().firstOrNull { e ->
             e.pose == net.minecraft.world.entity.Pose.EMERGING && e.distanceToSqr(player) < 64.0 * 64.0 &&
                 safaripatron.esp.CritterId.identify(e)?.name == "Doomspiral"
@@ -142,12 +133,12 @@ object Prefire {
             dinged = false
         }
         if (emergedAt < 0) return
-        val left = THROW_AFTER_TICKS - (tick - emergedAt)
+        val left = HITTABLE_AFTER_TICKS - (tick - emergedAt)
         if (left <= 0 && !dinged) {
             dinged = true
-            if (Config.s.prefireSound && holdingMasterful()) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
+            if (Config.s.prefireSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
         }
-        if (left < -THROW_NOW_TICKS) emergedAt = -1L
+        if (left < -HITTABLE_SHOWN_TICKS) emergedAt = -1L
     }
 
     /** "Throw in 4.2s" under the crosshair while holding a Masterful Capsule, then "Throw Now". */
@@ -163,26 +154,22 @@ object Prefire {
             g.pose().popMatrix()
             return
         }
-        if (emergedAt < 0 || !holdingMasterful()) return
-        val left = THROW_AFTER_TICKS - (tick - emergedAt)
-        val cx = width / 2
-        val y = height / 2 + 14
-        val (text, color) = if (left <= 0) "Throw Now" to GREEN
-            else String.format(java.util.Locale.ROOT, "Throw in %.1fs", left / 20.0) to GOLD
-        g.pose().pushMatrix()
-        g.pose().translate(cx.toFloat(), y.toFloat())
-        g.pose().scale(2f, 2f)
-        g.text(font, text, -font.width(text) / 2, 0, color, true)
-        g.pose().popMatrix()
-        if (!onSpotNow) {
-            val warn = "Not on the spot"
-            g.text(font, warn, cx - font.width(warn) / 2, y + 20, 0xFFFF5555.toInt(), true)
-        }
     }
 
     fun collect(client: Minecraft, out: WorldRender.Batch) {
         if (!Safari.inSafari) return
         val player = client.player ?: return
+        // Doomspiral: over its ESP, when a capsule can first hit it
+        if (emergedAt >= 0 && Safari.biome == Biome.HAUNTED && Config.s.doomspiralTimer) {
+            client.level?.getEntity(emergedId)?.let { e ->
+                val partial = client.deltaTracker.getGameTimeDeltaPartialTick(false)
+                val left = HITTABLE_AFTER_TICKS - (tick - emergedAt) - partial
+                val (text, color) = if (left <= 0) "Hittable" to GREEN
+                    else String.format(java.util.Locale.ROOT, "Hittable in %.1fs", left / 20.0) to GOLD
+                val p = e.getPosition(partial)
+                out.label(text, p.add(0.0, e.bbHeight + 1.1, 0.0), color, bold = true)
+            }
+        }
         val anyCapsule = holdingAnyCapsule()
         val masterful = holdingMasterful()
         for (s in spots) {

@@ -3,9 +3,9 @@ package safaripatron.resources
 import kotlin.test.*
 
 class ResourceNeedsTest {
-    private fun emphasis(kind: DropKind?, needs: ResourceNeeds, foodOnly: Boolean = false, rewards: Boolean = true,
+    private fun emphasis(kind: DropKind?, needs: ResourceNeeds, hide: Boolean = false,
                          caught: Set<String> = emptySet(), rules: NeedRules = NeedRules()) =
-        DropVisibility.emphasis(kind, needs, caught, true, rewards, foodOnly, rules)
+        DropVisibility.emphasis(kind, needs, caught, true, hide, rules)
     @Test fun acquiringOneGemColorTurnsThatColorGreenOnly() {
         val needs = ResourceNeeds(); needs.inventory(mapOf(DropKind.PURPLE to 1))
         assertEquals(DropEmphasis.NORMAL, emphasis(DropKind.PURPLE, needs))
@@ -30,14 +30,15 @@ class ResourceNeedsTest {
         val needs = ResourceNeeds(); needs.placed(DropKind.LIME); needs.inventory(mapOf(DropKind.PURPLE to 1)); needs.reset()
         assertFalse(needs.hasGem(DropKind.LIME)); assertFalse(needs.hasGem(DropKind.PURPLE))
     }
-    @Test fun unknownDropsSurviveFoodAndRewardFilters() {
-        assertEquals(DropEmphasis.UNKNOWN, emphasis(null, ResourceNeeds(), foodOnly = true, rewards = false))
+    @Test fun unknownDropsSurviveHideNotNeeded() {
+        assertEquals(DropEmphasis.UNKNOWN, emphasis(null, ResourceNeeds(), hide = true))
     }
-    @Test fun foodOnlyKeepsAllThreeFoodsAndExcludesKnownOtherRewards() {
+    @Test fun hideNotNeededKeepsNeededAndHidesGreen() {
         for (kind in listOf(DropKind.WORM, DropKind.BERRY, DropKind.SEEDS))
-            assertEquals(DropEmphasis.NEEDED, emphasis(kind, ResourceNeeds(), foodOnly = true))
-        assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.REWARD, ResourceNeeds(), foodOnly = true))
-        assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.COIN, ResourceNeeds(), foodOnly = true))
+            assertEquals(DropEmphasis.NEEDED, emphasis(kind, ResourceNeeds(), hide = true))
+        assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.REWARD, ResourceNeeds(), hide = true))
+        assertEquals(DropEmphasis.HIDDEN, emphasis(DropKind.COIN, ResourceNeeds(), hide = true))
+        assertEquals(DropEmphasis.NORMAL, emphasis(DropKind.COIN, ResourceNeeds()))
     }
     @Test fun birdFoodStaysPurpleByDefault() {
         val birds = setOf("Macaw", "Parakeet", "Bluebird")
@@ -59,6 +60,6 @@ class ResourceNeedsTest {
         assertEquals(DropEmphasis.NORMAL, emphasis(DropKind.ICEBREAKER, needs, rules = NeedRules(icebreaker = "one")))
     }
     @Test fun disablingPriorityKeepsEveryDropGreen() {
-        assertEquals(DropEmphasis.NORMAL, DropVisibility.emphasis(DropKind.COIN, ResourceNeeds(), emptySet(), false, true, false))
+        assertEquals(DropEmphasis.NORMAL, DropVisibility.emphasis(DropKind.COIN, ResourceNeeds(), emptySet(), false, true))
     }
 }

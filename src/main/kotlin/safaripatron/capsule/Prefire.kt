@@ -118,7 +118,7 @@ object Prefire {
             val left = masterfulDelayTicks - (tick - firstThrowAt)
             if (left <= 0 && !masterfulDinged) {
                 masterfulDinged = true
-                if (Config.s.prefireSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
+                safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
             }
             if (left < -THROW_NOW_TICKS) firstThrowAt = -1L
         }
@@ -136,7 +136,7 @@ object Prefire {
         val left = HITTABLE_AFTER_TICKS - (tick - emergedAt)
         if (left <= 0 && !dinged) {
             dinged = true
-            if (Config.s.prefireSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
+            safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.PREFIRE)
         }
         if (left < -HITTABLE_SHOWN_TICKS) emergedAt = -1L
     }

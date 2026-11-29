@@ -204,7 +204,7 @@ object Contest {
             hud.setSubtitle(Component.literal(
                 "§e${format(remaining)} left to reach ${if (selectedFirstClass) "Legendary" else "Uncommon"}"))
         }
-        if (s.contestWarnSound) safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.CONTEST)
+        safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.CONTEST)
     }
 
     /** Custom text with a blank or unusable entry falls back to INCOMPLETE!. */

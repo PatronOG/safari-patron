@@ -112,7 +112,7 @@ object FloorDrops {
                 drop.point.distanceSquared(DropPoint(player.x, player.y, player.z)) > 128.0 * 128) continue
             val kind = drop.kind
             val emphasis = DropVisibility.emphasis(kind, needs, Run.caught, s.floorResourcePriority,
-                s.floorOtherDisplay == "hide", rules)
+                false, rules)
             val color = when (emphasis) {
                 DropEmphasis.HIDDEN -> continue
                 DropEmphasis.NEEDED -> safaripatron.config.Colors.dropNeeded(kind)
@@ -123,11 +123,10 @@ object FloorDrops {
             out.box(AABB(x.toDouble(), y + 1.01, z.toDouble(), x + 1.0, y + 1.01, z + 1.0), color)
             // Like Scrappy's food: the item floats above the drop, facing the camera
             if (s.floorDropContents && kind != null && kind != DropKind.REWARD) {
-                // Drops that stopped being a priority have their own display (priority off: every drop uses the main one)
-                val display = if (emphasis == DropEmphasis.NORMAL && s.floorResourcePriority && s.floorOtherDisplay != "hide")
-                    s.floorOtherDisplay else s.floorDropDisplay
-                val picture = display != "name"
-                val name = display != "hologram"
+                // A drop whose priority is done has its own display; "none" keeps just the box (priority off: the main one)
+                val display = if (emphasis == DropEmphasis.NORMAL && s.floorResourcePriority) s.floorDoneDisplay else s.floorDropDisplay
+                val picture = display == "hologram" || display == "both"
+                val name = display == "name" || display == "both"
                 if (picture) {
                     val wallAlpha = if (s.floorHologramWalls) s.floorHologramWallOpacity * 255 / 100 else 0
                     out.billboard(Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, kind.texture), Vec3(x + .5, y + 1.3, z + .5),

@@ -75,7 +75,10 @@ object BiomeElement : HudElement {
     }
 }
 
-/** Stays on screen until the sparkling is caught. */
+/**
+ * Stays on screen until the sparkling is caught: the critter's model turning on the left, a waving
+ * SPARKLING title in the menu theme's colors and the critter's name.
+ */
 object SparklingElement : HudElement {
     override val name = "Sparkling panel"
     override val pos get() = Config.s.sparklingPanel
@@ -83,8 +86,38 @@ object SparklingElement : HudElement {
     override fun visible() = Config.s.sparklingFinder && SparklingFinder.sparks.isNotEmpty()
     override val centered get() = true
 
-    private const val TITLE_SCALE = 2.2f
-    private const val NAME_SCALE = 1.6f
+    private const val TITLE_SCALE = 2f
+    private const val NAME_SCALE = 1.5f
+    private const val MODEL = 46
+    private const val PAD = 8
+    private const val NAME_COLOR = 0xFFFF55
+
+    /** The critter's model: the saved one, else the live critter. Empty when neither can be shown. */
+    private fun model(species: String): List<safaripatron.cinematic.SparklingCinematic.Live> = try {
+        safaripatron.cinematic.CritterModels.pieces(species).ifEmpty {
+            safaripatron.cinematic.SparklingCinematic.entitiesAround(
+                SparklingFinder.sparks.firstOrNull { it.species.equals(species, true) }?.body)
+        }
+    } catch (_: Throwable) { emptyList() }
+
+    /** [text] one character at a time, each in the gradient's color at a point that keeps sliding along. */
+    private fun wave(g: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, scale: Float, alpha: Int, time: Double) {
+        val style = safaripatron.Brand.Style.of(safaripatron.ui.Theme.current.id)
+        g.pose().pushMatrix()
+        g.pose().translate(x, y)
+        g.pose().scale(scale, scale)
+        var cx = 0
+        text.forEachIndexed { i, ch ->
+            val s = ch.toString()
+            // Back and forth along the colors, so the wave never jumps
+            val p = ((i.toDouble() / text.length) * .8 + time * .45) % 2.0
+            val t = if (p > 1.0) 2.0 - p else p
+            val bob = (kotlin.math.sin(time * 3.2 + i * .55) * .9).toInt()
+            g.text(font, s, cx, bob, (alpha shl 24) or safaripatron.Brand.colorAt(style, t), true)
+            cx += font.width(s)
+        }
+        g.pose().popMatrix()
+    }
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val names = if (preview && !visible()) listOf("Litterbug") else SparklingFinder.sparks.map { it.species }
@@ -92,32 +125,53 @@ object SparklingElement : HudElement {
         val main = names.firstOrNull() ?: "Litterbug"
         val extra = names.drop(1).map { "✦ $it" }
         val title = "✦ SPARKLING ✦"
+        val pieces = model(main)
+        val modelW = if (pieces.isEmpty()) 0 else MODEL + PAD
 
-        var w = maxOf(font.width(title) * TITLE_SCALE, font.width(main) * NAME_SCALE).toInt()
-        for (e in extra) w = maxOf(w, font.width(e))
-        w += 40
-        val h = (font.lineHeight * (TITLE_SCALE + NAME_SCALE) + 12 + extra.size * (font.lineHeight + 2)).toInt()
+        val titleH = font.lineHeight * TITLE_SCALE
+        val nameH = font.lineHeight * NAME_SCALE
+        var textW = maxOf(font.width(title) * TITLE_SCALE, font.width(main) * NAME_SCALE).toInt()
+        for (e in extra) textW = maxOf(textW, font.width(e))
+        val w = PAD + modelW + textW + PAD + 4
+        val textH = (titleH + 3 + nameH + extra.size * (font.lineHeight + 2)).toInt()
+        val h = maxOf(textH, if (pieces.isEmpty()) 0 else MODEL) + PAD * 2
         if (g == null) return Panels.Size(w, h)
 
+        val time = System.currentTimeMillis() / 1000.0
         val alphaF = if (preview) 1.0 else ((System.currentTimeMillis() - foundAt) / 250.0).coerceIn(0.0, 1.0)
         val alpha = (alphaF * 255).toInt().coerceAtLeast(5)
         fun c(rgb: Int) = (alpha shl 24) or (rgb and 0xFFFFFF)
+        val style = safaripatron.Brand.Style.of(safaripatron.ui.Theme.current.id)
         g.fill(0, 0, w, h, ((alphaF * backgroundAlpha()).toInt() shl 24))
-        g.fill(0, 0, w, 1, c(0xFFAA00))
-        g.fill(0, h - 1, w, h, c(0xFFAA00))
-
-        var y = 6f
-        fun centered(text: String, scale: Float, color: Int) {
-            g.pose().pushMatrix()
-            g.pose().translate(w / 2f, y)
-            g.pose().scale(scale, scale)
-            g.text(font, text, -font.width(text) / 2, 0, color, true)
-            g.pose().popMatrix()
-            y += font.lineHeight * scale + 2
+        // Top and bottom edges in the same sliding colors
+        for (x in 0 until w step 4) {
+            val p = (x.toDouble() / w * .8 + time * .45) % 2.0
+            val col = c(safaripatron.Brand.colorAt(style, if (p > 1.0) 2.0 - p else p))
+            g.fill(x, 0, minOf(x + 4, w), 1, col)
+            g.fill(x, h - 1, minOf(x + 4, w), h, col)
         }
-        centered(title, TITLE_SCALE, c(0xFFAA00))
-        centered(main, NAME_SCALE, c(0xFFFF55))
-        for (e in extra) centered(e, 1f, c(0xFFD27F))
+
+        if (pieces.isNotEmpty() && alphaF > .6) {
+            val spin = ((time * 40.0) % 360.0).toFloat()
+            safaripatron.cinematic.SparklingCinematic.drawPieces(g, pieces, PAD + MODEL / 2, h / 2, MODEL * .82f, spin, MODEL / 2 + 6,
+                safaripatron.cinematic.CritterTweaks.get(main), main)
+        }
+
+        val left = PAD + modelW
+        val center = left + textW / 2f
+        var y = (h - textH) / 2f
+        wave(g, font, title, center - font.width(title) * TITLE_SCALE / 2f, y, TITLE_SCALE, alpha, time)
+        y += titleH + 3
+        g.pose().pushMatrix()
+        g.pose().translate(center, y)
+        g.pose().scale(NAME_SCALE, NAME_SCALE)
+        g.text(font, main, -font.width(main) / 2, 0, c(NAME_COLOR), true)
+        g.pose().popMatrix()
+        y += nameH + 2
+        for (e in extra) {
+            g.text(font, e, (center - font.width(e) / 2f).toInt(), y.toInt(), c(0xFFD27F), true)
+            y += font.lineHeight + 2
+        }
         return Panels.Size(w, h)
     }
 }

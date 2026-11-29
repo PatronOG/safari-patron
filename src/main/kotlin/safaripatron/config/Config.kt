@@ -81,8 +81,8 @@ class Settings {
     var floorIncenseRule = "four"
     var floorCoinRule = "one"
     var floorIceRule = "always"
-    var floorRewardDrops = true
-    var floorFoodOnly = false
+    /** Hide the green (not needed) floor drops, every biome. */
+    var floorHideNotNeeded = false
     var incenseCandleTarget = true
     /** Off by default: it attacks for you while the button is held. */
     var rockmiteHoldClick = false

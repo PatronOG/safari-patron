@@ -112,7 +112,7 @@ object FloorDrops {
                 drop.point.distanceSquared(DropPoint(player.x, player.y, player.z)) > 128.0 * 128) continue
             val kind = drop.kind
             val emphasis = DropVisibility.emphasis(kind, needs, Run.caught, s.floorResourcePriority,
-                s.floorRewardDrops, s.floorFoodOnly && Safari.biome == Biome.FOREST, rules)
+                s.floorHideNotNeeded, rules)
             val color = when (emphasis) {
                 DropEmphasis.HIDDEN -> continue
                 DropEmphasis.NEEDED -> safaripatron.config.Colors.drop(if (kind == DropKind.COIN) "coin" else "needed")

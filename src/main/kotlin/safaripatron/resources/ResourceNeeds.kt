@@ -40,10 +40,10 @@ class ResourceNeeds {
 enum class DropEmphasis { HIDDEN, NORMAL, NEEDED, UNKNOWN }
 object DropVisibility {
     fun emphasis(kind: DropKind?, needs: ResourceNeeds, caught: Set<String>, prioritize: Boolean,
-                 rewards: Boolean, foodOnly: Boolean, rules: NeedRules = NeedRules()): DropEmphasis {
+                 hideNotNeeded: Boolean, rules: NeedRules = NeedRules()): DropEmphasis {
         if (kind == null) return DropEmphasis.UNKNOWN
-        if (!rewards && kind == DropKind.REWARD ||
-            foodOnly && kind !in setOf(DropKind.WORM, DropKind.BERRY, DropKind.SEEDS)) return DropEmphasis.HIDDEN
-        return if (prioritize && needs.needed(kind, caught, rules)) DropEmphasis.NEEDED else DropEmphasis.NORMAL
+        if (prioritize && needs.needed(kind, caught, rules)) return DropEmphasis.NEEDED
+        // Hide Not Needed Drops: only the green ones go (with priority off nothing is needed, so nothing is hidden)
+        return if (prioritize && hideNotNeeded) DropEmphasis.HIDDEN else DropEmphasis.NORMAL
     }
 }

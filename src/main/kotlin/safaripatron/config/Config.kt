@@ -234,6 +234,12 @@ class Settings {
     var lakeClear = true
     /** Our Safari Patron poster over the painting on the Haunted stairs. */
     var hauntedPainting = true
+    /** Clear Chat: hidden from chat only; the mod still reads these lines. */
+    var hideCapsuleMessages = false
+    var hideShardMessages = false
+    var hideCritterMessages = false
+    var hideFloorDropMessages = false
+    var hideBiomeMessages = false
     var lakeClearSeconds = 3
     var lakePanel = PanelPos(-1f, 0.44f)
     /** One panel for every alert: Hideyho, Ticket Reminder, Lake Clear, warp check and announcements. */

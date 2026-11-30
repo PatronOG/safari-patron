@@ -240,8 +240,8 @@ class Settings {
     var hideCritterMessages = false
     var hideFloorDropMessages = false
     var hideBiomeMessages = false
-    /** Clear Chat messages turned off one by one: still shown while their group is on ("group.message"). */
-    var chatShown: MutableSet<String> = HashSet()
+    /** Clear Chat messages switched away from their default, "group.message" -> hidden. */
+    var chatMessages: MutableMap<String, Boolean> = HashMap()
     var lakeClearSeconds = 3
     var lakePanel = PanelPos(-1f, 0.44f)
     /** One panel for every alert: Hideyho, Ticket Reminder, Lake Clear, warp check and announcements. */
@@ -331,7 +331,7 @@ object Config {
             if (s.profit.sessionItems == null) s.profit.sessionItems = LinkedHashMap()
             if (s.profit.totalItems == null) s.profit.totalItems = LinkedHashMap()
             if (s.bestTimes == null) s.bestTimes = HashMap()
-            if (s.chatShown == null) s.chatShown = HashSet()
+            if (s.chatMessages == null) s.chatMessages = HashMap()
             if (s.lastSparklingCritter == null) s.lastSparklingCritter = ""
             if (s.sparklingCollection == null) s.sparklingCollection = linkedSetOf()
             if (s.contestStartSent == null) s.contestStartSent = HashMap()

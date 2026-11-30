@@ -15,6 +15,8 @@ object SettingsModel {
     class Action(name: String, desc: String, val label: String, val confirm: Boolean = false, val run: () -> Unit) : Item(name, desc)
     class Prefix(val style: Brand.Style) : Item(style.id, "Chat prefix style")
     class Info(name: String, desc: String) : Item(name, desc)
+    /** A small label between [Toggle.sub] rows; dimmed with them when [active] is false. */
+    class SubHeading(name: String, val active: () -> Boolean) : Item(name, "")
     /** Dropdown. single = pick exactly one (closes on pick), otherwise several at once. */
     class Multi(name: String, desc: String, val options: List<Option>, val single: Boolean = false) : Item(name, desc)
     /** One line of free text, edited in place. */
@@ -408,9 +410,10 @@ object SettingsModel {
             buildList {
                 add(Info("Clear Chat", "Hides these from your chat. The mod still reads them"))
                 for (g in safaripatron.chat.ChatFilter.groups) {
-                    add(toggle(g.title, if (g.messages.size == 1) "Hides the message below" else "Hides the ${g.messages.size} below. Turn any of them off on its own", g.on) { g.set(it) })
+                    add(toggle(g.title, if (g.messages.size == 1) "Hides the message below" else "Hides the ${g.messages.count { it.regex != null }} below. Turn any of them off on its own", g.on) { g.set(it) })
                     for (msg in g.messages)
-                        add(Toggle(msg.label, "", { safaripatron.chat.ChatFilter.messageOn(g, msg) }, sub = true, active = g.on) {
+                        if (msg.regex == null) add(SubHeading(msg.label, g.on))
+                        else add(Toggle(msg.label, "", { safaripatron.chat.ChatFilter.messageOn(g, msg) }, sub = true, active = g.on) {
                             safaripatron.chat.ChatFilter.setMessage(g, msg, it); Config.save()
                         })
                 }

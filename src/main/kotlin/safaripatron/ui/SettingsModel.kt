@@ -147,6 +147,8 @@ object SettingsModel {
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
                 Action("Reset all panels", "Back to default places", "Reset", confirm = true) { safaripatron.hud.Hud.resetAll() },
                 toggle("Safari Entry Cooldown", "Shows a 30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
+                toggle("Ticket Reminder", "Shows Give your ticket! if you haven't given the Safari Manager your ticket yet. He kicks you at 30 seconds",
+                    { s.ticketReminder }) { s.ticketReminder = it },
                 choice("Biome Splits", "Shows each biome's time as soon as it is done. Compare: green when faster than your PB, red when slower",
                     listOf("off", "on", "compare"), { when (it) { "off" -> "Off"; "compare" -> "On + Compare to PB"; else -> "On" } },
                     { if (!s.biomeSplitsHud) "off" else if (s.biomeSplitsCompare) "compare" else "on" }) {
@@ -342,6 +344,9 @@ object SettingsModel {
                 colorPick("Capsule Hit", "The path and box when it will hit a critter", "capsuleHit", safaripatron.capsule.Trajectory.GREEN),
                 Key("Capsule Helper Key", "Turns the Capsule Helper on or off. Click, then press a key or mouse button, Esc for none",
                     { s.capsuleHelperKey }) { safaripatron.input.Keys.setCapsuleHelper(it) },
+                Info("Ticket Reminder", "Before the Safari Manager kicks you"),
+                Stepper("Ticket Reminder At", "Seconds after entering, if you still haven't given your ticket", 5, 25,
+                    { "${it}s" }, { s.ticketReminderAt }) { s.ticketReminderAt = it; Config.save() },
                 Info("Wumpa Skip", "Skip without dying"),
                 Stepper("Wumpa Masterful Delay", "Time from the first capsule to the Masterful throw", 5, 30,
                     { String.format(java.util.Locale.ROOT, "%.1fs", it / 10.0) },
@@ -408,6 +413,7 @@ object SettingsModel {
         safaripatron.sound.Sounds.Cue.CONTEST -> "Miria's Contest time warnings"
         safaripatron.sound.Sounds.Cue.ACHIEVEMENT -> "When you unlock an achievement"
         safaripatron.sound.Sounds.Cue.HIDEYHO -> "When the Hideyho screen alert pops up"
+        safaripatron.sound.Sounds.Cue.TICKET -> "When Give your ticket! pops up"
     }
 
     fun byId(id: String?) = (all + customize + customize.flatMap { it.subs }).firstOrNull { it.id == id } ?: all.first()

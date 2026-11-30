@@ -62,6 +62,10 @@ object WorldRender {
         val labels = ArrayList<Label>()
         val icons = ArrayList<ItemIcon>()
         val billboards = ArrayList<Billboard>()
+        val walls = ArrayList<WallPicture>()
+        /** A picture fixed in the world: [a] top-left, [b] top-right, [height] down from them. */
+        class WallPicture(val texture: Identifier, val a: Vec3, val b: Vec3, val height: Double)
+        fun wallPicture(texture: Identifier, a: Vec3, b: Vec3, height: Double) { walls.add(WallPicture(texture, a, b, height)) }
         class Billboard(val texture: Identifier, val pos: Vec3, val pixels: Float, val wallAlpha: Int)
         /**
          * Camera-facing picture whose bottom edge sits at [pos]; grows with distance like the labels.
@@ -134,6 +138,7 @@ object WorldRender {
         SparklingFinder.collect(batch)
         Trajectory.collect(client, batch)
         safaripatron.capsule.Prefire.collect(client, batch)
+        safaripatron.safari.HauntedPainting.collect(client, batch)
 
         if (batch.segments.isNotEmpty()) {
             val segs = batch.segments.toList()
@@ -143,7 +148,19 @@ object WorldRender {
         }
         if (batch.labels.isNotEmpty()) drawLabels(context, client, cam, batch.labels)
         if (batch.billboards.isNotEmpty()) drawBillboards(context, client, cam, batch.billboards)
+        for (p in batch.walls.toList()) drawWallPicture(context, cam, p)
         if (batch.icons.isNotEmpty()) drawIcons(context, client, cam, batch.icons)
+    }
+
+    private fun drawWallPicture(context: LevelRenderContext, cam: Vec3, p: Batch.WallPicture) {
+        context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.text(p.texture)) { pose, v ->
+            fun corner(at: Vec3, down: Double, u: Float, w: Float) =
+                v.addVertex(pose, (at.x - cam.x).toFloat(), (at.y - down - cam.y).toFloat(), (at.z - cam.z).toFloat())
+                    .setColor(-1).setUv(u, w).setLight(LightCoordsUtil.FULL_BRIGHT)
+            // Both windings, so it shows whichever way the render type culls
+            corner(p.a, 0.0, 0f, 0f); corner(p.a, p.height, 0f, 1f); corner(p.b, p.height, 1f, 1f); corner(p.b, 0.0, 1f, 0f)
+            corner(p.b, 0.0, 1f, 0f); corner(p.b, p.height, 1f, 1f); corner(p.a, p.height, 0f, 1f); corner(p.a, 0.0, 0f, 0f)
+        }
     }
 
     private fun drawBillboards(context: LevelRenderContext, client: Minecraft, cam: Vec3, boards: List<Batch.Billboard>) {

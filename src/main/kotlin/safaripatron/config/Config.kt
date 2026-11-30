@@ -232,6 +232,8 @@ class Settings {
     var ticketPanel = PanelPos(-1f, 0.38f)
     /** Lake Clear!: the Icy lake's three critters are caught (only for the party's Icy player). */
     var lakeClear = true
+    /** Our Safari Patron poster over the painting on the Haunted stairs. */
+    var hauntedPainting = true
     var lakeClearSeconds = 3
     var lakePanel = PanelPos(-1f, 0.44f)
     /** One panel for every alert: Hideyho, Ticket Reminder, Lake Clear, warp check and announcements. */

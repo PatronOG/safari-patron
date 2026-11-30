@@ -26,7 +26,8 @@ class ResourceNeeds {
     /** How many of [kind] are in the inventory. */
     fun heldCount(kind: DropKind) = count(kind)
     fun needed(kind: DropKind, caught: Set<String>, rules: NeedRules = NeedRules()): Boolean = when {
-        kind.gem -> "Gemzie" !in caught && (rules.gems == "always" || !hasGem(kind))
+        // A gem already on its podium is never a priority, whatever the Gems setting
+        kind.gem -> "Gemzie" !in caught && kind !in placed && (rules.gems == "always" || !hasGem(kind))
         kind in setOf(DropKind.WORM, DropKind.BERRY, DropKind.SEEDS) ->
             rules.food == "always" || !caught.containsAll(listOf("Bluebird", "Parakeet", "Macaw"))
         kind == DropKind.INCENSE -> "Doomspiral" !in caught && (rules.incense == "always" || count(kind) < 4)

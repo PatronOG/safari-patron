@@ -72,6 +72,8 @@ object FloorDrops {
         for (slot in 0 until player.inventory.containerSize) count(player.inventory.getItem(slot))
         count(player.containerMenu.carried)
         needs.inventory(counts)
+        // Gems the Objectives panel saw on their podium count as placed too
+        safaripatron.hud.Objectives.placedGems.forEach(needs::placed)
         if (++ticks % 5 != 0) return
         val level = client.level ?: return
         val displays = level.entitiesForRendering().filterIsInstance<Display.ItemDisplay>()

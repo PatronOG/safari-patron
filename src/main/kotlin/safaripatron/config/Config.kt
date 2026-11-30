@@ -230,6 +230,10 @@ class Settings {
     var ticketReminderAt = 20
     var ticketReminderUntil = 25
     var ticketPanel = PanelPos(-1f, 0.38f)
+    /** Lake Clear!: the Icy lake's three critters are caught (only for the party's Icy player). */
+    var lakeClear = true
+    var lakeClearSeconds = 3
+    var lakePanel = PanelPos(-1f, 0.44f)
     /** How long the Hideyho alert stays on screen, seconds. */
     var hideyhoAlertSeconds = 4
     /** The current biome's objectives, each ticked off when done. */
@@ -283,6 +287,7 @@ class Settings {
         val DEFAULT_OBJECTIVES = PanelPos(0.83f, 0.30f)
         val DEFAULT_HIDEYHO = PanelPos(-1f, 0.50f)
         val DEFAULT_TICKET = PanelPos(-1f, 0.38f)
+        val DEFAULT_LAKE = PanelPos(-1f, 0.44f)
     }
 }
 
@@ -330,6 +335,8 @@ object Config {
             if (s.objectivesPanel == null) s.objectivesPanel = Settings.DEFAULT_OBJECTIVES.copy()
             if (s.hideyhoPanel == null) s.hideyhoPanel = Settings.DEFAULT_HIDEYHO.copy()
             if (s.ticketPanel == null) s.ticketPanel = Settings.DEFAULT_TICKET.copy()
+            if (s.lakePanel == null) s.lakePanel = Settings.DEFAULT_LAKE.copy()
+            s.lakeClearSeconds = s.lakeClearSeconds.coerceIn(1, 5)
             s.ticketReminderAt = s.ticketReminderAt.coerceIn(5, 28)
             s.ticketReminderUntil = s.ticketReminderUntil.coerceIn(s.ticketReminderAt + 1, 29)
             if (s.hideyhoDisplay !in listOf("above", "panel", "both")) s.hideyhoDisplay = "above"
@@ -377,7 +384,7 @@ object Config {
             // "Prefire spots" was split into Wumpa Skip Helper and Doomspiral Timer
             if (!s.prefireSpots) { s.wumpaSkip = false; s.doomspiralTimer = false; s.prefireSpots = true }
         }
-        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos, s.objectivesPanel, s.hideyhoPanel, s.ticketPanel)) {
+        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos, s.objectivesPanel, s.hideyhoPanel, s.ticketPanel, s.lakePanel)) {
             if (p.scale !in 0.5f..2f) p.scale = 1f
         }
         // 1.0.1: the sparkling panel is now anchored by its center; a moved one goes back to default once

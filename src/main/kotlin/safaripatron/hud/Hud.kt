@@ -225,7 +225,7 @@ object AnnounceElement : ToastElement(Toasts.Kind.ANNOUNCE, "Forest Done!") {
 object Hud {
     val elements: List<HudElement> = listOf(RunElement, BiomeElement, SparklingElement, WarpElement, AnnounceElement,
         CollectionElement, TotalElement, ContestElement, ProfitElement, TotalProfitElement,
-        EntryCooldownElement, BiomeSplitsElement, ShardPanelElement, ObjectivesElement, HideyhoElement, safaripatron.achievements.AchievementToasts)
+        EntryCooldownElement, BiomeSplitsElement, ShardPanelElement, ObjectivesElement, HideyhoElement, TicketElement, safaripatron.achievements.AchievementToasts)
 
     /**
      * Default spots as panel centers on a 960 x 540 GUI screen (what /sp hud shows while dragging).
@@ -247,6 +247,7 @@ object Hud {
         ShardPanelElement to (880 to 330),
         ObjectivesElement to (880 to 190),
         HideyhoElement to (480 to 270),
+        TicketElement to (480 to 200),
         safaripatron.achievements.AchievementToasts to (480 to 40),
     )
 

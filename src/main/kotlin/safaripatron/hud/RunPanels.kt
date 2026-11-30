@@ -174,3 +174,29 @@ object HideyhoElement : HudElement {
         return Panels.Size(w, h)
     }
 }
+
+/** "Give your ticket!" until the Critter Capsules arrive (TicketReminder). */
+object TicketElement : HudElement {
+    override val name = "Ticket reminder"
+    override val pos get() = Config.s.ticketPanel
+    override val defaultPos get() = Settings.DEFAULT_TICKET
+    override val centered get() = true
+    override fun visible() = safaripatron.safari.TicketReminder.active
+    override fun enabled() = Config.s.ticketReminder
+
+    private const val SCALE = 1.5f
+    private const val TEXT = "⚠ Give your ticket!"
+
+    override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
+        val w = PAD + (font.width(TEXT) * SCALE).toInt() + PAD
+        val h = PAD + (font.lineHeight * SCALE).toInt() + PAD - 2
+        if (g == null) return Panels.Size(w, h)
+        g.fill(0, 0, w, h, background())
+        g.pose().pushMatrix()
+        g.pose().translate(PAD.toFloat(), PAD.toFloat())
+        g.pose().scale(SCALE, SCALE)
+        g.text(font, TEXT, 0, 0, 0xFFFF5555.toInt(), true)
+        g.pose().popMatrix()
+        return Panels.Size(w, h)
+    }
+}

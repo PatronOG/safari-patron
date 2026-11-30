@@ -90,34 +90,39 @@ object SafariPatron : ClientModInitializer {
             }
         }
         // Başka modlar (sohbet düzenleyiciler) mesajı değiştirmeden önceki hâlini de yakala
+        // Clear Chat: a hidden line still goes to every handler below (GAME_CANCELED), only the chat doesn't show it
         ClientReceiveMessageEvents.ALLOW_GAME.register { message, overlay ->
-            if (!overlay) Minecraft.getInstance().execute {
+            if (overlay) return@register true
+            Minecraft.getInstance().execute {
                 HideyhoClick.onMessage(message)
                 gemPlacer.onMessage(message.string)
             }
-            true
+            !safaripatron.chat.ChatFilter.hides(message.string)
         }
 
-        ClientReceiveMessageEvents.GAME.register { message, overlay ->
-            if (overlay) return@register
-            val raw = message.string
-            val client = Minecraft.getInstance()
-            client.execute {
-                HideyhoClick.onMessage(message)
-                gemPlacer.onMessage(raw)
-                safaripatron.hud.Objectives.onMessage(raw)
-                safaripatron.resources.FloorDrops.onMessage(raw)
-                safaripatron.helpers.RockmiteHoldClick.onMessage(raw)
-                Party.onChatLine(raw)
-                safaripatron.party.HotspotAssign.onChatLine(raw)
-                safaripatron.profit.Profit.onMessage(raw)
-                safaripatron.contest.Honeyhives.onMessage(raw)
-                safaripatron.achievements.TicketWatch.onMessage(raw)
-                val self = client.player?.name?.string ?: return@execute
-                for (event in ChatParser.parse(raw)) {
-                    safaripatron.history.History.onEvent(event, self)
-                    Safari.onChat(event, self)
-                }
+        ClientReceiveMessageEvents.GAME.register { message, overlay -> if (!overlay) onGameLine(message) }
+        ClientReceiveMessageEvents.GAME_CANCELED.register { message, overlay -> if (!overlay) onGameLine(message) }
+    }
+
+    /** Every game chat line, shown or hidden (Clear Chat). */
+    private fun onGameLine(message: net.minecraft.network.chat.Component) {
+        val raw = message.string
+        val client = Minecraft.getInstance()
+        client.execute {
+            HideyhoClick.onMessage(message)
+            gemPlacer.onMessage(raw)
+            safaripatron.hud.Objectives.onMessage(raw)
+            safaripatron.resources.FloorDrops.onMessage(raw)
+            safaripatron.helpers.RockmiteHoldClick.onMessage(raw)
+            Party.onChatLine(raw)
+            safaripatron.party.HotspotAssign.onChatLine(raw)
+            safaripatron.profit.Profit.onMessage(raw)
+            safaripatron.contest.Honeyhives.onMessage(raw)
+            safaripatron.achievements.TicketWatch.onMessage(raw)
+            val self = client.player?.name?.string ?: return@execute
+            for (event in ChatParser.parse(raw)) {
+                safaripatron.history.History.onEvent(event, self)
+                Safari.onChat(event, self)
             }
         }
     }

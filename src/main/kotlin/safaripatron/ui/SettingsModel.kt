@@ -149,6 +149,17 @@ object SettingsModel {
                 Action("Reset Total", "Forget all-time profit", "Reset", confirm = true) { safaripatron.profit.Profit.resetTotal() },
             )
         },
+        Category("chat", "Clear Chat", "✉", 0xFF9FD3E8.toInt(), "Hide Safari spam from chat",
+            { s.hideCapsuleMessages || s.hideShardMessages || s.hideCritterMessages || s.hideFloorDropMessages || s.hideBiomeMessages }) {
+            listOf(
+                Info("Clear Chat", "Hides these messages from your chat. The mod still reads them, so profit, objectives and history keep counting"),
+                toggle("Capsule Messages", "You threw a Critter Capsule at... · The ... escaped your Critter Capsule!", { s.hideCapsuleMessages }) { s.hideCapsuleMessages = it },
+                toggle("Shard Messages", "CAPTURE! You caught... · LOOT SHARE! You received... §7(Sparkling catches always show)", { s.hideShardMessages }) { s.hideShardMessages = it },
+                toggle("Critter Messages", "Mound and wall cracks, Shyworm, Chuckwalla, enraged Doomspiral", { s.hideCritterMessages }) { s.hideCritterMessages = it },
+                toggle("Floor Drop Messages", "FLOOR DROP! You found...", { s.hideFloorDropMessages }) { s.hideFloorDropMessages = it },
+                toggle("Biome Event Messages", "Haunted darkness, Wumpa and the cave, Icy footsteps, chamber door, BRRR!", { s.hideBiomeMessages }) { s.hideBiomeMessages = it },
+            )
+        },
         Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move, resize, extra panels", null) {
             listOf(
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },

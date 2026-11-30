@@ -14,23 +14,27 @@ import safaripatron.history.History
 import safaripatron.safari.Run
 
 /** Opens menu screens from commands (after the chat screen has closed). */
+/**
+ * Opens our screens. gui.setScreen, not setScreenAndShow: that one draws a frame right away without the
+ * world behind it (meant for loading screens), which showed as a short black flash between menus.
+ */
 object MenuNav {
     fun open(screen: Screen) {
         val client = Minecraft.getInstance()
-        client.execute { client.setScreenAndShow(screen) }
+        client.execute { client.gui.setScreen(screen) }
     }
     fun openMain() = open(MainMenuScreen())
     /** The hitbox editor with one biome's critters, back to the screen it was opened from. */
     fun openBoxes(biome: safaripatron.data.Biome? = null) {
         val client = Minecraft.getInstance()
         val parent = client.gui.screen()
-        client.execute { client.setScreenAndShow(BoxScreen(biome, parent)) }
+        client.execute { client.gui.setScreen(BoxScreen(biome, parent)) }
     }
     fun openSettings(category: String? = null) = open(SettingsScreen(category, MainMenuScreen()))
     fun openHud() {
         val client = Minecraft.getInstance()
         val parent = client.gui.screen()
-        client.execute { client.setScreenAndShow(HudEditScreen(parent)) }
+        client.execute { client.gui.setScreen(HudEditScreen(parent)) }
     }
 }
 

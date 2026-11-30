@@ -152,8 +152,8 @@ object HideyhoElement : HudElement {
     override val pos get() = Config.s.hideyhoPanel
     override val defaultPos get() = Settings.DEFAULT_HIDEYHO
     override val centered get() = true
-    override fun visible() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above" &&
     override fun enabled() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above"
+    override fun visible() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above" &&
         safaripatron.safari.HideyhoGuide.alertLeft() > 0f
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {

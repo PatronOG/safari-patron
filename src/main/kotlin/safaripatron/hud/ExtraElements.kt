@@ -202,8 +202,8 @@ object TotalProfitElement : HudElement {
     override val name = "Total profit panel"
     override val pos get() = Config.s.totalProfitPanel
     override val defaultPos get() = Settings.DEFAULT_TOTAL_PROFIT
-    override fun visible() = Config.s.profitTracker && Config.s.totalProfitHud && !Safari.inSafari &&
     override fun enabled() = Config.s.profitTracker && Config.s.totalProfitHud
+    override fun visible() = Config.s.profitTracker && Config.s.totalProfitHud && !Safari.inSafari &&
         Contest.inSkyblock(Minecraft.getInstance()) && safaripatron.profit.Profit.data.totalItems.isNotEmpty() &&
         (Config.s.totalProfitWhere != "entrance" || atEntrance())
 

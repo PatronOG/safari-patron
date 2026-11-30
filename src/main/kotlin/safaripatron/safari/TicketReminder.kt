@@ -18,6 +18,10 @@ object TicketReminder {
     var active = false
         private set
 
+    /** Share of the alert's time still left, 1 → 0 (its timer line). */
+    var left = 0f
+        private set
+
     private fun hasCapsules(client: Minecraft): Boolean {
         val inv = client.player?.inventory ?: return false
         for (slot in 0 until inv.containerSize) {
@@ -34,8 +38,11 @@ object TicketReminder {
         if (givenRun == run) return
         if (hasCapsules(client)) { givenRun = run; return }
         val elapsed = System.currentTimeMillis() - Run.startedAt
-        if (elapsed < Config.s.ticketReminderAt * 1000L || elapsed >= KICK_MS) return
+        val from = Config.s.ticketReminderAt * 1000L
+        val until = minOf(Config.s.ticketReminderUntil * 1000L, KICK_MS)
+        if (elapsed < from || elapsed >= until) return
         active = true
+        left = (until - elapsed).toFloat() / (until - from)
         if (warnedRun != run) {
             warnedRun = run
             safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.TICKET)

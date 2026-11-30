@@ -240,6 +240,8 @@ class Settings {
     var hideyhoAlertSeconds = 4
     /** The current biome's objectives, each ticked off when done. */
     var objectivesHud = true
+    /** Biomes the Biome Objectives panel is shown in (Biome names). */
+    var objectivesBiomes: MutableSet<String> = mutableSetOf("FOREST", "CAVERN", "ICY", "HAUNTED")
     var objectivesPanel = PanelPos(0.83f, 0.30f)
     /** Colors of every menu screen: safari, gold, emerald, galaxy, aurora. */
     var menuTheme = "safari"
@@ -340,6 +342,7 @@ object Config {
             if (s.ticketPanel == null) s.ticketPanel = Settings.DEFAULT_TICKET.copy()
             if (s.lakePanel == null) s.lakePanel = Settings.DEFAULT_LAKE.copy()
             if (s.alertsPanel == null) s.alertsPanel = Settings.DEFAULT_ALERTS.copy()
+            if (s.objectivesBiomes == null) s.objectivesBiomes = mutableSetOf("FOREST", "CAVERN", "ICY", "HAUNTED")
             s.lakeClearSeconds = s.lakeClearSeconds.coerceIn(1, 5)
             s.ticketReminderAt = s.ticketReminderAt.coerceIn(5, 28)
             s.ticketReminderUntil = s.ticketReminderUntil.coerceIn(s.ticketReminderAt + 1, 29)

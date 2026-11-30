@@ -134,7 +134,8 @@ object ObjectivesElement : HudElement {
     override val name = "Biome objectives panel"
     override val pos get() = Config.s.objectivesPanel
     override val defaultPos get() = Settings.DEFAULT_OBJECTIVES
-    override fun visible() = Config.s.objectivesHud && Safari.inSafari && Run.running && Safari.biome != null
+    override fun visible() = Config.s.objectivesHud && Safari.inSafari && Run.running && Safari.biome != null &&
+        Safari.biome!!.name in Config.s.objectivesBiomes
     override fun enabled() = Config.s.objectivesHud
 
     private const val PAD = 4

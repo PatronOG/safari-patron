@@ -155,7 +155,7 @@ object SettingsModel {
                 toggle("Safari Entry Cooldown", "Shows a 30 second countdown after entering Critter Safari", { s.entryCooldownHud }) { s.entryCooldownHud = it },
                 toggle("Ticket Reminder", "Shows Give your ticket! if you haven't given the Safari Manager your ticket yet. He kicks you at 30 seconds",
                     { s.ticketReminder }) { s.ticketReminder = it },
-                toggle("Lake Clear Alert", "Shows Lake Clear! when Tepid, Mantis Shrimp and Nozzlenose are caught. Only for the party's Icy player",
+                toggle("Lake Clear Alert", "Shows Lake Clear! when Tepid, Mantis Shrimp and Nozzlenose are caught. For the party's Icy player and anyone in Icy at that moment",
                     { s.lakeClear }) { s.lakeClear = it },
                 choice("Biome Splits", "Shows each biome's time as soon as it is done. Compare: green when faster than your PB, red when slower",
                     listOf("off", "on", "compare"), { when (it) { "off" -> "Off"; "compare" -> "On + Compare to PB"; else -> "On" } },

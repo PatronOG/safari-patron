@@ -148,7 +148,7 @@ object Run {
             }
         }
         if (Config.s.biomeAnnouncements) Party.chat(full)
-        if (Config.s.biomeScreen) Toasts.show(Toasts.Kind.ANNOUNCE, short, color, 4000)
+        if (Config.s.biomeScreen) Toasts.show(Toasts.Kind.ANNOUNCE, short, color, 2000)
     }
 
     /** 2:31.4 or 1:02:31.4 (party chat PBs and /sp bestparty; cut, not rounded, like [time]). */

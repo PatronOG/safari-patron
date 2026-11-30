@@ -257,21 +257,20 @@ Reset buttons ask before deleting.
 |---|---|
 | `/sp` | Open the main menu |
 | `/sp settings` | Open the settings |
-| `/sp hud` | Move and resize the panels |
+| `/sp hud` or `/sp gui` | Move and resize the panels |
 | `/sp history` | Open your run history, stats and achievements |
 | `/sp topshards` | Show each biome's most profitable shards in chat (click a biome to copy it) |
 | `/sp bestparty` | Show the parties of your Everything PBs in chat (click one to copy it) |
 | `/sp help` | List all commands in chat |
 | `/sp boxes` | Open the hitbox editor |
 | `/sp sparkling` | Toggle the Sparkling Finder |
-| `/sp sparkling sound` | Toggle the Sparkling sound |
 | `/sp sparkling clear` | Clear the Sparkling Finder panel |
 | `/sp esp` | Toggle critter ESP |
 | `/sp floor` | Toggle floor drop ESP |
 | `/sp capsule` | Toggle the Capsule Helper |
 | `/sp contest` | Toggle the Miria's Contest tracker |
-| `/sp sessionprofit` | Show your session profit in chat (click to copy) |
-| `/sp totalprofit` | Show your all-time Safari profit in chat (click to copy) |
+| `/sp sessionprofit` or `/sp sp` | Show your session profit in chat (click to copy) |
+| `/sp totalprofit` or `/sp tp` | Show your all-time Safari profit in chat (click to copy) |
 | `/sp resetsession` | Start a new profit session |
 | `/sp warp` | Toggle the warp check in party chat |
 | `/sp hotspot` | Toggle Hotspot sharing in party chat |

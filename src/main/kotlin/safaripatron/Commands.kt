@@ -27,11 +27,21 @@ object Commands {
             1
         }
 
+    private fun sessionProfit(src: FabricClientCommandSource) {
+        src.sendFeedback(copyable(safaripatron.profit.Profit.sessionLine()))
+        safaripatron.profit.Bazaar.warning()?.let { w -> src.sendFeedback(msg("§c$w")) }
+    }
+
+    private fun totalProfit(src: FabricClientCommandSource) {
+        src.sendFeedback(copyable(safaripatron.profit.Profit.totalLine()))
+        safaripatron.profit.Bazaar.warning()?.let { w -> src.sendFeedback(msg("§c$w")) }
+    }
+
     private val help = listOf(
         "§6§lSafari Patron §7— commands",
         "§e/sp §7— open the menu",
         "§e/sp settings §7— open the settings",
-        "§e/sp hud §7— move and resize the panels",
+        "§e/sp hud §7or §e/sp gui §7— move and resize the panels",
         "§e/sp history §7— your saved runs",
         "§e/sp topshards §7— the most profitable shards of each biome",
         "§e/sp boxes §7— box size of each critter (ESP and Capsule Helper)",
@@ -39,10 +49,9 @@ object Commands {
         "§e/sp capsule §7— toggle Capsule Helper",
         "§e/sp contest §7— toggle the Miria's Contest tracker",
         "§e/sp resetsession §7— reset your session profit",
-        "§e/sp sessionprofit §7— show your session profit in chat",
-        "§e/sp totalprofit §7— show your total Safari profit in chat",
+        "§e/sp sessionprofit §7or §e/sp sp §7— show your session profit in chat",
+        "§e/sp totalprofit §7or §e/sp tp §7— show your total Safari profit in chat",
         "§e/sp sparkling §7— toggle sparkling finder",
-        "§e/sp sparkling sound §7— toggle sparkling sound",
         "§e/sp sparkling clear §7— clear the sparkling panel",
         "§e/sp esp §7— toggle critter ESP",
         "§e/sp floor §7— toggle floor drop ESP",
@@ -78,22 +87,17 @@ object Commands {
                     .then(ClientCommands.literal("settings").executes { MenuNav.openSettings(); 1 })
                     .then(ClientCommands.literal("help").executes { ctx -> help.forEach { ctx.source.sendFeedback(Component.literal(it)) }; 1 })
                     .then(ClientCommands.literal("hud").executes { MenuNav.open(HudEditScreen()); 1 })
+                    .then(ClientCommands.literal("gui").executes { MenuNav.open(HudEditScreen()); 1 })
                     .then(ClientCommands.literal("history").executes { MenuNav.open(safaripatron.ui.HistoryScreen()); 1 })
                     .then(ClientCommands.literal("boxes").executes { MenuNav.open(safaripatron.ui.BoxScreen()); 1 })
                     .then(ClientCommands.literal("topshards").executes { ctx -> topShards(ctx.source); 1 })
                     .then(ClientCommands.literal("bestparty").executes { ctx -> bestParty(ctx.source); 1 })
                     .then(toggle("capsule", "Capsule Helper", { s().capsuleTrajectory }, { s().capsuleTrajectory = it }))
                     .then(toggle("contest", "Miria's Contest", { s().contest }, { s().contest = it }))
-                    .then(ClientCommands.literal("sessionprofit").executes {
-                        it.source.sendFeedback(copyable(safaripatron.profit.Profit.sessionLine()))
-                        safaripatron.profit.Bazaar.warning()?.let { w -> it.source.sendFeedback(msg("§c$w")) }
-                        1
-                    })
-                    .then(ClientCommands.literal("totalprofit").executes {
-                        it.source.sendFeedback(copyable(safaripatron.profit.Profit.totalLine()))
-                        safaripatron.profit.Bazaar.warning()?.let { w -> it.source.sendFeedback(msg("§c$w")) }
-                        1
-                    })
+                    .then(ClientCommands.literal("sessionprofit").executes { sessionProfit(it.source); 1 })
+                    .then(ClientCommands.literal("sp").executes { sessionProfit(it.source); 1 })
+                    .then(ClientCommands.literal("totalprofit").executes { totalProfit(it.source); 1 })
+                    .then(ClientCommands.literal("tp").executes { totalProfit(it.source); 1 })
                     .then(ClientCommands.literal("resetsession").executes {
                         safaripatron.profit.Profit.newSession()
                         it.source.sendFeedback(msg("Session profit reset."))

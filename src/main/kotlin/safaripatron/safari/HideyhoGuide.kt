@@ -58,8 +58,17 @@ object HideyhoGuide {
     var state: Boolean? = null
         private set
 
-    /** Where Hideyho was last seen (x, z); a new spot means it moved. */
+    /** The hiding spot Hideyho settled at (x, z); a new one means it moved. */
     private var spot: Pair<Int, Int>? = null
+    /** Where Hideyho is now if that isn't [spot], and since when: it counts once Hideyho stays there [SETTLE_MS]. */
+    private var candidate: Pair<Int, Int>? = null
+    private var candidateSince = 0L
+
+    /** While teleporting Hideyho shows up somewhere else for a moment; a spot only counts after staying this long. */
+    private const val SETTLE_MS = 1000L
+
+    private fun near(a: Pair<Int, Int>?, b: Pair<Int, Int>) =
+        a != null && kotlin.math.abs(a.first - b.first) <= 3 && kotlin.math.abs(a.second - b.second) <= 3
 
     /** When the screen alert last popped up (0 = never). */
     var alertAt = 0L
@@ -84,22 +93,33 @@ object HideyhoGuide {
 
     // ---------------- Drawing ----------------
     fun collect(client: Minecraft, out: WorldRender.Batch) {
-        if (!active() || !Config.s.hideyhoInside) { state = null; spot = null; return }
+        if (!active() || !Config.s.hideyhoInside) { state = null; spot = null; candidate = null; return }
         val e = hideyho(client)
         val inside = e?.let { inside(it.x, it.y, it.z) }
         // Keeps the last answer while Hideyho moves between spots
         if (inside != null) {
-            // First seen, or showed up at a new hiding spot: the screen alert pops up
             val here = e.blockX to e.blockZ
-            val moved = spot.let { it == null || kotlin.math.abs(it.first - here.first) > 3 || kotlin.math.abs(it.second - here.second) > 3 }
-            spot = here
-            if (moved && Config.s.hideyhoDisplay != "above") {
-                alertAt = System.currentTimeMillis()
-                safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.HIDEYHO)
+            val now = System.currentTimeMillis()
+            if (near(spot, here)) {
+                candidate = null
+                state = inside
+            } else {
+                // Somewhere new: only once it stays there (a teleport passes through another spot first)
+                if (!near(candidate, here)) { candidate = here; candidateSince = now }
+                else if (now - candidateSince >= SETTLE_MS) {
+                    spot = here
+                    candidate = null
+                    state = inside
+                    if (Config.s.hideyhoDisplay != "above") {
+                        alertAt = now
+                        safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.HIDEYHO)
+                    }
+                }
             }
-            state = inside
         }
-        if (e != null && inside != null && Config.s.hideyhoDisplay != "panel")
-            out.label(if (inside) "Inside" else "Outside", e.position().add(0.0, e.bbHeight + 0.8, 0.0), color(inside), bold = true)
+        // Over Hideyho: the settled answer (the last one while it is still moving)
+        val shown = state
+        if (e != null && shown != null && Config.s.hideyhoDisplay != "panel")
+            out.label(if (shown) "Inside" else "Outside", e.position().add(0.0, e.bbHeight + 0.8, 0.0), color(shown), bold = true)
     }
 }

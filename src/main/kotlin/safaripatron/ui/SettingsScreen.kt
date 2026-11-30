@@ -323,7 +323,7 @@ class SettingsScreen(
     }
 
     private fun rowHeight(row: Row, rw: Int, searching: Boolean) =
-        if ((row.item as? SettingsModel.Toggle)?.sub == true) SUB_H else rowH + (descLines(row, rw, searching).size - 1).coerceAtLeast(0) * 10
+        if ((row.item as? SettingsModel.Toggle)?.sub == true || row.item is SettingsModel.SubHeading) SUB_H else rowH + (descLines(row, rw, searching).size - 1).coerceAtLeast(0) * 10
 
     private fun drawRow(
         g: GuiGraphicsExtractor, row: Row, rx: Int, ry: Int, rw: Int, rh: Int, mx: Int, my: Int,
@@ -335,7 +335,7 @@ class SettingsScreen(
             val top = maxOf(ry, clipTop); val bot = minOf(ry + rh, clipBottom)
             if (bot > top) hits.add(Ui.Hit(rx + 2, top, rw - 4, bot - top, action))
         }
-        if (hover && item !is SettingsModel.Info) Ui.rounded(g, rx + 2, ry, rw - 4, rh - 1, Ui.CARD_HOVER)
+        if (hover && item !is SettingsModel.Info && item !is SettingsModel.SubHeading) Ui.rounded(g, rx + 2, ry, rw - 4, rh - 1, Ui.CARD_HOVER)
         val textW = rw - 70
         val desc = descOf(row, searching)
         /** The description, on up to two lines. */
@@ -518,6 +518,8 @@ class SettingsScreen(
                 if (ry + 6 >= clipTop && ry + 20 <= clipBottom)
                     hits.add(Ui.Hit(bx, ry + 6, 14, 14) { safaripatron.sound.Sounds.play(item.cue) })
             }
+            is SettingsModel.SubHeading ->
+                g.text(font, item.name, rx + 14, ry + 6, if (item.active()) 0xFFCFDAC6.toInt() else Ui.FAINT, false)
             is SettingsModel.Info -> {
                 g.text(font, item.name, rx + 10, ry + 9, 0xFFCFDAC6.toInt(), false)
                 val d = Ui.fit(font, desc, rw - 30 - font.width(item.name))

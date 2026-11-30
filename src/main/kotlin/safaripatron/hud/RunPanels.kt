@@ -199,3 +199,26 @@ object TicketElement : HudElement {
         return Panels.Size(w, h)
     }
 }
+
+/** Lake Clear!: the Icy lake's critters are caught, for the party's Icy player (LakeClear). */
+object LakeElement : HudElement {
+    override val name = "Lake Clear alert"
+    override val pos get() = Config.s.lakePanel
+    override val defaultPos get() = Settings.DEFAULT_LAKE
+    override val centered get() = true
+    override fun visible() = Config.s.lakeClear && safaripatron.safari.LakeClear.left() > 0f
+    override fun enabled() = Config.s.lakeClear
+
+    private const val TEXT = "Lake Clear!"
+
+    override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
+        val w = PAD + font.width(TEXT) + PAD
+        val h = PAD + LINE + PAD
+        if (g == null) return Panels.Size(w, h)
+        g.fill(0, 0, w, h, background())
+        g.text(font, TEXT, PAD, PAD, Biome.ICY.color, true)
+        val progress = if (preview && !visible()) 1f else safaripatron.safari.LakeClear.left()
+        g.fill(0, h - 2, (w * progress).toInt(), h, Biome.ICY.color)
+        return Panels.Size(w, h)
+    }
+}

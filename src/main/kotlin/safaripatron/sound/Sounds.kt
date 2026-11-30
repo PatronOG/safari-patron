@@ -43,6 +43,7 @@ object Sounds {
         ACHIEVEMENT("achievement", "Achievement Sound", "ui.toast.challenge_complete", 1f, .8f),
         HIDEYHO("hideyho", "Hideyho Alert", "block.note_block.chime", 1f, 1.2f),
         TICKET("ticket", "Ticket Reminder", "block.note_block.bit", 1f, 1.5f),
+        LAKE("lake", "Lake Clear", "block.amethyst_block.chime", 1f, 1f),
     }
 
     /** A Minecraft sound offered in the picker, with the name and group it is listed under. */

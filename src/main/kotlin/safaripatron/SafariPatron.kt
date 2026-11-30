@@ -63,6 +63,7 @@ object SafariPatron : ClientModInitializer {
             ScrappyFoodHints.tick(client)
             HideyhoClick.tick(client)
             safaripatron.safari.TicketReminder.tick(client)
+            safaripatron.achievements.TicketWatch.tick(client)
             safaripatron.safari.LakeClear.tick(client)
             SparklingFinder.tick(client)
             Party.tick(client)

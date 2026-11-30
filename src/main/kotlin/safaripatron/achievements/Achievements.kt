@@ -65,6 +65,13 @@ class AchievementData {
     var maxValue = 0.0
     /** Sparkling achievements that once also counted the Critterdex were checked again against the history. */
     var sparklingRecheck = false
+    /** Night Shift: runs finished between midnight and 6 AM; counted over the old runs once. */
+    var nightRuns = 0
+    var nightCounted = false
+    /** No DT!: runs in a row started within a minute of the last one ending (only runs from 4.2 on). */
+    var noDtStreak = 0
+    var bestNoDt = 0
+    var lastRunEnd = 0L
 }
 
 object Achievements {
@@ -116,6 +123,13 @@ object Achievements {
         ms().takeIf { it > 0 }?.let { (goalMs.toDouble() / it).coerceAtMost(if (it < goalMs) 1.0 else 0.99) to 1.0 }
     }
 
+    /** A run that finished between midnight and 6 AM, your time. */
+    private fun atNight(r: RunRecord): Boolean {
+        if (r.endedAt <= 0L) return false
+        val hour = java.time.Instant.ofEpochMilli(r.endedAt).atZone(java.time.ZoneId.systemDefault()).hour
+        return hour < 6
+    }
+
     private fun yourCritters(r: RunRecord) = r.players.entries.firstOrNull { isSelf(r, it.key) }?.value.orEmpty()
 
     val all: List<Achievement> by lazy {
@@ -146,6 +160,10 @@ object Achievements {
                 progress = { (History.totals.days.values.maxOfOrNull { it.runs } ?: 0).toDouble() to 20.0 }),
             Achievement("hotspot_hunter", "Hotspot Hunter", "Catch the critter that finishes the Hunting Hotspot biome.",
                 Tier.UNCOMMON, hidden = true),
+            Achievement("no_dt", "No DT!", "Start a run within a minute of the last one ending, 10 runs in a row.", Tier.UNCOMMON,
+                total = { data.bestNoDt >= 10 }, progress = { data.bestNoDt.toDouble() to 10.0 }),
+            Achievement("kicked_out", "Kicked Out", "Get kicked out of the Safari for not giving your ticket.", Tier.UNCOMMON,
+                hidden = true),
             timeAch("under_four", "Under Four", "Finish Everything except Macaw in under 4:00.", Tier.UNCOMMON, ::bestButMacaw, 240_000),
             // Rare
             Achievement("coins_500m", "Halfway There", "Earn 500M coins from the Safari.", Tier.RARE,
@@ -156,6 +174,8 @@ object Achievements {
                 perRun = { r -> r.sparklings.any { isSelf(r, it.player) } }),
             Achievement("six_figures", "Six Figures?", "Earn over 6M coins in a single run.", Tier.RARE,
                 perRun = { it.offer > 6 * M }, progress = { data.maxValue to 6 * M }),
+            Achievement("night_shift", "Night Shift", "Finish 10 runs between midnight and 6 AM.", Tier.RARE,
+                total = { data.nightRuns >= 10 }, progress = { data.nightRuns.toDouble() to 10.0 }),
             timeAch("sub_3", "Sub 3", "Finish Everything in under 3:00.", Tier.RARE, { best("all") }, 180_000),
             // Epic
             Achievement("daily_ranger", "Daily Ranger", "Do runs on 7 different days.", Tier.EPIC,
@@ -170,6 +190,8 @@ object Achievements {
                 hidden = true, perRun = { r ->
                     r.party == Critters.TOTAL - 1 && r.players.values.any { Critters.MACAW in it }
                 }),
+            Achievement("fashionably_late", "Fashionably Late", "Give your ticket in the last second before the kick.", Tier.EPIC,
+                hidden = true),
             // Legendary
             Achievement("double_trouble", "Double Trouble", "See 2 sparklings caught in a single run.", Tier.LEGENDARY,
                 perRun = { it.sparklings.size >= 2 }, progress = { data.maxSparklings.toDouble() to 2.0 }),
@@ -240,6 +262,7 @@ object Achievements {
         d.maxSparklings = maxOf(d.maxSparklings, r.sparklings.size)
         d.maxFeathers = maxOf(d.maxFeathers, r.items[Bazaar.FEATHER] ?: 0L)
         d.maxValue = maxOf(d.maxValue, r.offer)
+        if (atNight(r)) d.nightRuns++
         val wasDry = d.dry
         d.dry = if (r.sparklings.isEmpty()) d.dry + 1 else 0
 
@@ -259,11 +282,32 @@ object Achievements {
     /** A run was saved to the history. */
     fun onRun(r: RunRecord) {
         if (!data.retroDone) return // the first check goes over every run, this one too
+        noDowntime(r)
         val out = ArrayList<Pair<Achievement, Int>>()
         applyRun(r, out)
         checkTotals(out)
         unlock(out, quiet = false)
         save()
+    }
+
+    /** No DT!: this run started at most a minute after the last one ended (only new runs, with a timed start). */
+    private fun noDowntime(r: RunRecord) {
+        val d = data
+        val start = if (r.ms > 0 && r.endedAt > 0) r.endedAt - r.ms else 0L
+        d.noDtStreak = when {
+            start <= 0L -> 0
+            d.lastRunEnd > 0L && start - d.lastRunEnd in 0L..60_000L -> d.noDtStreak + 1
+            else -> 1 // this run starts a new streak
+        }
+        // The streak counts runs that started quickly; the first run of a streak doesn't
+        d.bestNoDt = maxOf(d.bestNoDt, d.noDtStreak - 1)
+        d.lastRunEnd = r.endedAt
+    }
+
+    /** An achievement earned right now in game (Kicked Out, Fashionably Late). */
+    fun earn(id: String) {
+        if (!data.retroDone || isUnlocked(id)) return
+        byId(id)?.let { unlock(listOf(it to 0), quiet = false); save() }
     }
 
     /** Achievements that go by a run's coins: checked again over every run when run values were filled in. */
@@ -312,6 +356,7 @@ object Achievements {
             return
         }
         if (!data.sparklingRecheck) recheckSparklings()
+        if (!data.nightCounted) countNights()
         if (!History.valuesDone) History.fixValues()
         val out = ArrayList<Pair<Achievement, Int>>()
         checkTotals(out)
@@ -337,16 +382,26 @@ object Achievements {
         save()
     }
 
+    /** Night Shift came later: count the old runs that finished at night once. */
+    private fun countNights() {
+        History.ensureCount(Int.MAX_VALUE)
+        data.nightRuns = History.runs.count { atNight(it) }
+        data.nightCounted = true
+        version++
+        save()
+    }
+
     /** Checks every saved run and the totals once, and unlocks what they already earned, with one message. */
     private fun retro() {
         History.ensureCount(Int.MAX_VALUE)
         val d = data
-        d.allStreak = 0; d.bestAllStreak = 0; d.dry = 0; d.maxSparklings = 0; d.maxFeathers = 0; d.maxValue = 0.0
+        d.allStreak = 0; d.bestAllStreak = 0; d.dry = 0; d.maxSparklings = 0; d.maxFeathers = 0; d.maxValue = 0.0; d.nightRuns = 0
         val out = ArrayList<Pair<Achievement, Int>>()
         for (r in History.runs) applyRun(r, out)
         checkTotals(out)
         d.retroDone = true
         d.sparklingRecheck = true
+        d.nightCounted = true
         unlock(out, quiet = true)
         save()
         log.info("Checked {} old runs: {} achievements", History.runs.size, out.size)

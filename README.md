@@ -80,7 +80,7 @@ Filters for sparkling, PB and Dye runs.
 <td width="33%" valign="top">
 
 ### ★ Achievements
-38 achievements across 9 rarities.<br>
+42 achievements across 9 rarities.<br>
 From Common to Impossible, 2,400 points.<br>
 Your past runs count too.
 
@@ -208,7 +208,7 @@ Reset buttons ask before deleting.
 - **Filters and Sorting:** Show only sparkling runs, record runs, Emerald Dye runs, today or this week; sort by newest, fastest or most profitable. Switch between Instant Sell and Sell Offer values at the top.
 - **Overview:** Total runs, time played, total profit, fastest run and your sparkling rate at a glance.
 - **Stats:** Run time and profit graphs with your all-time average (hover a profit bar to see that run), your last 10 runs against your average, clear stats per biome, sparkling stats, records and the players you play with most. Choose all time, this week, today or the last 50 runs.
-- **Achievements:** 38 achievements across 9 rarities, from Common to Impossible, with points, progress bars and rarity filters. Your past runs count too. Coin achievements count at Sell Offer prices, whatever your price setting.
+- **Achievements:** 42 achievements across 9 rarities, from Common to Impossible, with points, progress bars and rarity filters. Your past runs count too. Coin achievements count at Sell Offer prices, whatever your price setting.
 - Open it with `/sp history` or from the main menu.
 
 ### ⚑ Party Messages

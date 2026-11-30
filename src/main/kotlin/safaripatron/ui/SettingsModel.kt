@@ -345,8 +345,18 @@ object SettingsModel {
                 Key("Capsule Helper Key", "Turns the Capsule Helper on or off. Click, then press a key or mouse button, Esc for none",
                     { s.capsuleHelperKey }) { safaripatron.input.Keys.setCapsuleHelper(it) },
                 Info("Ticket Reminder", "Before the Safari Manager kicks you"),
-                Stepper("Ticket Reminder At", "Seconds after entering, if you still haven't given your ticket", 5, 25,
-                    { "${it}s" }, { s.ticketReminderAt }) { s.ticketReminderAt = it; Config.save() },
+                Stepper("Ticket Reminder From", "Seconds after entering when it shows, if you still haven't given your ticket", 5, 28,
+                    { "${it}s" }, { s.ticketReminderAt }) {
+                    s.ticketReminderAt = it
+                    if (s.ticketReminderUntil <= it) s.ticketReminderUntil = it + 1
+                    Config.save()
+                },
+                Stepper("Ticket Reminder Until", "Seconds after entering when it goes away. The Safari Manager kicks you at 30", 6, 29,
+                    { "${it}s" }, { s.ticketReminderUntil }) {
+                    s.ticketReminderUntil = it
+                    if (s.ticketReminderAt >= it) s.ticketReminderAt = it - 1
+                    Config.save()
+                },
                 Info("Wumpa Skip", "Skip without dying"),
                 Stepper("Wumpa Masterful Delay", "Time from the first capsule to the Masterful throw", 5, 30,
                     { String.format(java.util.Locale.ROOT, "%.1fs", it / 10.0) },

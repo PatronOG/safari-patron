@@ -175,7 +175,7 @@ object HideyhoElement : HudElement {
     }
 }
 
-/** "Give your ticket!" until the Critter Capsules arrive (TicketReminder). */
+/** "Give your ticket!" with a timer line, like the Hideyho alert (TicketReminder). */
 object TicketElement : HudElement {
     override val name = "Ticket reminder"
     override val pos get() = Config.s.ticketPanel
@@ -184,19 +184,18 @@ object TicketElement : HudElement {
     override fun visible() = safaripatron.safari.TicketReminder.active
     override fun enabled() = Config.s.ticketReminder
 
-    private const val SCALE = 1.5f
-    private const val TEXT = "⚠ Give your ticket!"
+    private const val TEXT = "Give your ticket!"
+    private const val RED = 0xFFFF5555.toInt()
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
-        val w = PAD + (font.width(TEXT) * SCALE).toInt() + PAD
-        val h = PAD + (font.lineHeight * SCALE).toInt() + PAD - 2
+        val w = PAD + font.width(TEXT) + PAD
+        val h = PAD + LINE + PAD
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, background())
-        g.pose().pushMatrix()
-        g.pose().translate(PAD.toFloat(), PAD.toFloat())
-        g.pose().scale(SCALE, SCALE)
-        g.text(font, TEXT, 0, 0, 0xFFFF5555.toInt(), true)
-        g.pose().popMatrix()
+        g.text(font, TEXT, PAD, PAD, RED, true)
+        // Timer line along the bottom, shrinking from the right until the end of the chosen time
+        val progress = if (preview && !visible()) 1f else safaripatron.safari.TicketReminder.left
+        g.fill(0, h - 2, (w * progress).toInt(), h, RED)
         return Panels.Size(w, h)
     }
 }

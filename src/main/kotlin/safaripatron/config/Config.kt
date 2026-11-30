@@ -225,9 +225,10 @@ class Settings {
     /** Where Inside / Outside shows: "above" Hideyho, a screen "panel", or "both". */
     var hideyhoDisplay = "above"
     var hideyhoPanel = PanelPos(-1f, 0.50f)
-    /** "Give your ticket!" when no Critter Capsules have arrived this many seconds after entering. */
+    /** "Give your ticket!" from ticketReminderAt to ticketReminderUntil seconds after entering, while no Critter Capsules have arrived. */
     var ticketReminder = true
     var ticketReminderAt = 20
+    var ticketReminderUntil = 25
     var ticketPanel = PanelPos(-1f, 0.38f)
     /** How long the Hideyho alert stays on screen, seconds. */
     var hideyhoAlertSeconds = 4
@@ -329,7 +330,8 @@ object Config {
             if (s.objectivesPanel == null) s.objectivesPanel = Settings.DEFAULT_OBJECTIVES.copy()
             if (s.hideyhoPanel == null) s.hideyhoPanel = Settings.DEFAULT_HIDEYHO.copy()
             if (s.ticketPanel == null) s.ticketPanel = Settings.DEFAULT_TICKET.copy()
-            s.ticketReminderAt = s.ticketReminderAt.coerceIn(5, 25)
+            s.ticketReminderAt = s.ticketReminderAt.coerceIn(5, 28)
+            s.ticketReminderUntil = s.ticketReminderUntil.coerceIn(s.ticketReminderAt + 1, 29)
             if (s.hideyhoDisplay !in listOf("above", "panel", "both")) s.hideyhoDisplay = "above"
             if (s.floorDoneDisplay !in listOf("none", "hologram", "name", "both")) s.floorDoneDisplay = "hologram"
             if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()

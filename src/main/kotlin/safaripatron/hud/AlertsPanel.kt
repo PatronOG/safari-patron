@@ -50,11 +50,8 @@ object AlertsElement : HudElement {
         return out.sortedByDescending { it.start }
     }
 
-    private fun sample() = listOf(
-        Alert(3, listOf("Give your ticket!" to RED), RED, .7f),
-        Alert(2, listOf("Hideyho: " to HideyhoGuide.LABEL, "Inside" to HideyhoGuide.color(true)), HideyhoGuide.LABEL, .5f),
-        Alert(1, listOf("Lake Clear!" to Biome.ICY.color), Biome.ICY.color, .3f),
-    )
+    /** What /sp hud shows: one box that says where alerts will appear. */
+    private fun sample() = listOf(Alert(0, listOf("Alerts appear here" to GOLD), GOLD, 1f))
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val list = if (preview && !visible()) sample() else alerts()
@@ -78,4 +75,5 @@ object AlertsElement : HudElement {
     }
 
     private const val RED = 0xFFFF5555.toInt()
+    private const val GOLD = 0xFFFFCC66.toInt()
 }

@@ -208,6 +208,13 @@ object SettingsModel {
             page("c_panels_general", "General") { buildList<Item> {
                 add(Stepper("Panel Background Opacity", "How dark the background of every panel is", 0, 20,
                     { "${it * 5}%" }, { s.panelOpacity / 5 }) { s.panelOpacity = it * 5; Config.save() })
+                add(Info("Biome Objectives", ""))
+                add(Multi("Show Objectives In", "Biomes the Biome Objectives panel shows in",
+                    safaripatron.data.Biome.entries.map { b ->
+                        option(b.label, { b.name in s.objectivesBiomes }) { on ->
+                            if (on) s.objectivesBiomes.add(b.name) else s.objectivesBiomes.remove(b.name)
+                        }
+                    }))
                 add(Info("Critter Lists", "Biome and sparkling lists"))
                 add(toggle("Critter List Icons", "Creature sprites beside names in the biome and sparkling lists", { s.critterListIcons }) { s.critterListIcons = it })
                 add(Info("Achievements", ""))

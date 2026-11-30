@@ -22,7 +22,7 @@ object TicketReminder {
     var left = 0f
         private set
 
-    private fun hasCapsules(client: Minecraft): Boolean {
+    fun hasCapsules(client: Minecraft): Boolean {
         val inv = client.player?.inventory ?: return false
         for (slot in 0 until inv.containerSize) {
             val stack = inv.getItem(slot)

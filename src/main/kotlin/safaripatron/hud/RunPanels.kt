@@ -62,6 +62,7 @@ object EntryCooldownElement : HudElement {
     override val defaultPos get() = Settings.DEFAULT_ENTRY_COOLDOWN
     override val centered get() = true
     override fun visible() = Config.s.entryCooldownHud && EntryCooldown.leftMs() != null
+    override fun enabled() = Config.s.entryCooldownHud
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val left = if (preview && !visible()) 23_400L else EntryCooldown.leftMs() ?: 0L
@@ -71,8 +72,8 @@ object EntryCooldownElement : HudElement {
         val h = PAD + LINE + LINE + PAD
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, background())
-        g.text(font, title, (w - font.width(title)) / 2, PAD, GOLD, true)
-        g.text(font, value, (w - font.width(value)) / 2, PAD + LINE, if (left <= 0L) GREEN else WHITE, true)
+        g.text(font, title, PAD, PAD, GOLD, true)
+        g.text(font, value, PAD, PAD + LINE, if (left <= 0L) GREEN else WHITE, true)
         return Panels.Size(w, h)
     }
 }
@@ -83,6 +84,7 @@ object BiomeSplitsElement : HudElement {
     override val pos get() = Config.s.splitsPanel
     override val defaultPos get() = Settings.DEFAULT_SPLITS
     override fun visible() = Config.s.biomeSplitsHud && Safari.inSafari && (Run.running || Run.finalMs > 0)
+    override fun enabled() = Config.s.biomeSplitsHud
 
     private const val EMPTY = "-:--.-"
 
@@ -151,6 +153,7 @@ object HideyhoElement : HudElement {
     override val defaultPos get() = Settings.DEFAULT_HIDEYHO
     override val centered get() = true
     override fun visible() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above" &&
+    override fun enabled() = Config.s.hideyhoInside && Config.s.hideyhoDisplay != "above"
         safaripatron.safari.HideyhoGuide.alertLeft() > 0f
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {

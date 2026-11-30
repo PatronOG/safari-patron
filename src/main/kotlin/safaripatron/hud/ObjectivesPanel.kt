@@ -135,6 +135,7 @@ object ObjectivesElement : HudElement {
     override val pos get() = Config.s.objectivesPanel
     override val defaultPos get() = Settings.DEFAULT_OBJECTIVES
     override fun visible() = Config.s.objectivesHud && Safari.inSafari && Run.running && Safari.biome != null
+    override fun enabled() = Config.s.objectivesHud
 
     private const val PAD = 4
     private const val LINE = 13
@@ -232,8 +233,9 @@ object ObjectivesElement : HudElement {
         val h = PAD + LINE + list.sumOf { rowH(it) + (if (it.ground != null) LINE else 0) } + PAD - 2
         if (g == null) return Panels.Size(w, h)
         g.fill(0, 0, w, h, background())
-        BiomeIcons.draw(g, biome, PAD, PAD, ICON)
-        g.text(font, title, textX, PAD + 2, biome.color, true)
+        // Title on the same line as every other panel's (PAD from the top), the icon centered on it
+        BiomeIcons.draw(g, biome, PAD, PAD - (ICON - 8) / 2 - 1, ICON)
+        g.text(font, title, textX, PAD, biome.color, true)
         var y = PAD + LINE
         for (r in list) {
             val rh = rowH(r)

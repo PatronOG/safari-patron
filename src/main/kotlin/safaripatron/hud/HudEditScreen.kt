@@ -22,7 +22,9 @@ class HudEditScreen(private val parent: Screen? = null) : Screen(Component.liter
     private var snapY = false
 
     private fun IntArray.contains(px: Double, py: Double) = px >= this[0] && px < this[0] + this[2] && py >= this[1] && py < this[1] + this[3]
-    private fun hovered(mx: Double, my: Double) = Hud.elements.lastOrNull { rects[it]?.contains(mx, my) == true }
+    /** Panels that are turned on; the rest stay out of the editor. */
+    private val shown get() = Hud.elements.filter { it.enabled() }
+    private fun hovered(mx: Double, my: Double) = shown.lastOrNull { rects[it]?.contains(mx, my) == true }
 
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         super.extractRenderState(g, mx, my, delta)
@@ -36,10 +38,11 @@ class HudEditScreen(private val parent: Screen? = null) : Screen(Component.liter
         g.fill(cx, 0, cx + 1, height, if (drag != null && snapX) 0xFF55FF55.toInt() else 0x30FFFFFF)
         g.fill(0, cy, width, cy + 1, if (drag != null && snapY) 0xFF55FF55.toInt() else 0x30FFFFFF)
 
-        for (e in Hud.elements) rects[e] = Hud.drawAt(g, font, e, true, width, height)
+        rects.clear()
+        for (e in shown) rects[e] = Hud.drawAt(g, font, e, true, width, height)
 
         val hover = dragging ?: hovered(mx.toDouble(), my.toDouble())
-        for (e in Hud.elements) {
+        for (e in shown) {
             val r = rects[e] ?: continue
             val active = e === hover
             outline(g, r, if (active) 0xFFFFFF55.toInt() else 0x80FFFFFF.toInt())

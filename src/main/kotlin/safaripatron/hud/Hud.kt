@@ -45,6 +45,8 @@ interface HudElement {
     fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size
     /** Whether there is something to show right now (outside the editor). */
     fun visible(): Boolean
+    /** Whether its setting is on; a panel that is turned off isn't shown in /sp hud either. */
+    fun enabled(): Boolean = true
     /** true = pos.x is the panel's center, so it stays centered when its width changes. */
     val centered: Boolean get() = false
     /** true = drawn on top of inventories/chests too, instead of behind their dimmed background. */
@@ -84,6 +86,7 @@ object SparklingElement : HudElement {
     override val pos get() = Config.s.sparklingPanel
     override val defaultPos get() = Settings.DEFAULT_SPARKLING
     override fun visible() = Config.s.sparklingFinder && SparklingFinder.sparks.isNotEmpty()
+    override fun enabled() = Config.s.sparklingFinder
     override val centered get() = true
 
     private const val TITLE_SCALE = 2f
@@ -161,6 +164,10 @@ object SparklingElement : HudElement {
 /** Stacked notification boxes of one kind, centered on the panel's center. */
 abstract class ToastElement(private val kind: Toasts.Kind, private val sample: String) : HudElement {
     override fun visible() = Toasts.active(kind).isNotEmpty()
+    override fun enabled() = when (kind) {
+        Toasts.Kind.WARP -> Config.s.warpScreen
+        Toasts.Kind.ANNOUNCE -> Config.s.biomeScreen || Config.s.hotspotScreen
+    }
     override val centered get() = true
 
     private val SCALE = 2f

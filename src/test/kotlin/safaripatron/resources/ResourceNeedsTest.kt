@@ -65,4 +65,11 @@ class ResourceNeedsTest {
     @Test fun disablingPriorityKeepsEveryDropGreen() {
         assertEquals(DropEmphasis.NORMAL, DropVisibility.emphasis(DropKind.COIN, ResourceNeeds(), emptySet(), false, true))
     }
+
+    @Test fun aPlacedGemIsNeverAPriorityEvenWithAlwaysPriority() {
+        val n = ResourceNeeds(); n.placed(DropKind.LIME)
+        assertEquals(false, n.needed(DropKind.LIME, emptySet(), NeedRules(gems = "always")))
+        assertEquals(false, n.needed(DropKind.LIME, emptySet()))
+        assertEquals(true, n.needed(DropKind.PURPLE, emptySet(), NeedRules(gems = "always")))
+    }
 }

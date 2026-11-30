@@ -86,6 +86,7 @@ object SafariPatron : ClientModInitializer {
             Minecraft.getInstance().execute {
                 HideyhoClick.onMessage(message)
                 gemPlacer.onMessage(message.string)
+                safaripatron.achievements.TicketWatch.onMessage(message.string)
             }
         }
         // Başka modlar (sohbet düzenleyiciler) mesajı değiştirmeden önceki hâlini de yakala
@@ -111,6 +112,7 @@ object SafariPatron : ClientModInitializer {
                 safaripatron.party.HotspotAssign.onChatLine(raw)
                 safaripatron.profit.Profit.onMessage(raw)
                 safaripatron.contest.Honeyhives.onMessage(raw)
+                safaripatron.achievements.TicketWatch.onMessage(raw)
                 val self = client.player?.name?.string ?: return@execute
                 for (event in ChatParser.parse(raw)) {
                     safaripatron.history.History.onEvent(event, self)

@@ -166,7 +166,6 @@ object CritterId {
         cache[e.id]?.let {
             val same = it.look === look
             if (it.identity == id && same && (it.critter != null || tick - it.tick < 40)) return it.critter?.takeUnless { _ -> hidden(e) }
-            if (it.critter != null && !same) EspDebug.lookChanged(e, it.critter.name, look)
         }
         val biome = Critters.biomeAt(e.x, e.z)
         val name = when (biome) {
@@ -178,7 +177,6 @@ object CritterId {
         }
         val critter = name?.let { Critters.named(it) }
         cache[e.id] = Entry(id, critter, tick, look)
-        if (critter != null) EspDebug.seen(e, critter.name)
         if (critter != null && hidden(e)) return null
         return critter
     }

@@ -6,7 +6,8 @@ import safaripatron.data.Biome
 
 /**
  * Lake Clear!: Tepid, Mantis Shrimp and Nozzlenose (the Icy lake) are all caught this run.
- * Only for the party's Icy player: the first one whose first catch was in Icy (blue on the Run panel).
+ * For the party's Icy player (the first one whose first catch was in Icy, blue on the Run panel)
+ * and for anyone who is in Icy when the third one is caught.
  */
 object LakeClear {
     val LAKE = listOf("Tepid", "Mantis Shrimp", "Nozzlenose")
@@ -28,7 +29,7 @@ object LakeClear {
         doneRun = run
         if (!Config.s.lakeClear) return
         val self = client.player?.name?.string ?: return
-        if (icyPlayer() != self) return
+        if (icyPlayer() != self && Safari.biome != Biome.ICY) return
         alertAt = System.currentTimeMillis()
         safaripatron.sound.Sounds.play(safaripatron.sound.Sounds.Cue.LAKE)
     }

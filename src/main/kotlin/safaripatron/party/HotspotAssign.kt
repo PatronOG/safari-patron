@@ -72,7 +72,7 @@ object HotspotAssign {
         if (text == shownText && now - shownAt < 60_000) return
         shownText = text; shownAt = now
         log.info("Hotspot assignment from {}: go to {}", sender, biome.label)
-        Toasts.show(Toasts.Kind.ANNOUNCE, "Go: ${biome.label}", biome.color, 5000)
+        Toasts.show(Toasts.Kind.ANNOUNCE, "Go: ${biome.label}", biome.color, 4000)
     }
 
     /** Where [self] goes in an assignment message, or null when it isn't one or doesn't name them. */
@@ -109,7 +109,7 @@ object HotspotAssign {
         val text = message(plan, reports, names)
         log.info("Hotspot assignment ({}): {}", if (everyone) "everyone reported" else "after the wait", text)
         Party.chat("[✦SP✦] $text")
-        plan[self.lowercase()]?.let { Toasts.show(Toasts.Kind.ANNOUNCE, "Go: ${it.label}", it.color, 5000) }
+        plan[self.lowercase()]?.let { Toasts.show(Toasts.Kind.ANNOUNCE, "Go: ${it.label}", it.color, 4000) }
     }
 
     /**

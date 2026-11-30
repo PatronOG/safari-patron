@@ -47,9 +47,10 @@ class HudEditScreen(private val parent: Screen? = null) : Screen(Component.liter
             val active = e === hover
             outline(g, r, if (active) 0xFFFFFF55.toInt() else 0x80FFFFFF.toInt())
             val tag = "${e.name} · ${(e.pos.scale * 100).roundToInt()}%"
-            val ty = if (r[1] >= 11) r[1] - 10 else r[1] + r[3] + 2
-            g.fill(r[0], ty - 1, r[0] + font.width(tag) + 4, ty + 9, 0xA0000000.toInt())
-            g.text(font, tag, r[0] + 2, ty, if (active) 0xFFFFFF55.toInt() else 0xFFDDDDDD.toInt(), false)
+            val ty = if (r[1] >= 11) r[1] - 11 else r[1] + r[3] + 2
+            // Flush with the outline's left edge (the outline sits 1 px outside the panel)
+            g.fill(r[0] - 1, ty - 1, r[0] + font.width(tag) + 3, ty + 9, 0xA0000000.toInt())
+            g.text(font, tag, r[0] + 1, ty, if (active) 0xFFFFFF55.toInt() else 0xFFDDDDDD.toInt(), false)
         }
 
         // Position readout of the dragged panel's center

@@ -20,6 +20,12 @@ object SettingsModel {
     /** − value + buttons: an Int from min to max in steps of 1, shown by [format]. */
     class Stepper(name: String, desc: String, val min: Int, val max: Int, val format: (Int) -> String,
                   val get: () -> Int, val set: (Int) -> Unit) : Item(name, desc)
+    /**
+     * Two handles on one track: a range from [min] to [max] (whole numbers), at least [gap] apart.
+     * [danger] marks the end of the track from that value on in red (e.g. the Safari Manager's kick).
+     */
+    class Range(name: String, desc: String, val min: Int, val max: Int, val gap: Int, val format: (Int) -> String,
+                val get: () -> Pair<Int, Int>, val danger: Int? = null, val set: (Int, Int) -> Unit) : Item(name, desc)
     /** A key, set by clicking the row and pressing it; Esc sets it to none. [get] / [set] use the game's key names. */
     class Key(name: String, desc: String, val get: () -> String, val set: (String) -> Unit) : Item(name, desc)
     class Option(val label: String, val get: () -> Boolean, val set: (Boolean) -> Unit)
@@ -345,17 +351,9 @@ object SettingsModel {
                 Key("Capsule Helper Key", "Turns the Capsule Helper on or off. Click, then press a key or mouse button, Esc for none",
                     { s.capsuleHelperKey }) { safaripatron.input.Keys.setCapsuleHelper(it) },
                 Info("Ticket Reminder", "Before the Safari Manager kicks you"),
-                Stepper("Ticket Reminder From", "Seconds after entering when it shows, if you still haven't given your ticket", 5, 28,
-                    { "${it}s" }, { s.ticketReminderAt }) {
-                    s.ticketReminderAt = it
-                    if (s.ticketReminderUntil <= it) s.ticketReminderUntil = it + 1
-                    Config.save()
-                },
-                Stepper("Ticket Reminder Until", "Seconds after entering when it goes away. The Safari Manager kicks you at 30", 6, 29,
-                    { "${it}s" }, { s.ticketReminderUntil }) {
-                    s.ticketReminderUntil = it
-                    if (s.ticketReminderAt >= it) s.ticketReminderAt = it - 1
-                    Config.save()
+                Range("Ticket Reminder Time", "Shows between these seconds after entering, if you still haven't given your ticket. The Safari Manager kicks you at 30",
+                    0, 30, 1, { "${it}s" }, { s.ticketReminderAt to s.ticketReminderUntil }, danger = 29) { a, b ->
+                    s.ticketReminderAt = a.coerceIn(5, 28); s.ticketReminderUntil = b.coerceIn(s.ticketReminderAt + 1, 29); Config.save()
                 },
                 Info("Wumpa Skip", "Skip without dying"),
                 Stepper("Wumpa Masterful Delay", "Time from the first capsule to the Masterful throw", 5, 30,

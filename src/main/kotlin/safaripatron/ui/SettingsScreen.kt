@@ -44,6 +44,23 @@ class SettingsScreen(
     private val CONFIRM_MS = 3000L
     /** Width of the − value + control. */
     private val STEPPER_W = 76
+    private val RANGE_W = 150
+
+    /** The range slider being dragged: its item, which handle (0 = low, 1 = high) and the track's x and width. */
+    private class RangeDrag(val item: SettingsModel.Range, var handle: Int, val x: Int, val w: Int)
+    private var rangeDrag: RangeDrag? = null
+
+    private fun rangeValue(d: RangeDrag, mx: Double): Int {
+        val t = ((mx - d.x) / d.w).coerceIn(0.0, 1.0)
+        return (d.item.min + Math.round(t * (d.item.max - d.item.min))).toInt()
+    }
+
+    private fun rangeMove(d: RangeDrag, mx: Double) {
+        val (lo, hi) = d.item.get()
+        val v = rangeValue(d, mx)
+        if (d.handle == 0) d.item.set(v.coerceIn(d.item.min, hi - d.item.gap), hi)
+        else d.item.set(lo, v.coerceIn(lo + d.item.gap, d.item.max))
+    }
     private val KEY_W = 90
     private val COLOR_W = 76
     private val SOUND_W = 130
@@ -291,6 +308,7 @@ class SettingsScreen(
         is SettingsModel.Multi -> rw - maxOf(font.width(multiSummary(item)) + font.width("▼") + 20, 80) - 30
         is SettingsModel.Text -> rw - minOf(150, rw / 2) - 30
         is SettingsModel.Stepper -> rw - STEPPER_W - 30
+        is SettingsModel.Range -> rw - RANGE_W - 30
         is SettingsModel.Key -> rw - KEY_W - 30
         is SettingsModel.ColorPick -> rw - COLOR_W - 30
         is SettingsModel.SoundPick -> rw - SOUND_W - 30
@@ -420,6 +438,39 @@ class SettingsScreen(
                 button(bx, "-", v > item.min, -1)
                 button(bx + STEPPER_W - 14, "+", v < item.max, +1)
             }
+            is SettingsModel.Range -> {
+                g.text(font, Ui.fit(font, item.name, rw - RANGE_W - 30), rx + 10, ry + 5, Ui.WHITE, false)
+                drawDesc()
+                val (lo, hi) = item.get()
+                val tx = rx + rw - RANGE_W - 12
+                val ty = ry + 17
+                val span = (item.max - item.min).toFloat()
+                fun px(v: Int) = tx + ((v - item.min) / span * RANGE_W).toInt()
+                // Labels: the ends and the chosen range
+                g.text(font, item.format(item.min), tx, ry + 4, Ui.FAINT, false)
+                val endLabel = item.format(item.max)
+                g.text(font, endLabel, tx + RANGE_W - font.width(endLabel), ry + 4, if (item.danger != null) 0xFFFF5555.toInt() else Ui.FAINT, false)
+                val mid = "${item.format(lo)} – ${item.format(hi)}"
+                g.text(font, mid, tx + (RANGE_W - font.width(mid)) / 2, ry + 4, Ui.GREEN, false)
+                // Track, the danger end, the chosen part and the two handles
+                g.fill(tx, ty, tx + RANGE_W, ty + 3, Ui.TRACK)
+                item.danger?.let { g.fill(px(it), ty, tx + RANGE_W, ty + 3, 0xFFFF5555.toInt()) }
+                g.fill(px(lo), ty, px(hi), ty + 3, Ui.SWITCH_ON)
+                for (v in listOf(lo, hi)) {
+                    val hx = px(v)
+                    val over = Ui.inside(mx, my, hx - 4, ty - 5, 8, 13)
+                    Ui.box(g, hx - 3, ty - 5, 7, 13, if (over) Ui.WHITE else Ui.TEXT, Ui.SWITCH_ON)
+                }
+                val inView = ty - 6 >= clipTop && ty + 9 <= clipBottom
+                if (inView) hits.add(Ui.Hit(tx - 4, ty - 7, RANGE_W + 8, 17) {
+                    val d = RangeDrag(item, 0, tx, RANGE_W)
+                    // The handle nearest to the click moves there
+                    val v = rangeValue(d, mx.toDouble())
+                    d.handle = if (kotlin.math.abs(v - lo) <= kotlin.math.abs(v - hi)) 0 else 1
+                    rangeMove(d, mx.toDouble())
+                    rangeDrag = d
+                })
+            }
             is SettingsModel.Key -> {
                 g.text(font, Ui.fit(font, item.name, rw - KEY_W - 30), rx + 10, ry + 5, Ui.WHITE, false)
                 drawDesc()
@@ -522,6 +573,16 @@ class SettingsScreen(
             hits.lastOrNull { it.contains(event.x(), event.y()) }?.let { it.action(); return true }
         }
         return super.mouseClicked(event, doubleClick)
+    }
+
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        rangeDrag?.let { rangeMove(it, event.x()); return true }
+        return super.mouseDragged(event, dx, dy)
+    }
+
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        rangeDrag = null
+        return super.mouseReleased(event)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {

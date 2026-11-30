@@ -23,6 +23,8 @@ object AchievementToasts : HudElement {
     override val centered get() = true
     override val overScreens get() = true
 
+    override fun enabled() = safaripatron.config.Config.s.achievementToasts != "off"
+
     override fun visible(): Boolean {
         val now = System.currentTimeMillis()
         list.removeIf { it.until <= now }

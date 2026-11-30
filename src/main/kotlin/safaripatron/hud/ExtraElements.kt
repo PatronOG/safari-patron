@@ -49,6 +49,7 @@ object CollectionElement : HudElement {
     override val pos get() = Config.s.collectionPanel
     override val defaultPos get() = Settings.DEFAULT_COLLECTION
     override fun visible() = Config.s.sparklingCollectionHud && Safari.inSafari && Safari.biome != null
+    override fun enabled() = Config.s.sparklingCollectionHud
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val live = Safari.biome
@@ -71,6 +72,7 @@ object ContestElement : HudElement {
     override val pos get() = Config.s.contestPanel
     override val defaultPos get() = Settings.DEFAULT_CONTEST
     override fun visible() = Config.s.contest && Config.s.contestHud && Contest.inSkyblock(Minecraft.getInstance())
+    override fun enabled() = Config.s.contest && Config.s.contestHud
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val sample = preview && !visible()
@@ -105,6 +107,7 @@ object TotalElement : HudElement {
     override val defaultPos get() = Settings.DEFAULT_TOTAL
     override val centered get() = true
     override fun visible() = Config.s.sparklingTotalHud && Safari.inSafari && Safari.biome == null
+    override fun enabled() = Config.s.sparklingTotalHud
 
     private const val COL_GAP = 10
 
@@ -132,7 +135,7 @@ object TotalElement : HudElement {
         val gx = g ?: return Panels.Size(w, h)
 
         gx.fill(0, 0, w, h, BG)
-        gx.text(font, title, (w - font.width(title)) / 2, PAD, 0xFFFFB627.toInt(), true)
+        gx.text(font, title, PAD, PAD, 0xFFFFB627.toInt(), true)
         var x = PAD + (w - PAD * 2 - colsW) / 2
         for ((header, rows, colW) in columns) {
             var y = PAD + LH + 2
@@ -155,6 +158,7 @@ object ProfitElement : HudElement {
     override val pos get() = Config.s.profitPanel
     override val defaultPos get() = Settings.DEFAULT_PROFIT
     override fun visible() = Config.s.profitTracker && Config.s.profitHud && Safari.inSafari
+    override fun enabled() = Config.s.profitTracker && Config.s.profitHud
     override val overScreens get() = true
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
@@ -199,6 +203,7 @@ object TotalProfitElement : HudElement {
     override val pos get() = Config.s.totalProfitPanel
     override val defaultPos get() = Settings.DEFAULT_TOTAL_PROFIT
     override fun visible() = Config.s.profitTracker && Config.s.totalProfitHud && !Safari.inSafari &&
+    override fun enabled() = Config.s.profitTracker && Config.s.totalProfitHud
         Contest.inSkyblock(Minecraft.getInstance()) && safaripatron.profit.Profit.data.totalItems.isNotEmpty() &&
         (Config.s.totalProfitWhere != "entrance" || atEntrance())
 

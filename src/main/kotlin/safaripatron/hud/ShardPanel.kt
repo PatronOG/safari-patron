@@ -45,6 +45,7 @@ object ShardPanelElement : HudElement {
     override val pos get() = Config.s.shardPanelPos
     override val defaultPos get() = Settings.DEFAULT_SHARDS
     override fun visible() = Config.s.shardPanel && Safari.inSafari && Safari.biome != null && rows(Safari.biome!!).isNotEmpty()
+    override fun enabled() = Config.s.shardPanel
 
     private const val PAD = 4
     private const val LINE = 10

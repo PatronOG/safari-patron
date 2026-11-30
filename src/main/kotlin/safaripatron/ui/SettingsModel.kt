@@ -8,7 +8,9 @@ import safaripatron.sparkling.SparklingFinder
 /** Everything the menu can show, grouped by category. */
 object SettingsModel {
     sealed class Item(val name: String, val desc: String)
-    class Toggle(name: String, desc: String, val get: () -> Boolean, val set: (Boolean) -> Unit) : Item(name, desc)
+    /** [sub] = a compact indented row under a heading toggle; [active] false = dimmed (its heading is off). */
+    class Toggle(name: String, desc: String, val get: () -> Boolean, val sub: Boolean = false,
+                 val active: () -> Boolean = { true }, val set: (Boolean) -> Unit) : Item(name, desc)
     /** A button. confirm = the first click only arms it ("Confirm?"), a second click within 3 s runs it. */
     class Action(name: String, desc: String, val label: String, val confirm: Boolean = false, val run: () -> Unit) : Item(name, desc)
     class Prefix(val style: Brand.Style) : Item(style.id, "Chat prefix style")
@@ -149,17 +151,6 @@ object SettingsModel {
                 Action("Reset Total", "Forget all-time profit", "Reset", confirm = true) { safaripatron.profit.Profit.resetTotal() },
             )
         },
-        Category("chat", "Clear Chat", "✉", 0xFF9FD3E8.toInt(), "Hide Safari spam from chat",
-            { s.hideCapsuleMessages || s.hideShardMessages || s.hideCritterMessages || s.hideFloorDropMessages || s.hideBiomeMessages }) {
-            listOf(
-                Info("Clear Chat", "Hides these messages from your chat. The mod still reads them, so profit, objectives and history keep counting"),
-                toggle("Capsule Messages", "You threw a Critter Capsule at... · The ... escaped your Critter Capsule!", { s.hideCapsuleMessages }) { s.hideCapsuleMessages = it },
-                toggle("Shard Messages", "CAPTURE! You caught... · LOOT SHARE! You received... §7(Sparkling catches always show)", { s.hideShardMessages }) { s.hideShardMessages = it },
-                toggle("Critter Messages", "Mound and wall cracks, Shyworm, Chuckwalla, enraged Doomspiral", { s.hideCritterMessages }) { s.hideCritterMessages = it },
-                toggle("Floor Drop Messages", "FLOOR DROP! You found...", { s.hideFloorDropMessages }) { s.hideFloorDropMessages = it },
-                toggle("Biome Event Messages", "Haunted darkness, Wumpa and the cave, Icy footsteps, chamber door, BRRR!", { s.hideBiomeMessages }) { s.hideBiomeMessages = it },
-            )
-        },
         Category("panels", "Panels", "✥", 0xFFE3C35A.toInt(), "Move, resize, extra panels", null) {
             listOf(
                 Action("Move panels", "Opens the panel editor", "Open") { MenuNav.openHud() },
@@ -209,7 +200,7 @@ object SettingsModel {
 
     /** The Customizations screen: headings as tabs, some with sub-pages. */
     val customize: List<Category> by lazy { listOf(
-        Category("c_theme", "Theme & Prefix", "✎", 0xFFE59BD0.toInt(), "", null) {
+        Category("c_theme", "Theme", "✎", 0xFFE59BD0.toInt(), "", null) {
             listOf<Item>(
                 choice("Menu Theme", "Colors of every Safari Patron menu", safaripatron.ui.Theme.entries.map { it.id },
                     { id -> safaripatron.ui.Theme.of(id).label }, { s.menuTheme }) { s.menuTheme = it },
@@ -412,6 +403,18 @@ object SettingsModel {
                 Stepper("Assignment Wait", "If someone doesn't share their hotspot, assign anyway after this time", 1, 60,
                     { "${it}s" }, { s.hotspotAssignWait }) { s.hotspotAssignWait = it; Config.save() },
             )
+        },
+        Category("c_chat", "Chat", "✉", 0xFF9FD3E8.toInt(), "", null) {
+            buildList {
+                add(Info("Clear Chat", "Hides these from your chat. The mod still reads them"))
+                for (g in safaripatron.chat.ChatFilter.groups) {
+                    add(toggle(g.title, if (g.messages.size == 1) "Hides the message below" else "Hides the ${g.messages.size} below. Turn any of them off on its own", g.on) { g.set(it) })
+                    for (msg in g.messages)
+                        add(Toggle(msg.label, "", { safaripatron.chat.ChatFilter.messageOn(g, msg) }, sub = true, active = g.on) {
+                            safaripatron.chat.ChatFilter.setMessage(g, msg, it); Config.save()
+                        })
+                }
+            }
         },
         Category("c_sounds", "Sounds", "♪", 0xFFFFCC66.toInt(), "", null) {
             listOf<Item>(Info("Sounds", "Click a sound to pick another, ▶ to hear it")) +

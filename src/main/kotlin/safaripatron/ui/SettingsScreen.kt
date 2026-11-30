@@ -44,6 +44,8 @@ class SettingsScreen(
     private val CONFIRM_MS = 3000L
     /** Width of the − value + control. */
     private val STEPPER_W = 76
+    /** A message row under a Clear Chat heading. */
+    private val SUB_H = 18
     private val RANGE_W = 150
 
     /** The range slider being dragged: its item, which handle (0 = low, 1 = high) and the track's x and width. */
@@ -152,14 +154,14 @@ class SettingsScreen(
             var tx = left
             var ty = y0 + 23
             for (c in cats) {
-                val tw = font.width(c.title) + 19
+                val tw = font.width(c.title) + 15
                 if (tx + tw > right && tx > left) { tx = left; ty += 19 }
                 val isSel = c === selected
                 val hover = Ui.inside(mx, my, tx, ty, tw, 16)
                 Ui.box(g, tx, ty, tw, 16, if (isSel) Ui.SELECTED else if (hover) Ui.CARD_HOVER else Ui.CARD,
                     if (isSel) Ui.GREEN else Ui.BORDER)
-                g.text(font, c.icon, tx + 5, ty + 4, c.iconColor, false)
-                g.text(font, c.title, tx + 14, ty + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
+                g.text(font, c.icon, tx + 4, ty + 4, c.iconColor, false)
+                g.text(font, c.title, tx + 12, ty + 4, if (isSel) Ui.WHITE else Ui.MUTED, false)
                 hits.add(Ui.Hit(tx, ty, tw, 16) { selected = c; scroll = 0; openKey = null })
                 tx += tw + gap
             }
@@ -303,7 +305,7 @@ class SettingsScreen(
 
     /** Width the description can use, left of the row's switch or button; null = one-line row. */
     private fun descWidth(row: Row, rw: Int): Int? = when (val item = row.item) {
-        is SettingsModel.Toggle -> rw - 70
+        is SettingsModel.Toggle -> if (item.sub) null else rw - 70
         is SettingsModel.Action -> rw - (font.width(item.label) + 12) - 30
         is SettingsModel.Multi -> rw - maxOf(font.width(multiSummary(item)) + font.width("▼") + 20, 80) - 30
         is SettingsModel.Text -> rw - minOf(150, rw / 2) - 30
@@ -321,7 +323,7 @@ class SettingsScreen(
     }
 
     private fun rowHeight(row: Row, rw: Int, searching: Boolean) =
-        rowH + (descLines(row, rw, searching).size - 1).coerceAtLeast(0) * 10
+        if ((row.item as? SettingsModel.Toggle)?.sub == true) SUB_H else rowH + (descLines(row, rw, searching).size - 1).coerceAtLeast(0) * 10
 
     private fun drawRow(
         g: GuiGraphicsExtractor, row: Row, rx: Int, ry: Int, rw: Int, rh: Int, mx: Int, my: Int,
@@ -343,7 +345,16 @@ class SettingsScreen(
         }
 
         when (item) {
-            is SettingsModel.Toggle -> {
+            is SettingsModel.Toggle -> if (item.sub) {
+                // A compact row under its heading; dimmed while the heading is off
+                val active = item.active()
+                g.text(font, Ui.fit(font, item.name, rw - 70), rx + 22, ry + 5, if (active) Ui.MUTED else Ui.FAINT, false)
+                g.fill(rx + 14, ry + 8, rx + 17, ry + 9, Ui.FAINT)
+                val sx = rx + rw - 34; val sy = ry + 4
+                Ui.switch(g, sx, sy, item.get())
+                if (!active) g.fill(sx, sy, sx + 20, sy + 10, (Ui.CARD and 0xFFFFFF) or (0xAA shl 24))
+                hit { item.set(!item.get()) }
+            } else {
                 g.text(font, Ui.fit(font, item.name, textW), rx + 10, ry + 5, Ui.WHITE, false)
                 drawDesc()
                 Ui.switch(g, rx + rw - 34, ry + 8, item.get())

@@ -1,36 +1,34 @@
 package safaripatron.achievements
 
 import net.minecraft.client.Minecraft
+import safaripatron.party.Party
+import safaripatron.safari.ChatParser
 import safaripatron.safari.Run
 import safaripatron.safari.Safari
 import safaripatron.safari.TicketReminder
 
 /**
- * Fashionably Late and Kicked Out: when the Critter Capsules arrive (the ticket was given) after entering the Safari.
- * The Safari Manager kicks you 30 s after you enter without a ticket. Works whatever the Ticket Reminder setting.
+ * Fashionably Late: the Critter Capsules (the ticket was given) arrive in the last second before the Safari Manager's
+ * 30 s kick. Kicked Out: the Safari Manager's kick message itself, while in a 4-player party.
+ * Works whatever the Ticket Reminder setting.
  */
 object TicketWatch {
     /** The run (Run.startStamp) whose capsules arrived. */
     private var capsulesRun = -1L
-    private var wasIn = false
 
     fun tick(client: Minecraft) {
-        val now = System.currentTimeMillis()
-        val elapsed = now - Run.startedAt
-        if (Safari.inSafari && Run.running) {
-            wasIn = true
-            if (capsulesRun != Run.startStamp && TicketReminder.hasCapsules(client)) {
-                capsulesRun = Run.startStamp
-                // The very last second before the kick
-                if (elapsed in 29_000L until 30_500L) Achievements.earn("fashionably_late")
-            }
-            return
-        }
-        if (wasIn && !Safari.inSafari) {
-            // Left without capsules and without catching anything, right when the kick comes
-            if (capsulesRun != Run.startStamp && Run.caught.isEmpty() && elapsed in 29_000L..45_000L)
-                Achievements.earn("kicked_out")
-        }
-        wasIn = Safari.inSafari
+        if (!Safari.inSafari || !Run.running) return
+        if (capsulesRun == Run.startStamp || !TicketReminder.hasCapsules(client)) return
+        capsulesRun = Run.startStamp
+        val elapsed = System.currentTimeMillis() - Run.startedAt
+        if (elapsed in 29_000L until 30_500L) Achievements.earn("fashionably_late")
+    }
+
+    /** [NPC] Safari Manager: You're just standing around doing nothing - I'm sending you back to the Critter Safari Entrance. */
+    fun onMessage(raw: String) {
+        val line = ChatParser.clean(raw)
+        if (!line.startsWith("[NPC] Safari Manager:")) return
+        if (!line.contains("sending you back to the Critter Safari Entrance", ignoreCase = true)) return
+        if (Party.members.size >= 4) Achievements.earn("kicked_out")
     }
 }

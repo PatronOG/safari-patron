@@ -162,7 +162,7 @@ object Achievements {
                 Tier.UNCOMMON, hidden = true),
             Achievement("no_dt", "No DT!", "Start a run within a minute of the last one ending, 10 runs in a row.", Tier.UNCOMMON,
                 total = { data.bestNoDt >= 10 }, progress = { data.bestNoDt.toDouble() to 10.0 }),
-            Achievement("kicked_out", "Kicked Out", "Get kicked out of the Safari for not giving your ticket.", Tier.UNCOMMON,
+            Achievement("kicked_out", "Kicked Out", "Get kicked out by the Safari Manager for not giving your ticket, in a 4-player party.", Tier.UNCOMMON,
                 hidden = true),
             timeAch("under_four", "Under Four", "Finish Everything except Macaw in under 4:00.", Tier.UNCOMMON, ::bestButMacaw, 240_000),
             // Rare

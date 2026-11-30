@@ -234,6 +234,8 @@ class Settings {
     var lakeClear = true
     var lakeClearSeconds = 3
     var lakePanel = PanelPos(-1f, 0.44f)
+    /** One panel for every alert: Hideyho, Ticket Reminder, Lake Clear, warp check and announcements. */
+    var alertsPanel = PanelPos(-1f, 0.40f)
     /** How long the Hideyho alert stays on screen, seconds. */
     var hideyhoAlertSeconds = 4
     /** The current biome's objectives, each ticked off when done. */
@@ -288,6 +290,7 @@ class Settings {
         val DEFAULT_HIDEYHO = PanelPos(-1f, 0.50f)
         val DEFAULT_TICKET = PanelPos(-1f, 0.38f)
         val DEFAULT_LAKE = PanelPos(-1f, 0.44f)
+        val DEFAULT_ALERTS = PanelPos(-1f, 0.40f)
     }
 }
 
@@ -336,6 +339,7 @@ object Config {
             if (s.hideyhoPanel == null) s.hideyhoPanel = Settings.DEFAULT_HIDEYHO.copy()
             if (s.ticketPanel == null) s.ticketPanel = Settings.DEFAULT_TICKET.copy()
             if (s.lakePanel == null) s.lakePanel = Settings.DEFAULT_LAKE.copy()
+            if (s.alertsPanel == null) s.alertsPanel = Settings.DEFAULT_ALERTS.copy()
             s.lakeClearSeconds = s.lakeClearSeconds.coerceIn(1, 5)
             s.ticketReminderAt = s.ticketReminderAt.coerceIn(5, 28)
             s.ticketReminderUntil = s.ticketReminderUntil.coerceIn(s.ticketReminderAt + 1, 29)
@@ -384,7 +388,7 @@ object Config {
             // "Prefire spots" was split into Wumpa Skip Helper and Doomspiral Timer
             if (!s.prefireSpots) { s.wumpaSkip = false; s.doomspiralTimer = false; s.prefireSpots = true }
         }
-        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos, s.objectivesPanel, s.hideyhoPanel, s.ticketPanel, s.lakePanel)) {
+        for (p in listOf(s.runPanel, s.biomePanel, s.sparklingPanel, s.warpPanel, s.announcePanel, s.collectionPanel, s.contestPanel, s.totalPanel, s.profitPanel, s.totalProfitPanel, s.achievementPanel, s.entryCooldownPanel, s.splitsPanel, s.shardPanelPos, s.objectivesPanel, s.hideyhoPanel, s.ticketPanel, s.lakePanel, s.alertsPanel)) {
             if (p.scale !in 0.5f..2f) p.scale = 1f
         }
         // 1.0.1: the sparkling panel is now anchored by its center; a moved one goes back to default once

@@ -161,71 +161,10 @@ object SparklingElement : HudElement {
     }
 }
 
-/** Stacked notification boxes of one kind, centered on the panel's center. */
-abstract class ToastElement(private val kind: Toasts.Kind, private val sample: String) : HudElement {
-    override fun visible() = Toasts.active(kind).isNotEmpty()
-    override fun enabled() = when (kind) {
-        Toasts.Kind.WARP -> Config.s.warpScreen
-        Toasts.Kind.ANNOUNCE -> Config.s.biomeScreen || Config.s.hotspotScreen
-    }
-    override val centered get() = true
-
-    private val SCALE = 2f
-    private val PAD_X = 16
-    private val PAD_Y = 8
-    private val GAP = 6
-
-    override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
-        val now = System.currentTimeMillis()
-        val items = if (preview && !visible())
-            listOf(Toasts.Toast(sample, 0xFF55FF55.toInt(), Long.MAX_VALUE, 0, kind))
-        else Toasts.active(kind)
-        if (items.isEmpty()) return Panels.Size(0, 0)
-        val lineH = (font.lineHeight * SCALE).toInt()
-        val boxH = lineH + PAD_Y * 2
-        val w = items.maxOf { (font.width(it.text) * SCALE).toInt() + PAD_X * 2 }
-        val h = items.size * boxH + (items.size - 1) * GAP
-        if (g == null) return Panels.Size(w, h)
-
-        var top = 0
-        for (t in items) {
-            val a = if (preview) 1.0 else minOf(1.0, (now - t.start) / 200.0, (t.until - now) / 500.0).coerceIn(0.0, 1.0)
-            val alpha = (a * 255).toInt().coerceAtLeast(5)
-            val color = (alpha shl 24) or (t.color and 0xFFFFFF)
-            val boxW = (font.width(t.text) * SCALE).toInt() + PAD_X * 2
-            val x0 = (w - boxW) / 2
-            g.fill(x0, top, x0 + boxW, top + boxH, ((a * backgroundAlpha(0xA0)).toInt() shl 24))
-            g.fill(x0, top, x0 + boxW, top + 2, color)
-            g.fill(x0, top + boxH - 2, x0 + boxW, top + boxH, color)
-            g.pose().pushMatrix()
-            g.pose().translate(w / 2f, (top + PAD_Y + 1).toFloat())
-            g.pose().scale(SCALE, SCALE)
-            g.text(font, t.text, -font.width(t.text) / 2, 0, color, true)
-            g.pose().popMatrix()
-            top += boxH + GAP
-        }
-        return Panels.Size(w, h)
-    }
-}
-
-/** 4/4 Players in Safari / Someone missing! */
-object WarpElement : ToastElement(Toasts.Kind.WARP, "4/4 Players in Safari") {
-    override val name = "Warp check panel"
-    override val pos get() = Config.s.warpPanel
-    override val defaultPos get() = Settings.DEFAULT_WARP
-}
-
-/** Forest Done!, Everything Done!, Hotspot: Haunted ... */
-object AnnounceElement : ToastElement(Toasts.Kind.ANNOUNCE, "Forest Done!") {
-    override val name = "Biome announce panel"
-    override val pos get() = Config.s.announcePanel
-    override val defaultPos get() = Settings.DEFAULT_ANNOUNCE
-}
-
 object Hud {
-    val elements: List<HudElement> = listOf(RunElement, BiomeElement, SparklingElement, WarpElement, AnnounceElement,
+    val elements: List<HudElement> = listOf(RunElement, BiomeElement, SparklingElement, AlertsElement,
         CollectionElement, TotalElement, ContestElement, ProfitElement, TotalProfitElement,
-        EntryCooldownElement, BiomeSplitsElement, ShardPanelElement, ObjectivesElement, HideyhoElement, TicketElement, LakeElement, safaripatron.achievements.AchievementToasts)
+        EntryCooldownElement, BiomeSplitsElement, ShardPanelElement, ObjectivesElement, safaripatron.achievements.AchievementToasts)
 
     /**
      * Default spots as panel centers on a 960 x 540 GUI screen (what /sp hud shows while dragging).
@@ -237,8 +176,7 @@ object Hud {
         CollectionElement to (297 to 60),
         TotalProfitElement to (211 to 164),
         SparklingElement to (479 to 87),
-        AnnounceElement to (480 to 220),
-        WarpElement to (480 to 220),
+        AlertsElement to (480 to 215),
         ProfitElement to (746 to 71),
         ContestElement to (894 to 75),
         TotalElement to (794 to 475),
@@ -246,9 +184,6 @@ object Hud {
         BiomeSplitsElement to (49 to 330),
         ShardPanelElement to (880 to 330),
         ObjectivesElement to (880 to 190),
-        HideyhoElement to (480 to 270),
-        TicketElement to (480 to 200),
-        LakeElement to (480 to 235),
         safaripatron.achievements.AchievementToasts to (480 to 40),
     )
 

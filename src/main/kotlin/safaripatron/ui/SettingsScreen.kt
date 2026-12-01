@@ -30,6 +30,7 @@ class SettingsScreen(
     private var editingSeen = false
     private var scroll = 0
     private var maxScroll = 0
+    private val bar = Ui.ScrollBar({ scroll }) { scroll = it; openKey = null; pendingConfirm = null }
 
     // Open dropdown (Multi item) and where its button was drawn this frame
     // Items are rebuilt every frame, so the open dropdown is remembered by name
@@ -128,6 +129,7 @@ class SettingsScreen(
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         layout()
         hits.clear()
+        bar.hide()
         multiAnchor = null
         popupRect = null
         openMulti = null
@@ -250,9 +252,7 @@ class SettingsScreen(
         // Scroll bar
         if (maxScroll > 0) {
             val trackH = listBottom - listTop
-            val barH = (trackH * trackH / (trackH + maxScroll)).coerceAtLeast(12)
-            val barY = listTop + (trackH - barH) * scroll / maxScroll
-            g.fill(rx + rw - 4, barY, rx + rw - 2, barY + barH, Ui.BORDER_HOVER)
+            bar.draw(g, rx + rw - 4, listTop, listBottom, (trackH * trackH / (trackH + maxScroll)).coerceAtLeast(12), maxScroll, Ui.BORDER_HOVER)
         }
 
         // The edited row scrolled away or the category changed
@@ -549,7 +549,16 @@ class SettingsScreen(
     private fun stopListening() { listening = null; listeningSet = null }
 
     override fun keyPressed(event: KeyEvent): Boolean {
-        val set = listeningSet ?: return super.keyPressed(event)
+        val set = listeningSet ?: run {
+            // Arrow keys scroll the list, unless a text field is being typed in
+            val step = Ui.scrollKey(event.key())
+            if (step != null && editingKey == null && !search.isFocused) {
+                openKey = null; pendingConfirm = null
+                scroll = (scroll + step * rowH).coerceIn(0, maxScroll)
+                return true
+            }
+            return super.keyPressed(event)
+        }
         stopListening()
         // Esc clears the key; any other key becomes it
         set(if (event.key() == InputConstants.KEY_ESCAPE) "" else InputConstants.getKey(event).name)
@@ -566,6 +575,7 @@ class SettingsScreen(
             }
             return true
         }
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && bar.press(event.x(), event.y())) return true
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && editingKey != null) {
             // Clicks inside the field go to the field (cursor placement); anywhere else ends editing
             if (textBox.isMouseOver(event.x(), event.y())) return super.mouseClicked(event, doubleClick)
@@ -590,11 +600,13 @@ class SettingsScreen(
 
     override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
         rangeDrag?.let { rangeMove(it, event.x()); return true }
+        if (bar.drag(event.y())) return true
         return super.mouseDragged(event, dx, dy)
     }
 
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
         rangeDrag = null
+        bar.release()
         return super.mouseReleased(event)
     }
 

@@ -42,6 +42,11 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
     private var selectedId = -1
     private var listRect = intArrayOf(0, 0, 0, 0)
     private var maxScroll = 0
+    private val listBar = Ui.ScrollBar({ scroll }) { scroll = it }
+    private val detailBar = Ui.ScrollBar({ detailScroll }) { detailScroll = it }
+    private val trackerBar = Ui.ScrollBar({ trackerScroll }) { trackerScroll = it }
+    private val achBar = Ui.ScrollBar({ achScroll }) { achScroll = it }
+    private val bars get() = listOf(listBar, detailBar, trackerBar, achBar)
     /** The details panel scrolls on its own when the run has more than fits. */
     private var detailScroll = 0
     private var detailMax = 0
@@ -103,6 +108,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         super.extractRenderState(g, mx, my, delta)
         hits.clear()
+        bars.forEach { it.hide() }
         val now = System.currentTimeMillis()
         if (now - lastFix > 3000) { lastFix = now; History.fixValues() }
         val w = minOf(width - 16, 760)
@@ -288,9 +294,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         // Scroll bar
         if (maxScroll > 0) {
             val trackH = bottom - top
-            val barH = (trackH * trackH / (trackH + maxScroll)).coerceAtLeast(10)
-            val barY = top + (trackH - barH) * scroll / maxScroll
-            g.fill(x + w - 3, barY, x + w - 1, barY + barH, Ui.BORDER_HOVER)
+            listBar.draw(g, x + w - 3, top, bottom, (trackH * trackH / (trackH + maxScroll)).coerceAtLeast(10), maxScroll, Ui.BORDER_HOVER)
         }
         g.fill(x + 1, bottom, x + w - 1, bottom + 1, Ui.DIVIDER)
         val shown = (if (list.isEmpty()) "0 runs" else "${list.size} run${if (list.size == 1) "" else "s"}") +
@@ -385,11 +389,8 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         val viewH = bottom - top
         detailMax = (contentH - viewH).coerceAtLeast(0)
         detailScroll = detailScroll.coerceIn(0, detailMax)
-        if (detailMax > 0) {
-            val barH = (viewH * viewH / (viewH + detailMax)).coerceAtLeast(10)
-            val barY = top + (viewH - barH) * detailScroll / detailMax
-            g.fill(x + w - 4, barY, x + w - 2, barY + barH, Ui.BORDER_HOVER)
-        }
+        if (detailMax > 0)
+            detailBar.draw(g, x + w - 4, top, bottom, (viewH * viewH / (viewH + detailMax)).coerceAtLeast(10), detailMax, Ui.BORDER_HOVER)
     }
 
     /** §a -> its RGB, for drawing a color code as a plain color. */
@@ -654,10 +655,8 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         // Scrollbar
         if (trackerMax > 0) {
             val trackH = listBottom - listTop
-            val barH = (trackH * fits / items.size).coerceAtLeast(10)
-            val barY = listTop + (trackH - barH) * trackerScroll / trackerMax
             g.fill(lx + lw - 3, listTop, lx + lw - 1, listBottom, Ui.BORDER)
-            g.fill(lx + lw - 3, barY, lx + lw - 1, barY + barH, Ui.DIM)
+            trackerBar.draw(g, lx + lw - 3, listTop, listBottom, (trackH * fits / items.size).coerceAtLeast(10), trackerMax, Ui.DIM)
         }
         // Total
         val fy = y + h - footH
@@ -1092,9 +1091,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         g.disableScissor()
         if (achMax > 0) {
             val trackH = bottom - y
-            val barH = (trackH * trackH / (trackH + achMax)).coerceAtLeast(10)
-            val barY = y + (trackH - barH) * achScroll / achMax
-            g.fill(ix + iw - 3, barY, ix + iw - 1, barY + barH, Ui.BORDER_HOVER)
+            achBar.draw(g, ix + iw - 3, y, bottom, (trackH * trackH / (trackH + achMax)).coerceAtLeast(10), achMax, Ui.BORDER_HOVER)
         }
 
         drawTooltip(g, mx, my)
@@ -1102,9 +1099,32 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            if (bars.any { it.press(event.x(), event.y()) }) return true
             hits.lastOrNull { it.contains(event.x(), event.y()) }?.let { it.action(); return true }
         }
         return super.mouseClicked(event, doubleClick)
+    }
+
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (bars.any { it.drag(event.y()) }) return true
+        return super.mouseDragged(event, dx, dy)
+    }
+
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        bars.forEach { it.release() }
+        return super.mouseReleased(event)
+    }
+
+    /** Arrow keys scroll what the tab shows: the run list, the profit tracker or the achievements. */
+    override fun keyPressed(event: net.minecraft.client.input.KeyEvent): Boolean {
+        val step = Ui.scrollKey(event.key()) ?: return super.keyPressed(event)
+        when (tab) {
+            Tab.HISTORY -> scroll = (scroll + step * rowH).coerceIn(0, maxScroll)
+            Tab.STATS -> trackerScroll = (trackerScroll + step).coerceIn(0, trackerMax)
+            Tab.ACHIEVEMENTS -> achScroll = (achScroll + step * 30).coerceIn(0, achMax)
+            Tab.GRAPHS -> return super.keyPressed(event)
+        }
+        return true
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {

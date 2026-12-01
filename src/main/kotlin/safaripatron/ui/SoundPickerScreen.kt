@@ -15,6 +15,7 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
     private var x0 = 0; private var y0 = 0; private var w = 0; private var h = 0
     private var scroll = 0
     private var maxScroll = 0
+    private val bar = Ui.ScrollBar({ scroll }) { scroll = it }
     private var dragging = -1
     private var all: List<String> = emptyList()
     private var options: List<String> = emptyList()
@@ -63,6 +64,7 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
 
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         hits.clear()
+        bar.hide()
         val choice = Sounds.choice(cue)
         Ui.rounded(g, x0, y0, w, h, Ui.WINDOW)
         Ui.text(g, font, cue.label, x0 + 10, y0 + 8, Ui.WHITE, 1f, true)
@@ -92,13 +94,12 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
             g.text(font, Ui.fit(font, label(id), w - 110), x0 + 14, y + 2, color, false)
             if (grp.isNotEmpty()) g.text(font, grp, x0 + w - 30 - font.width(grp), y + 2, Ui.FAINT, false)
             if (on) g.text(font, "✔", x0 + w - 22, y + 2, Ui.GREEN, false)
-            hits.add(Ui.Hit(x0 + 9, y, w - 18, lineH) { choice.sound = id; Config.save(); Sounds.play(cue) })
+            hits.add(Ui.Hit(x0 + 9, y, w - 18, lineH) { choice.sound = id; Config.save(); Sounds.preview(cue) })
         }
         if (maxScroll > 0) {
             val bar = listBottom - listTop
             val knob = maxOf(10, bar * visible / options.size)
-            val ky = listTop + (bar - knob) * scroll / maxScroll
-            g.fill(x0 + w - 11, ky, x0 + w - 9, ky + knob, Ui.BORDER_HOVER)
+            this.bar.draw(g, x0 + w - 11, listTop, listBottom, knob, maxScroll, Ui.BORDER_HOVER)
         }
 
         // Volume and pitch
@@ -124,8 +125,10 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
             g.text(font, label, bx + 7, by + 3, Ui.PILL_ON_TEXT, false)
             hits.add(Ui.Hit(bx, by, bw, 14, action))
         }
-        button("▶ Play", x0 + 10) { Sounds.play(cue) }
-        button("Reload files", x0 + 70) {
+        button("▶ Play", x0 + 10) { Sounds.preview(cue) }
+        // Opens the folder your own .ogg files go in (made if it isn't there yet)
+        button("Open Folder", x0 + 70) { Sounds.openFolder() }
+        button("Reload files", x0 + 70 + font.width("Open Folder") + 20) {
             all = listOf("default", "off") + Sounds.files() + Sounds.MINECRAFT.map { it.id }
             filter()
         }
@@ -152,6 +155,7 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
                     dragging = i; dragTo(event.x()); return true
                 }
             }
+            if (bar.press(event.x(), event.y())) return true
             hits.lastOrNull { it.contains(event.x(), event.y()) }?.let { it.action(); return true }
         }
         return super.mouseClicked(event, doubleClick)
@@ -159,11 +163,13 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
 
     override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
         if (dragging >= 0) { dragTo(event.x()); return true }
+        if (bar.drag(event.y())) return true
         return super.mouseDragged(event, dx, dy)
     }
 
     override fun mouseReleased(event: MouseButtonEvent): Boolean {
-        if (dragging >= 0) { dragging = -1; Config.save(); Sounds.play(cue) }
+        bar.release()
+        if (dragging >= 0) { dragging = -1; Config.save(); Sounds.preview(cue) }
         return super.mouseReleased(event)
     }
 
@@ -174,7 +180,15 @@ class SoundPickerScreen(private val cue: Sounds.Cue, private val parent: Screen?
 
     override fun isPauseScreen() = false
 
+    override fun keyPressed(event: net.minecraft.client.input.KeyEvent): Boolean {
+        val step = Ui.scrollKey(event.key())
+        if (step == null || search.isFocused && step !in listOf(-1, 1)) return super.keyPressed(event)
+        scroll = (scroll + step).coerceIn(0, maxScroll)
+        return true
+    }
+
     override fun onClose() {
+        Sounds.stopPreview()
         Config.save()
         if (parent != null) minecraft.gui.setScreen(parent) else super.onClose()
     }

@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 import safaripatron.SafariPatron
+import kotlin.math.roundToInt
 
 /** Safari Patron menu palette (forest green + gold, recolored by the menu [Theme]) and small drawing helpers. */
 object Ui {
@@ -132,6 +133,58 @@ object Ui {
 
     fun logo(g: GuiGraphicsExtractor, x: Int, y: Int, size: Int, theme: Theme = Theme.current) {
         g.blit(RenderPipelines.GUI_TEXTURED, logoFor(theme), x, y, 0f, 0f, size, size, 128, 128, 128, 128, -1)
+    }
+
+    /** Up/Down scroll one step, Page Up/Page Down ten, Home/End to the ends; null for any other key. */
+    fun scrollKey(key: Int): Int? = when (key) {
+        com.mojang.blaze3d.platform.InputConstants.KEY_UP -> -1
+        com.mojang.blaze3d.platform.InputConstants.KEY_DOWN -> 1
+        com.mojang.blaze3d.platform.InputConstants.KEY_PAGEUP -> -10
+        com.mojang.blaze3d.platform.InputConstants.KEY_PAGEDOWN -> 10
+        com.mojang.blaze3d.platform.InputConstants.KEY_HOME -> -100_000
+        com.mojang.blaze3d.platform.InputConstants.KEY_END -> 100_000
+        else -> null
+    }
+
+    /**
+     * A scroll bar whose knob can be dragged, or clicked anywhere along it to jump there.
+     * Each frame the screen calls [draw] (or [hide]); its mouse events go to [press], [drag] and [release].
+     */
+    class ScrollBar(private val get: () -> Int, private val set: (Int) -> Unit) {
+        private var x = 0; private var top = 0; private var track = 0; private var knob = 0; private var max = 0
+        private var shown = false
+        private var grab = -1
+
+        fun hide() { shown = false }
+
+        fun draw(g: GuiGraphicsExtractor, x: Int, top: Int, bottom: Int, knobH: Int, max: Int, color: Int, width: Int = 2) {
+            this.x = x; this.top = top; track = bottom - top; this.max = max
+            knob = knobH.coerceIn(4, track.coerceAtLeast(4))
+            shown = max > 0 && track > knob
+            if (!shown) return
+            val ky = knobY()
+            g.fill(x, ky, x + width, ky + knob, if (grab >= 0) WHITE else color)
+        }
+
+        private fun knobY() = top + (track - knob) * get().coerceIn(0, max) / max
+
+        /** A click on the bar (a few pixels either side count): true if it took it. */
+        fun press(mx: Double, my: Double): Boolean {
+            if (!shown || mx < x - 4 || mx > x + 6 || my < top || my > top + track) return false
+            val ky = knobY()
+            grab = if (my >= ky && my <= ky + knob) (my - ky).toInt() else knob / 2
+            drag(my)
+            return true
+        }
+
+        fun drag(my: Double): Boolean {
+            if (grab < 0) return false
+            val t = ((my - grab - top) / (track - knob).coerceAtLeast(1)).coerceIn(0.0, 1.0)
+            set((t * max).roundToInt())
+            return true
+        }
+
+        fun release(): Boolean { val was = grab >= 0; grab = -1; return was }
     }
 
     class Hit(val x: Int, val y: Int, val w: Int, val h: Int, val action: () -> Unit) {

@@ -28,6 +28,7 @@ class BoxScreen(
     private var target: Entity? = null
     private var scroll = 0
     private var maxScroll = 0
+    private val bar = Ui.ScrollBar({ scroll }) { scroll = it }
     private var note: String? = null
     private var noteUntil = 0L
     private var resetConfirmUntil = 0L
@@ -68,6 +69,7 @@ class BoxScreen(
     override fun extractRenderState(g: GuiGraphicsExtractor, mx: Int, my: Int, delta: Float) {
         super.extractRenderState(g, mx, my, delta)
         hits.clear()
+        bar.hide()
         val pw = 230
         val x0 = width - pw - 6
         val y0 = 6
@@ -166,13 +168,34 @@ class BoxScreen(
             if (ry >= top && ry + rowH <= bottom) hits.add(Ui.Hit(ix, ry, iw, rowH) { selected = cr })
         }
         g.disableScissor()
+        if (maxScroll > 0) {
+            val trackH = bottom - top
+            bar.draw(g, ix + iw - 2, top, bottom, (trackH * trackH / (trackH + maxScroll)).coerceAtLeast(10), maxScroll, Ui.BORDER_HOVER)
+        }
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            if (bar.press(event.x(), event.y())) return true
             hits.lastOrNull { it.contains(event.x(), event.y()) }?.let { it.action(); return true }
         }
         return super.mouseClicked(event, doubleClick)
+    }
+
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (bar.drag(event.y())) return true
+        return super.mouseDragged(event, dx, dy)
+    }
+
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        bar.release()
+        return super.mouseReleased(event)
+    }
+
+    override fun keyPressed(event: net.minecraft.client.input.KeyEvent): Boolean {
+        val step = Ui.scrollKey(event.key()) ?: return super.keyPressed(event)
+        scroll = (scroll + step * 11).coerceIn(0, maxScroll)
+        return true
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {

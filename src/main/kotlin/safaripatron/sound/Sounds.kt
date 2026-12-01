@@ -107,6 +107,11 @@ object Sounds {
     /** The folder for your own .ogg sounds. */
     val folder: Path get() = Paths.dir.resolve("sounds").also { runCatching { Files.createDirectories(it) } }
 
+    /** Opens the sounds folder in the computer's file manager. */
+    fun openFolder() {
+        com.mojang.blaze3d.Blaze3D.openPath(folder)
+    }
+
     /** The .ogg files in the sounds folder, as "file:<name>.ogg". */
     fun files(): List<String> = runCatching {
         Files.list(folder).use { s -> s.filter { it.isRegularFile() && it.extension.equals("ogg", true) }
@@ -139,16 +144,39 @@ object Sounds {
         play(id, volume, pitch)
     }
 
-    /** Plays a Minecraft sound id or "file:<name>.ogg". */
-    fun play(id: String, volume: Float, pitch: Float) {
-        if (volume <= 0f) return
+    /** The sound the picker played last, stopped when another one is tried. */
+    private var preview: SoundInstance? = null
+
+    /** [cue] as the sound picker plays it: whatever it played before stops first. */
+    fun preview(cue: Cue) {
+        preview?.let { Minecraft.getInstance().soundManager.stop(it) }
+        preview = null
+        val c = choice(cue)
+        val id = when (c.sound) {
+            "default" -> cue.sound ?: return
+            "off" -> return
+            else -> c.sound
+        }
+        preview = play(id, cue.volume * c.volume / 100f, (cue.pitch * c.pitch / 100f).coerceIn(.5f, 2f))
+    }
+
+    /** Stops the picker's sound (leaving the picker). */
+    fun stopPreview() {
+        preview?.let { Minecraft.getInstance().soundManager.stop(it) }
+        preview = null
+    }
+
+    /** Plays a Minecraft sound id or "file:<name>.ogg"; returns it so it can be stopped. */
+    fun play(id: String, volume: Float, pitch: Float): SoundInstance? {
+        if (volume <= 0f) return null
         val mc = Minecraft.getInstance()
         val instance: SoundInstance = if (id.startsWith("file:")) FileSound(id.removePrefix("file:"), volume, pitch)
         else {
-            val key = Identifier.tryParse(if (':' in id) id else "minecraft:$id") ?: return
+            val key = Identifier.tryParse(if (':' in id) id else "minecraft:$id") ?: return null
             SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(key), pitch, volume)
         }
         mc.soundManager.play(instance)
+        return instance
     }
 
     const val FILE_NAMESPACE = "safari-patron-file"

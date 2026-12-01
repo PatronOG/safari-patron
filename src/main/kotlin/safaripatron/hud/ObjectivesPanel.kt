@@ -45,7 +45,10 @@ object Objectives {
     var moundsLeft = 0
         private set
     /** Gems on their podium this run (seen on the podium, or "You placed the ... on its podium!"). */
-    val placedGems = HashSet<DropKind>()
+    private val gemMemory = HashSet<DropKind>()
+    /** Clears itself when a new run starts, even when FloorDrops reads it before [tick] runs this tick. */
+    val placedGems: HashSet<DropKind>
+        get() { refreshRun(); return gemMemory }
     /** Whether food / Shining Coins were in the inventory or on the ground at some point this run. */
     var hadFood = false
         private set
@@ -89,10 +92,14 @@ object Objectives {
     fun coinsHeld() = FloorDrops.held(DropKind.COIN)
     fun coinsOnGround() = FloorDrops.remaining(Biome.HAUNTED)[DropKind.COIN] ?: 0
 
-    fun tick(client: Minecraft) {
+    private fun refreshRun() {
         if (runMarker != Run.startStamp) {
-            runMarker = Run.startStamp; placedGems.clear(); hadFood = false; hadCoins = false
+            runMarker = Run.startStamp; gemMemory.clear(); hadFood = false; hadCoins = false
         }
+    }
+
+    fun tick(client: Minecraft) {
+        refreshRun()
         if (++tick % 10 != 0 || !Safari.inSafari || !Run.running) return
         val level = client.level ?: return
         val player = client.player ?: return

@@ -235,6 +235,8 @@ class Settings {
     /** Our Safari Patron poster over the painting on the Haunted stairs. */
     var hauntedPainting = true
     /** Clear Chat: hidden from chat only; the mod still reads these lines. */
+    /** The first-time tour was seen (or skipped); players from before 5.0 never get it on their own. */
+    var tutorialSeen = false
     var hideCapsuleMessages = false
     var hideShardMessages = false
     var hideCritterMessages = false
@@ -318,6 +320,8 @@ object Config {
         s = runCatching { raw?.let { gson.fromJson(it, Settings::class.java) } }.getOrNull() ?: Settings()
         // Files from before 1.1.0 keep the panel spots their owner chose
         if (raw != null && !raw.contains("\"layoutPlaced\"")) s.layoutPlaced = true
+        // Settings from before 5.0: not a new player, so no tour unless they ask for it (/sp tutorial)
+        if (raw != null && !raw.contains("\"tutorialSeen\"")) s.tutorialSeen = true
         // Older files may lack new fields or have scale 0
         // Gson leaves fields missing from older files as null
         @Suppress("SENSELESS_COMPARISON")

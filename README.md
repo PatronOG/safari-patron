@@ -272,6 +272,7 @@ Reset buttons ask before deleting.
 | `/sp contest` | Toggle the Miria's Contest tracker |
 | `/sp sessionprofit` or `/sp sp` | Show your session profit in chat (click to copy) |
 | `/sp stats` | Open your stats and the Total Profit Tracker |
+| `/sp tutorial` | Show the first-time tour again |
 | `/sp totalprofit` or `/sp tp` | Show your all-time Safari profit in chat (click to copy) |
 | `/sp resetsession` | Start a new profit session |
 | `/sp warp` | Toggle the warp check in party chat |

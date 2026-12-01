@@ -167,40 +167,27 @@ object Hud {
         EntryCooldownElement, BiomeSplitsElement, ShardPanelElement, ObjectivesElement, safaripatron.achievements.AchievementToasts)
 
     /**
-     * Default spots as panel centers on a 960 x 540 GUI screen (what /sp hud shows while dragging).
-     * Turned into positions with each panel's own size, so they land the same on any screen size.
+     * The default layout, placed by hand in /sp hud for 5.0: each panel's spot as a share of the screen
+     * (centered panels by their middle) and its size. The same shares on any screen size.
      */
-    private val DEFAULT_CENTERS: Map<HudElement, Pair<Int, Int>> = mapOf(
-        RunElement to (106 to 66),
-        BiomeElement to (49 to 186),
-        CollectionElement to (297 to 60),
-        SparklingElement to (479 to 87),
-        AlertsElement to (480 to 215),
-        ProfitElement to (746 to 71),
-        ContestElement to (894 to 75),
-        TotalElement to (794 to 475),
-        EntryCooldownElement to (480 to 130),
-        BiomeSplitsElement to (49 to 330),
-        ShardPanelElement to (880 to 330),
-        ObjectivesElement to (880 to 190),
-        safaripatron.achievements.AchievementToasts to (480 to 40),
+    private val DEFAULT_LAYOUT: Map<HudElement, PanelPos> = mapOf(
+        RunElement to PanelPos(0f, 0f, 1f),
+        BiomeElement to PanelPos(0f, 0.21018519f, 1f),
+        ObjectivesElement to PanelPos(0f, 0.4925926f, 1f),
+        CollectionElement to PanelPos(0.22916667f, 0f, 1f),
+        BiomeSplitsElement to PanelPos(0.6828125f, 0f, 1f),
+        ContestElement to PanelPos(0.86041665f, 0f, 1f),
+        ProfitElement to PanelPos(0.8364583f, 0.16203703f, 1f),
+        ShardPanelElement to PanelPos(0.63177085f, 0.18796296f, 1f),
+        EntryCooldownElement to PanelPos(0.17239584f, 0.21203704f, 0.8f),
+        safaripatron.achievements.AchievementToasts to PanelPos(0.5f, 0.030555556f, 1f),
+        SparklingElement to PanelPos(0.5f, 0.14814815f, 1f),
+        AlertsElement to PanelPos(0.5f, 0.46666667f, 2f),
+        TotalElement to PanelPos(0.82708335f, 0.6851852f, 1f),
     )
 
     /** An element's default position for the current screen size. */
-    fun defaultPos(e: HudElement): PanelPos {
-        val client = Minecraft.getInstance()
-        val width = client.window.guiScaledWidth
-        val height = client.window.guiScaledHeight
-        val center = DEFAULT_CENTERS[e]
-        if (center == null || width <= 0 || height <= 0) return e.defaultPos.copy()
-        val size = e.draw(null, client.font, true)
-        val cx = center.first / 960f * width
-        val cy = center.second / 540f * height
-        val x = if (e.centered) cx / width
-            else ((cx - size.w / 2f) / width).coerceIn(0f, ((width - size.w).toFloat() / width).coerceAtLeast(0f))
-        val y = ((cy - size.h / 2f) / height).coerceIn(0f, ((height - size.h).toFloat() / height).coerceAtLeast(0f))
-        return PanelPos(x, y, 1f)
-    }
+    fun defaultPos(e: HudElement): PanelPos = (DEFAULT_LAYOUT[e] ?: e.defaultPos).copy()
 
     /** Every panel back to its default spot. */
     fun resetAll() {

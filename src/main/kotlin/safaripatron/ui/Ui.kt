@@ -163,7 +163,22 @@ object Ui {
             shown = max > 0 && track > knob
             if (!shown) return
             val ky = knobY()
-            g.fill(x, ky, x + width, ky + knob, if (grab >= 0) WHITE else color)
+            // Under the mouse (or held) the bar shows its track and the knob grows a pixel each side and lights up
+            val hot = grab >= 0 || hovered()
+            if (hot) {
+                g.fill(x - 1, top, x + width + 1, top + track, 0x22FFFFFF)
+                g.fill(x - 1, ky, x + width + 1, ky + knob, if (grab >= 0) WHITE else TEXT)
+            } else g.fill(x, ky, x + width, ky + knob, color)
+        }
+
+        /** The mouse is over the bar (the same area that takes a click). */
+        private fun hovered(): Boolean {
+            val mc = net.minecraft.client.Minecraft.getInstance()
+            val win = mc.window
+            if (win.screenWidth <= 0 || win.screenHeight <= 0) return false
+            val mx = mc.mouseHandler.xpos() * win.guiScaledWidth / win.screenWidth
+            val my = mc.mouseHandler.ypos() * win.guiScaledHeight / win.screenHeight
+            return mx >= x - 4 && mx <= x + 6 && my >= top && my <= top + track
         }
 
         private fun knobY() = top + (track - knob) * get().coerceIn(0, max) / max

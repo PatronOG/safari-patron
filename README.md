@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.png" alt="Safari Patron">
+  <img src="docs/images/banner.gif" alt="Safari Patron">
 </p>
 
 <p align="center">

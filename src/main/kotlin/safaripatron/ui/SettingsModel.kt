@@ -144,7 +144,6 @@ object SettingsModel {
         Category("profit", "Profit", "♦", 0xFF8FD16A.toInt(), "Session and total", { s.profitTracker }) {
             listOf(
                 toggle("Profit Tracker", "Turns the whole Profit Tracker system on or off", { s.profitTracker }) { s.profitTracker = it },
-                toggle("Total Profit Panel", "Shows the items you've earned of all time (outside the Safari)", { s.totalProfitHud }) { s.totalProfitHud = it },
                 toggle("Session Profit Panel", "Shows this session's total profit, runs and average run time (in the Safari)", { s.profitHud }) { s.profitHud = it },
                 toggle("Best Profit Shards Panel", "Shows the biome's best shards and how many of each critter are in render", { s.shardPanel }) { s.shardPanel = it },
                 Action("New Session", "Reset your session profit.", "Reset", confirm = true) {
@@ -274,12 +273,6 @@ object SettingsModel {
                         }
                     })
             } + listOf(
-                Info("Total Profit", "The total profit panel"),
-                choice("Total Profit Panel Shows", "Never inside the Safari", listOf("entrance", "all"),
-                    { if (it == "entrance") "Critter Safari Entrance" else "All Places" },
-                    { s.totalProfitWhere }) { s.totalProfitWhere = it },
-                choice("Total Profit Panel Rows", "More scroll in inventories", listOf("5", "10", "15", "20"), { it },
-                    { s.totalProfitRows.toString() }) { s.totalProfitRows = it.toInt(); safaripatron.hud.TotalProfitElement.scroll = 0 },
                 Info("Profit Tracker", "Prices"),
                 choice("Price", "Bazaar price used for values", listOf("instant", "offer"),
                     { if (it == "offer") "Sell Offer" else "Instant Sell" },

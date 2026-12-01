@@ -163,7 +163,7 @@ object SparklingElement : HudElement {
 
 object Hud {
     val elements: List<HudElement> = listOf(RunElement, BiomeElement, SparklingElement, AlertsElement,
-        CollectionElement, TotalElement, ContestElement, ProfitElement, TotalProfitElement,
+        CollectionElement, TotalElement, ContestElement, ProfitElement,
         EntryCooldownElement, BiomeSplitsElement, ShardPanelElement, ObjectivesElement, safaripatron.achievements.AchievementToasts)
 
     /**
@@ -174,7 +174,6 @@ object Hud {
         RunElement to (106 to 66),
         BiomeElement to (49 to 186),
         CollectionElement to (297 to 60),
-        TotalProfitElement to (211 to 164),
         SparklingElement to (479 to 87),
         AlertsElement to (480 to 215),
         ProfitElement to (746 to 71),
@@ -279,45 +278,4 @@ object Hud {
     /** Where the over-screen panels were drawn last frame (for mouse scrolling). */
     val overRects = HashMap<HudElement, IntArray>()
 
-    private val SCROLL_FIRST = Identifier.fromNamespaceAndPath(SafariPatron.MOD_ID, "scroll_first")
-
-    /**
-     * Three independent ways the mouse wheel reaches the Total Profit Tracker in an inventory (mouse hook,
-     * this Fabric screen event, the inventory's own mouseScrolled); whichever runs first scrolls it and uses
-     * the wheel up, so the others (and REI underneath) don't see it. The screen event listener runs in a
-     * phase before every other mod's listener.
-     */
-    fun initScroll() {
-        net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
-            if (screen is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>) {
-                val ev = net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseScroll(screen)
-                ev.addPhaseOrdering(SCROLL_FIRST, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE)
-                ev.register(SCROLL_FIRST) { _, mx, my, _, vertical -> !scrollTotalPanelAt(mx, my, vertical) }
-            }
-        }
-    }
-
-    /** Mouse wheel from the low-level mouse hook (window pixels): true if it scrolled the panel. */
-    fun scrollTotalPanel(vertical: Double): Boolean {
-        val window = Minecraft.getInstance().window
-        if (window.screenWidth <= 0 || window.screenHeight <= 0) return false
-        val mouse = Minecraft.getInstance().mouseHandler
-        val mx = mouse.xpos() * window.guiScaledWidth / window.screenWidth
-        val my = mouse.ypos() * window.guiScaledHeight / window.screenHeight
-        return scrollTotalPanelAt(mx, my, vertical)
-    }
-
-    /** Mouse wheel at GUI coordinates [mx], [my]: true if it was over the total profit panel and scrolled it. */
-    fun scrollTotalPanelAt(mx: Double, my: Double, vertical: Double): Boolean {
-        val client = Minecraft.getInstance()
-        val e = TotalProfitElement
-        val inContainer = client.gui.screen() is net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<*>
-        if (vertical == 0.0 || !inContainer || !e.visible() || client.gui.hud.isHidden) return false
-        val window = client.window
-        val r = rect(e.pos, e.draw(null, client.font, false), window.guiScaledWidth, window.guiScaledHeight, e.centered)
-        val over = mx >= r[0] && mx < r[0] + r[2] && my >= r[1] && my < r[1] + r[3]
-        if (!over) return false
-        e.scrollBy(if (vertical > 0) -1 else 1)
-        return true
-    }
 }

@@ -25,10 +25,12 @@ import java.util.Locale
 class HistoryScreen(private val parent: Screen? = null, start: String = "history") : Screen(Component.literal("Safari Patron Run History")) {
     private enum class Filter(val label: String) { ALL("All"), SPARKLING("✦ Sparkling"), PB("★ PB"), DYE("♦ Dye"), TODAY("Today"), WEEK("This week") }
     private enum class Sort(val label: String) { NEWEST("Newest"), FASTEST("Fastest"), PROFIT("Most profit") }
-    private enum class Tab { HISTORY, STATS, ACHIEVEMENTS }
+    private enum class Tab { HISTORY, STATS, GRAPHS, ACHIEVEMENTS }
     private enum class Range(val label: String) { ALL("All time"), WEEK("This week"), TODAY("Today"), LAST50("Last 50 runs") }
 
-    private var tab = when (start) { "stats" -> Tab.STATS; "achievements" -> Tab.ACHIEVEMENTS; else -> Tab.HISTORY }
+    private var tab = when (start) {
+        "stats" -> Tab.STATS; "graphs" -> Tab.GRAPHS; "achievements" -> Tab.ACHIEVEMENTS; else -> Tab.HISTORY
+    }
     private var range = Range.ALL
 
     private val hits = ArrayList<Ui.Hit>()
@@ -112,7 +114,7 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         Ui.box(g, ix, y, iw, 20, Ui.HEADER, Ui.HEADER_BORDER)
         Ui.text(g, font, "✦ Run History", ix + 6, y + 6, Ui.GREEN)
         var tx = ix + 12 + font.width("✦ Run History") + 10
-        for ((label, target) in listOf<Pair<String, Tab?>>("History" to Tab.HISTORY, "Stats" to Tab.STATS, "Achievements" to Tab.ACHIEVEMENTS)) {
+        for ((label, target) in listOf<Pair<String, Tab?>>("History" to Tab.HISTORY, "Stats" to Tab.STATS, "Graphs" to Tab.GRAPHS, "Achievements" to Tab.ACHIEVEMENTS)) {
             val tw = font.width(label)
             val on = target == tab
             val hover = target != null && Ui.inside(mx, my, tx - 2, y + 2, tw + 4, 16)
@@ -139,7 +141,8 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         g.text(font, "✕", ix + iw - 12, y + 6, if (closeHover) Ui.WHITE else Ui.FAINT, false)
         hits.add(Ui.Hit(ix + iw - 16, y + 3, 14, 14) { onClose() })
         y += 24
-        if (tab == Tab.STATS) { drawStats(g, mx, my, ix, y, iw, y0 + h - 6); return }
+        if (tab == Tab.STATS) { drawOverview(g, mx, my, ix, y, iw, y0 + h - 6); return }
+        if (tab == Tab.GRAPHS) { drawStats(g, mx, my, ix, y, iw, y0 + h - 6); return }
         if (tab == Tab.ACHIEVEMENTS) { drawAchievements(g, mx, my, ix, y, iw, y0 + h - 6); return }
 
         // Summary cards
@@ -485,6 +488,163 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         val ty = (my - 14).coerceIn(2, (height - th - 2).coerceAtLeast(2))
         Ui.box(g, tx, ty, tw, th, 0xF0100A14.toInt(), Ui.FEATURE_BORDER)
         lines.forEachIndexed { i, l -> g.text(font, l, tx + 4, ty + 3 + i * 10, Ui.TEXT, false) }
+    }
+
+    // ---- Stats: your all-time numbers on the left, the Total Profit Tracker on the right ----
+
+    private class Overview(
+        val runs: Int, val sumMs: Long, val averageMs: Long, val captures: Long, val lootShare: Long,
+        val shards: Long, val feathers: Long, val essence: Long, val sparklings: Int, val unique: Int,
+        val macaw: Int, val doomspiral: Int, val wumpa: Int, val hideyho: Int,
+    )
+
+    private var overview: Overview? = null
+    private var overviewKey = -1
+    /** Total Profit Tracker: all time (true) or this session. */
+    private var trackerTotal = true
+    private var trackerScroll = 0
+    private var trackerMax = 0
+    private var trackerRect = intArrayOf(0, 0, 0, 0)
+
+    /** Worked out from every saved run once, then again only after a new run is saved. */
+    private fun overview(): Overview {
+        val t = History.totals
+        overview?.let { if (overviewKey == t.runs) return it }
+        History.ensureCount(Int.MAX_VALUE)
+        var lootShare = 0L; var shards = 0L; var feathers = 0L; var essence = 0L
+        var macaw = 0; var doom = 0; var wumpa = 0; var hideyho = 0
+        for (r in History.runs) {
+            // Every catch by someone else in the party gives you a Loot Share
+            for ((player, caught) in r.players) if (player != r.self) lootShare += caught.size
+            for ((id, n) in r.items) when {
+                id.startsWith("SHARD_") -> shards += n
+                id == safaripatron.profit.Bazaar.FEATHER -> feathers += n
+                id == safaripatron.profit.Bazaar.ESSENCE -> essence += n
+            }
+            val mine = r.players[r.self] ?: continue
+            if ("Macaw" in mine) macaw++
+            if ("Doomspiral" in mine) doom++
+            if ("Wumpa" in mine) wumpa++
+            if ("Hideyho" in mine) hideyho++
+        }
+        val o = Overview(
+            t.runs, t.sumMs, if (t.timed > 0) t.sumMs / t.timed else 0L, t.sumMine, lootShare,
+            shards, feathers, essence, t.yourSparklings, safaripatron.config.Config.s.sparklingCollection.size,
+            macaw, doom, wumpa, hideyho,
+        )
+        overview = o; overviewKey = t.runs
+        return o
+    }
+
+    private fun drawOverview(g: GuiGraphicsExtractor, mx: Int, my: Int, ix: Int, top: Int, iw: Int, bottom: Int) {
+        val gap = 6
+        val leftW = (iw - gap) * 2 / 5
+        val h = bottom - top
+        tooltip = null
+        drawOverviewStats(g, ix, top, leftW, h)
+        drawTracker(g, mx, my, ix + leftW + gap, top, iw - leftW - gap, h)
+        drawTooltip(g, mx, my)
+    }
+
+    private fun drawOverviewStats(g: GuiGraphicsExtractor, x: Int, y: Int, w: Int, h: Int) {
+        card(g, "Stats", x, y, w, h)
+        val o = overview()
+        fun n(v: Long) = "%,d".format(Locale.ROOT, v)
+        val rows = listOf(
+            Triple("Runs in History", n(o.runs.toLong()), Ui.TEXT),
+            Triple("Total Run Time", Profit.duration(o.sumMs), Ui.TEXT),
+            Triple("Average Run", if (o.averageMs > 0) Run.time(o.averageMs) else "—", Ui.GREEN),
+            Triple("Critter Captures", n(o.captures), Ui.TEXT),
+            Triple("Loot-Share Critter Captures", n(o.lootShare), Ui.TEXT),
+            Triple("Shards Received", n(o.shards), Ui.TEXT),
+            Triple("Rainbow Feathers Received", n(o.feathers), Ui.GOLD),
+            Triple("Safari Essence Received", n(o.essence), Ui.TEXT),
+            Triple("All-time Sparklings Caught", n(o.sparklings.toLong()), Ui.GOLD),
+            Triple("Unique Sparklings", "${o.unique}/37", Ui.GOLD),
+            Triple("All-time Macaw Captures", n(o.macaw.toLong()), Ui.TEXT),
+            Triple("All-time Doomspiral Captures", n(o.doomspiral.toLong()), Ui.TEXT),
+            Triple("All-time Wumpa Captures", n(o.wumpa.toLong()), Ui.TEXT),
+            Triple("All-time Hideyho Captures", n(o.hideyho.toLong()), Ui.TEXT),
+        )
+        val rowGap = ((h - 22) / rows.size).coerceIn(11, 16)
+        var ry = y + 20
+        for ((label, value, color) in rows) {
+            if (ry + 9 > y + h - 2) break
+            g.text(font, Ui.fit(font, label, w - 16 - font.width(value)), x + 8, ry, Ui.MUTED, false)
+            g.text(font, value, x + w - 8 - font.width(value), ry, color, false)
+            ry += rowGap
+        }
+    }
+
+    private fun drawTracker(g: GuiGraphicsExtractor, mx: Int, my: Int, x: Int, y: Int, w: Int, h: Int) {
+        card(g, "Total Profit Tracker", x, y, w, h)
+        // [Total] [Session]
+        var px = x + w - 6
+        for ((label, total) in listOf("Session" to false, "Total" to true)) {
+            val pw = font.width(label) + 10
+            px -= pw
+            val on = trackerTotal == total
+            val hover = Ui.inside(mx, my, px, y + 2, pw, 13)
+            Ui.box(g, px, y + 2, pw, 13, if (on) Ui.PILL_ON else if (hover) Ui.CARD_HOVER else Ui.CARD, if (on) Ui.FEATURE_BORDER else Ui.BORDER)
+            g.text(font, label, px + 5, y + 5, if (on) Ui.PILL_ON_TEXT else Ui.MUTED, false)
+            hits.add(Ui.Hit(px, y + 2, pw, 13) { if (trackerTotal != total) { trackerTotal = total; trackerScroll = 0 } })
+            px -= 3
+        }
+
+        val p = Profit
+        val items = (if (trackerTotal) p.totalItems() else p.sessionItems()).entries
+            .map { (id, n) -> Triple(id, n, n * safaripatron.profit.Bazaar.price(id, sellOffer)) }
+            .sortedByDescending { it.third }
+        val total = items.sumOf { it.third }
+        val runs = if (trackerTotal) p.data.totalRuns else p.data.sessionRuns
+
+        // The list scrolls; the total under it stays
+        val footH = 18
+        val lx = x + 6
+        val lw = w - 12
+        val listTop = y + 19
+        val listBottom = y + h - footH - 2
+        val rowStep = 12
+        val fits = ((listBottom - listTop) / rowStep).coerceAtLeast(1)
+        trackerMax = (items.size - fits).coerceAtLeast(0)
+        trackerScroll = trackerScroll.coerceIn(0, trackerMax)
+        trackerRect = intArrayOf(x, listTop, w, listBottom - listTop)
+        if (items.isEmpty()) {
+            g.text(font, if (trackerTotal) "No Safari loot yet" else "No loot this session yet", lx + 2, listTop + 4, Ui.FAINT, false)
+        }
+        var ry = listTop
+        for ((id, n, v) in items.drop(trackerScroll).take(fits)) {
+            val worth = if (v > 0) p.coins(v) else "?"
+            val ww = font.width(worth)
+            val count = "%,dx ".format(Locale.ROOT, n)
+            g.text(font, count, lx + 2, ry + 2, Ui.DIM, false)
+            val nameX = lx + 2 + font.width(count)
+            g.text(font, Ui.fit(font, p.itemColor(id) + p.itemName(id), lw - 14 - ww - font.width(count)), nameX, ry + 2, Ui.WHITE, false)
+            g.text(font, worth, lx + lw - 8 - ww, ry + 2, if (v > 0) Ui.GOLD else 0xFFFF5555.toInt(), false)
+            ry += rowStep
+        }
+        // Scrollbar
+        if (trackerMax > 0) {
+            val trackH = listBottom - listTop
+            val barH = (trackH * fits / items.size).coerceAtLeast(10)
+            val barY = listTop + (trackH - barH) * trackerScroll / trackerMax
+            g.fill(lx + lw - 3, listTop, lx + lw - 1, listBottom, Ui.BORDER)
+            g.fill(lx + lw - 3, barY, lx + lw - 1, barY + barH, Ui.DIM)
+        }
+        // Total
+        val fy = y + h - footH
+        g.fill(x + 1, fy - 1, x + w - 1, fy, Ui.BORDER)
+        val perRun = if (runs > 0) total / runs else 0.0
+        val label = if (trackerTotal) "Total Profit: " else "Session Profit: "
+        val line = "${p.coins(total)} coins"
+        val sub = " (${p.coinsShort(perRun)} per run)"
+        g.text(font, label, x + 8, fy + 5, Ui.TEXT, false)
+        g.text(font, line, x + 8 + font.width(label), fy + 5, Ui.GOLD, false)
+        g.text(font, sub, x + 8 + font.width(label) + font.width(line), fy + 5, Ui.DIM, false)
+        safaripatron.profit.Bazaar.warning()?.let { w2 ->
+            g.text(font, "⚠", x + w - 14, fy + 5, 0xFFFF5555.toInt(), false)
+            if (Ui.inside(mx, my, x + w - 16, fy + 2, 12, 12)) tooltip = w2
+        }
     }
 
     private fun card(g: GuiGraphicsExtractor, title: String, x: Int, y: Int, w: Int, h: Int) {
@@ -919,6 +1079,12 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
         if (tab == Tab.ACHIEVEMENTS) { achScroll = (achScroll - (scrollY * 30).toInt()).coerceIn(0, achMax); return true }
+        if (tab == Tab.STATS) {
+            val r = trackerRect
+            if (mouseX >= r[0] && mouseX < r[0] + r[2] && mouseY >= r[1] && mouseY < r[1] + r[3])
+                trackerScroll = (trackerScroll - (scrollY * 3).toInt()).coerceIn(0, trackerMax)
+            return true
+        }
         if (tab != Tab.HISTORY) return true
         val d = detailRect
         if (mouseX >= d[0] && mouseX < d[0] + d[2] && mouseY >= d[1] && mouseY < d[1] + d[3]) {

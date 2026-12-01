@@ -207,7 +207,7 @@ Reset buttons ask before deleting.
 - **Run Details:** Biome completion times, profit at both Instant Sell and Sell Offer prices, every party member's uniques in the color of the biome they did, sparklings and who caught them, and the loot.
 - **Filters and Sorting:** Show only sparkling runs, record runs, Emerald Dye runs, today or this week; sort by newest, fastest or most profitable. Switch between Instant Sell and Sell Offer values at the top.
 - **Overview:** Total runs, time played, total profit, fastest run and your sparkling rate at a glance.
-- **Stats:** Your all-time numbers (runs, run time, captures, Loot Share captures, shards, Rainbow Feathers, Safari Essence, sparklings and Macaw, Doomspiral, Wumpa and Hideyho captures) next to the Total Profit Tracker.
+- **Stats:** Your numbers from Run History (runs, run time, captures, Loot Share captures, shards, Rainbow Feathers and Safari Essence) next to the Total Profit Tracker.
 - **Graphs:** Run time and profit graphs with your all-time average (hover a profit bar to see that run), your last 10 runs against your average, clear stats per biome, sparkling stats, records and the players you play with most. Choose all time, this week, today or the last 50 runs.
 - **Achievements:** 42 achievements across 9 rarities, from Common to Impossible, with points, progress bars and rarity filters. Your past runs count too. Coin achievements count at Sell Offer prices, whatever your price setting.
 - Open it with `/sp history` or from the main menu.

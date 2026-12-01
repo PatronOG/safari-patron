@@ -550,28 +550,51 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         card(g, "Stats", x, y, w, h)
         val o = overview()
         fun n(v: Long) = "%,d".format(Locale.ROOT, v)
-        val rows = listOf(
-            Triple("Runs in History", n(o.runs.toLong()), Ui.TEXT),
-            Triple("Total Run Time", Profit.duration(o.sumMs), Ui.TEXT),
-            Triple("Average Run", if (o.averageMs > 0) Run.time(o.averageMs) else "—", Ui.GREEN),
-            Triple("Critter Captures", n(o.captures), Ui.TEXT),
-            Triple("Loot-Share Critter Captures", n(o.lootShare), Ui.TEXT),
-            Triple("Shards Received", n(o.shards), Ui.TEXT),
-            Triple("Rainbow Feathers Received", n(o.feathers), Ui.GOLD),
-            Triple("Safari Essence Received", n(o.essence), Ui.TEXT),
-            Triple("All-time Sparklings Caught", n(o.sparklings.toLong()), Ui.GOLD),
-            Triple("Unique Sparklings", "${o.unique}/37", Ui.GOLD),
-            Triple("All-time Macaw Captures", n(o.macaw.toLong()), Ui.TEXT),
-            Triple("All-time Doomspiral Captures", n(o.doomspiral.toLong()), Ui.TEXT),
-            Triple("All-time Wumpa Captures", n(o.wumpa.toLong()), Ui.TEXT),
-            Triple("All-time Hideyho Captures", n(o.hideyho.toLong()), Ui.TEXT),
+        // null label = a section heading; null value = waits for the Hypixel API
+        class Line(val label: String, val value: String? = null, val color: Int = Ui.TEXT, val heading: Boolean = false, val sub: Int = 0)
+        val api = "Coming soon"
+        val lines = listOf(
+            Line("Stats from History", heading = true),
+            Line("Runs Completed", n(o.runs.toLong())),
+            Line("Total Run Time", Profit.duration(o.sumMs)),
+            Line("Average Run Time", if (o.averageMs > 0) Run.time(o.averageMs) else "—", Ui.GREEN),
+            Line("Critter Captures", n(o.captures)),
+            Line("Loot-Share Critter Captures", n(o.lootShare)),
+            Line("Shards Received", n(o.shards)),
+            Line("Rainbow Feathers Received", n(o.feathers), Ui.GOLD),
+            Line("Safari Essence Received", n(o.essence)),
+            Line("Stats from API", api, heading = true),
+            Line("Unique Sparklings"),
+            Line("All-time Sparklings Caught"),
+            Line("Total Captures"),
+        ) + Biome.entries.map { Line(it.label, sub = it.color) } + listOf(
+            Line("All-time Macaw Captures"),
+            Line("All-time Doomspiral Captures"),
+            Line("All-time Wumpa Captures"),
+            Line("All-time Hideyho Captures"),
         )
-        val rowGap = ((h - 22) / rows.size).coerceIn(11, 16)
-        var ry = y + 20
-        for ((label, value, color) in rows) {
+        // Spread over the card; a heading gets a little extra room above it
+        val extra = 4
+        val rowGap = ((h - 22 - extra) / lines.size).coerceIn(10, 15)
+        var ry = y + 18
+        for ((i, l) in lines.withIndex()) {
+            if (l.heading && i > 0) ry += extra
             if (ry + 9 > y + h - 2) break
-            g.text(font, Ui.fit(font, label, w - 16 - font.width(value)), x + 8, ry, Ui.MUTED, false)
-            g.text(font, value, x + w - 8 - font.width(value), ry, color, false)
+            when {
+                l.heading -> {
+                    g.text(font, l.label.uppercase(), x + 8, ry, 0xFFCFDAC6.toInt(), false)
+                    l.value?.let { g.text(font, it, x + w - 8 - font.width(it), ry, Ui.DIM, false) }
+                }
+                l.value == null -> {
+                    val lx = if (l.sub != 0) x + 18 else x + 8
+                    g.text(font, l.label, lx, ry, if (l.sub != 0) (l.sub and 0xFFFFFF) or (0xAA shl 24) else Ui.FAINT, false)
+                    g.text(font, "—", x + w - 8 - font.width("—"), ry, Ui.FAINT, false)
+                }
+                else -> {
+                    g.text(font, Ui.fit(font, l.label, w - 16 - font.width(l.value)), x + 8, ry, Ui.MUTED, false)
+                    g.text(font, l.value, x + w - 8 - font.width(l.value), ry, l.color, false)
+                }
+            }
             ry += rowGap
         }
     }

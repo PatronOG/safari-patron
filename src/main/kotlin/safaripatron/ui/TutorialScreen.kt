@@ -226,7 +226,7 @@ class TutorialScreen(private var page: Int = 0) : Screen(Component.literal("Safa
         val cmds = listOf(
             "/sp" to "Open the menu", "/sp hud, /sp gui" to "Move and resize panels",
             "/sp stats" to "Your stats and the Total Profit Tracker", "/sp history" to "Every run you've done",
-            "/sp tutorial" to "Show this tour again",
+            "/sp tutorial" to "Show this tour again", "/sp help" to "See every command",
         )
         val cmdW = cmds.maxOf { font.width(it.first) } + 12
         val blockW = cmdW + cmds.maxOf { font.width(it.second) }

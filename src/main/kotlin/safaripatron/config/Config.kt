@@ -82,7 +82,7 @@ class Settings {
     var floorCoinRule = "one"
     var floorIceRule = "always"
     /** What floats above a priority drop once its priority is done: "none" (box only), "hologram", "name" or "both". */
-    var floorDoneDisplay = "hologram"
+    var floorDoneDisplay = "none"
     var incenseCandleTarget = true
     /** Off by default: it attacks for you while the button is held. */
     var rockmiteHoldClick = false
@@ -210,11 +210,11 @@ class Settings {
     /** Background opacity of every panel, 0..100 percent. */
     var panelOpacity = 55
     /** 30 s countdown after "... entered Critter Safari!", with a sound when it is over. */
-    var entryCooldownHud = true
+    var entryCooldownHud = false
     var entryCooldownSound = true
     var entryCooldownPanel = PanelPos(-1f, 0.20f)
     /** Each biome's time on the run clock as soon as it is done. */
-    var biomeSplitsHud = true
+    var biomeSplitsHud = false
     /** Splits also show + / − against the PB from the start of the run. */
     var biomeSplitsCompare = false
     var splitsPanel = PanelPos(0.22f, 0.28f)
@@ -228,12 +228,11 @@ class Settings {
     /** "Give your ticket!" from ticketReminderAt to ticketReminderUntil seconds after entering, while no Critter Capsules have arrived. */
     var ticketReminder = true
     var ticketReminderAt = 20
-    var ticketReminderUntil = 25
+    var ticketReminderUntil = 29
     var ticketPanel = PanelPos(-1f, 0.38f)
     /** Lake Clear!: the Icy lake's three critters are caught (only for the party's Icy player). */
     var lakeClear = true
     /** Our Safari Patron poster over the painting on the Haunted stairs. */
-    var hauntedPainting = true
     /** Clear Chat: hidden from chat only; the mod still reads these lines. */
     /** The first-time tour was seen (or skipped); players from before 5.0 never get it on their own. */
     var tutorialSeen = false
@@ -244,7 +243,7 @@ class Settings {
     var hideBiomeMessages = false
     /** Clear Chat messages switched away from their default, "group.message" -> hidden. */
     var chatMessages: MutableMap<String, Boolean> = HashMap()
-    var lakeClearSeconds = 3
+    var lakeClearSeconds = 2
     var lakePanel = PanelPos(-1f, 0.44f)
     /** One panel for every alert: Hideyho, Ticket Reminder, Lake Clear, warp check and announcements. */
     var alertsPanel = PanelPos(-1f, 0.40f)
@@ -274,11 +273,11 @@ class Settings {
     /** Other colors from Customizations: nest, wall, honeyhive, capsulePath, capsuleHit, sparkling, sparklingWaypoint, hideyhoInside, hideyhoOutside. */
     var customColors: MutableMap<String, Int> = HashMap()
     /** What marks a known floor drop: "hologram" (item picture), "name" (item name), "both". */
-    var floorDropDisplay = "hologram"
+    var floorDropDisplay = "both"
     /** Floor drop holograms also show through walls, fainter while hidden. */
     var floorHologramWalls = true
     /** How strong a hidden hologram is, 10..100 percent. */
-    var floorHologramWallOpacity = 50
+    var floorHologramWallOpacity = 100
 
     /** 1 = centered panels store their center x (not their left edge). */
     var hudVersion = 0
@@ -362,7 +361,7 @@ object Config {
             s.ticketReminderAt = s.ticketReminderAt.coerceIn(5, 28)
             s.ticketReminderUntil = s.ticketReminderUntil.coerceIn(s.ticketReminderAt + 1, 29)
             if (s.hideyhoDisplay !in listOf("above", "panel", "both")) s.hideyhoDisplay = "above"
-            if (s.floorDoneDisplay !in listOf("none", "hologram", "name", "both")) s.floorDoneDisplay = "hologram"
+            if (s.floorDoneDisplay !in listOf("none", "hologram", "name", "both")) s.floorDoneDisplay = "none"
             if (s.shardPanelCustom == null) s.shardPanelCustom = linkedSetOf()
             if (s.menuTheme == null) s.menuTheme = "safari"
             // Sunset was replaced by Galaxy
@@ -384,7 +383,7 @@ object Config {
             if (s.critterColors == null) s.critterColors = HashMap()
             if (s.dropColors == null) s.dropColors = HashMap()
             if (s.customColors == null) s.customColors = HashMap()
-            if (s.floorDropDisplay !in setOf("hologram", "name", "both")) s.floorDropDisplay = "hologram"
+            if (s.floorDropDisplay !in setOf("hologram", "name", "both")) s.floorDropDisplay = "both"
             // The single Top Shards switch became a choice per biome
             if (s.shardPanelTop == false) for (b in safaripatron.data.Biome.entries)
                 if (b.critters.any { it.name in s.shardPanelCustom }) s.shardPanelModes[b.name] = "custom"

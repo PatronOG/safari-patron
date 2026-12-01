@@ -127,7 +127,6 @@ object SettingsModel {
                 toggle("Rockmite Clicker", "Hold left mouse on a Rockmite mound to repeat attacks §c(Use at your own risk)", { s.rockmiteHoldClick }) { s.rockmiteHoldClick = it },
                 toggle("Incense Candle Hitbox", "Target the full red candle block while holding Soothing Incense in Haunted §c(Use at your own risk)", { s.incenseCandleTarget }) { s.incenseCandleTarget = it },
                 toggle("Clear Water", "See through Safari water", { s.clearWater }) { s.clearWater = it },
-                toggle("Safari Patron Painting", "Our poster over the painting on the Haunted stairs. Only you see it", { s.hauntedPainting }) { s.hauntedPainting = it },
             )
         },
         Category("contest", "Miria's Contest", "✪", 0xFFFFCC66.toInt(), "Timer, ticket, alerts", { s.contest }) {

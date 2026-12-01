@@ -91,7 +91,11 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         }
         return when (sort) {
             Sort.NEWEST -> all.sortedByDescending { it.id }
-            Sort.FASTEST -> all.filter { it.ms > 0 }.sortedBy { it.ms } + all.filter { it.ms <= 0 }.sortedByDescending { it.id }
+            // Full clears (All but Macaw or Everything) by time, then the rest newest first
+            Sort.FASTEST -> {
+                val full = all.filter { it.ms > 0 && History.totals.fullClear(it) }
+                full.sortedBy { it.ms } + (all - full.toSet()).sortedByDescending { it.id }
+            }
             Sort.PROFIT -> all.sortedByDescending { it.valueAt(sellOffer) }
         }
     }

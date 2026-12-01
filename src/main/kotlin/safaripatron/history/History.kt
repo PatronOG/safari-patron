@@ -75,6 +75,8 @@ class HistoryIndex {
     var critters: MutableMap<String, CritterStat> = LinkedHashMap()
     var chunks: MutableList<ChunkInfo> = ArrayList()
     var totals = Totals()
+    /** Fastest picked again from full clears only (All but Macaw or Everything). */
+    var fastestFull = false
     /** Every run has both values (Instant Sell and Sell Offer), from 2.2 on. */
     var valuesDone = false
     /** Older runs' second value comes from today's price ratio (not today's prices). */
@@ -172,7 +174,7 @@ object History {
         val raw = Paths.read(indexFile)
         val loaded = raw?.let { runCatching { gson.fromJson(it, HistoryIndex::class.java) }.getOrNull() }
         when {
-            loaded != null -> { index = fixNulls(loaded); loadNewest() }
+            loaded != null -> { index = fixNulls(loaded); loadNewest(); fixFastest() }
             raw != null -> rebuildFromFiles()
             Files.exists(Paths.history) -> migrateV1()
             else -> index = HistoryIndex()
@@ -188,6 +190,19 @@ object History {
         if (i.totals == null) i.totals = Totals()
         i.totals.fixNulls()
         return i
+    }
+
+    /** Fastest Run came from any timed run before; once, pick it again from full clears only. */
+    private fun fixFastest() {
+        if (index.fastestFull) return
+        ensureCount(Int.MAX_VALUE)
+        val t = index.totals
+        val best = runs.filter { it.ms > 0 && t.fullClear(it) }.minByOrNull { it.ms }
+        t.fastestMs = best?.ms ?: 0L
+        t.fastestId = best?.id ?: 0
+        index.fastestFull = true
+        saveIndex()
+        version++
     }
 
     /** The newest file, and the one before it when the newest has fewer than 50 runs (for graphs and "Last 50"). */

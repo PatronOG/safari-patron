@@ -231,7 +231,7 @@ Reset buttons ask before deleting.
 - **Clear Water:** See through the water in the Safari, with adjustable opacity.
 
 ### ✨ Quality of Life
-- **Main Menu:** `/sp` opens a menu with every feature, its settings, and your Run History, Stats and Achievements.
+- **Main Menu:** `/sp` opens a menu with every feature, its settings, and your Run History, Stats & Graphs and Achievements.
 - **Settings:** Every setting in one place, with search.
 - **HUD Editor:** /sp hud lets you drag and resize every panel, with center guides that snap.
 - **Hideyho:** With chat open, click anywhere in it to pick `[Sure]`

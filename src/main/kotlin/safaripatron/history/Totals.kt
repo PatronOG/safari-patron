@@ -62,6 +62,9 @@ class Totals {
         return this
     }
 
+    /** Only a run that cleared All but Macaw or Everything can be the fastest. */
+    fun fullClear(r: RunRecord) = r.biomeMs.containsKey("allButMacaw") || r.biomeMs.containsKey("all")
+
     fun add(r: RunRecord) {
         runs++
         sumValue += r.value
@@ -70,7 +73,7 @@ class Totals {
         if (r.ms > 0) {
             timed++
             sumMs += r.ms
-            if (fastestMs <= 0 || r.ms < fastestMs) { fastestMs = r.ms; fastestId = r.id }
+            if (fullClear(r) && (fastestMs <= 0 || r.ms < fastestMs)) { fastestMs = r.ms; fastestId = r.id }
         }
         if (richestId == 0 || r.value > richestValue) { richestValue = r.value; richestId = r.id }
         if (richestOfferId == 0 || r.offer > richestOffer) { richestOffer = r.offer; richestOfferId = r.id }

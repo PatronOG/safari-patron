@@ -547,14 +547,13 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
     }
 
     private fun drawOverviewStats(g: GuiGraphicsExtractor, x: Int, y: Int, w: Int, h: Int) {
-        card(g, "Stats", x, y, w, h)
+        card(g, "Stats from History", x, y, w, h)
         val o = overview()
         fun n(v: Long) = "%,d".format(Locale.ROOT, v)
         // null label = a section heading; null value = waits for the Hypixel API
         class Line(val label: String, val value: String? = null, val color: Int = Ui.TEXT, val heading: Boolean = false, val sub: Int = 0)
         val api = "Coming soon"
         val lines = listOf(
-            Line("Stats from History", heading = true),
             Line("Runs Completed", n(o.runs.toLong())),
             Line("Total Run Time", Profit.duration(o.sumMs)),
             Line("Average Run Time", if (o.averageMs > 0) Run.time(o.averageMs) else "—", Ui.GREEN),
@@ -578,11 +577,13 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         val rowGap = ((h - 22 - extra) / lines.size).coerceIn(10, 15)
         var ry = y + 18
         for ((i, l) in lines.withIndex()) {
-            if (l.heading && i > 0) ry += extra
+            if (l.heading) ry += extra
             if (ry + 9 > y + h - 2) break
             when {
                 l.heading -> {
-                    g.text(font, l.label.uppercase(), x + 8, ry, 0xFFCFDAC6.toInt(), false)
+                    // Like the card's own title, under a line across the card
+                    g.fill(x + 1, ry - 4, x + w - 1, ry - 3, Ui.BORDER)
+                    g.text(font, l.label, x + 6, ry, Ui.WHITE, false)
                     l.value?.let { g.text(font, it, x + w - 8 - font.width(it), ry, Ui.DIM, false) }
                 }
                 l.value == null -> {

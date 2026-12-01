@@ -204,6 +204,9 @@ class TutorialScreen(private var page: Int = 0) : Screen(Component.literal("Safa
         val tx = sx + sw + 12
         val tips = listOf("Drag a panel to move it." to Ui.TEXT, "Scroll on it to resize it." to Ui.TEXT, "Right-click to reset it." to Ui.TEXT)
         tips.forEachIndexed { i, (t, c) -> g.text(font, Ui.fit(font, t, ix + iw - tx), tx, sy + 12 + i * 16, c, false) }
+        // The editor only lists panels that are on
+        Ui.wrap(font, "Panels that are turned off don't show up in the editor.", ix + iw - tx, 3)
+            .forEachIndexed { i, line -> g.text(font, line, tx, sy + 66 + i * 10, Ui.DIM, false) }
         // Open the editor; it comes back to this page
         val label = "Open the panel editor"
         val bw = font.width(label) + 16
@@ -213,7 +216,7 @@ class TutorialScreen(private var page: Int = 0) : Screen(Component.literal("Safa
         Ui.box(g, bx, by, bw, 16, if (hover) Ui.PILL_ON else Ui.CARD, Ui.FEATURE_BORDER)
         g.text(font, label, bx + 8, by + 4, if (hover) Ui.PILL_ON_TEXT else Ui.WHITE, false)
         hits.add(Ui.Hit(bx, by, bw, 16) { minecraft.gui.setScreen(safaripatron.hud.HudEditScreen(this)) })
-        center(g, "You can also use /sp hud any time.", ix + iw / 2, by + 22, Ui.FAINT)
+        center(g, "You can also use /sp hud or /sp gui any time.", ix + iw / 2, by + 22, Ui.FAINT)
     }
 
     private fun done(g: GuiGraphicsExtractor, ix: Int, top: Int, iw: Int) {
@@ -221,7 +224,7 @@ class TutorialScreen(private var page: Int = 0) : Screen(Component.literal("Safa
         Ui.logo(g, cx - 16, top, 32)
         center(g, "Head to the Critter Safari and have fun!", cx, top + 38, Ui.WHITE)
         val cmds = listOf(
-            "/sp" to "Open the menu", "/sp hud" to "Move and resize panels",
+            "/sp" to "Open the menu", "/sp hud, /sp gui" to "Move and resize panels",
             "/sp stats" to "Your stats and the Total Profit Tracker", "/sp history" to "Every run you've done",
             "/sp tutorial" to "Show this tour again",
         )

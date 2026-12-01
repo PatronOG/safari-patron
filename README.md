@@ -195,7 +195,7 @@ Reset buttons ask before deleting.
 ### ♦ Profit Tracker
 - **Session Profit:** Shard, Safari Essence, Rainbow Feather and Emerald Dye profits, total, run count, average run time and profit per hour.
 - **Session Clock:** Starts when you arrive in the Safari and pauses when you're away from it.
-- **Total Profit Tracker:** All-time profit item by item, in rarity colors, with total runs and total profit. Shows at the Critter Safari Entrance by default, or everywhere outside the Safari. Never inside the Safari.
+- **Total Profit Tracker:** In the Stats page: all-time or this session's profit item by item, in rarity colors, with the total profit and profit per run.
 - **Emerald Dye:** Your own Emerald Dyes count too, at the Auction House's lowest BIN price.
 - **Top Shards:** `/sp topshards` lists each biome's 5 most profitable shards in chat.
 - **Scroll Support:** Choose how many items it shows (5, 10, 15 or 20); scroll with your mouse wheel over the panel while an inventory is open.
@@ -207,7 +207,8 @@ Reset buttons ask before deleting.
 - **Run Details:** Biome completion times, profit at both Instant Sell and Sell Offer prices, every party member's uniques in the color of the biome they did, sparklings and who caught them, and the loot.
 - **Filters and Sorting:** Show only sparkling runs, record runs, Emerald Dye runs, today or this week; sort by newest, fastest or most profitable. Switch between Instant Sell and Sell Offer values at the top.
 - **Overview:** Total runs, time played, total profit, fastest run and your sparkling rate at a glance.
-- **Stats:** Run time and profit graphs with your all-time average (hover a profit bar to see that run), your last 10 runs against your average, clear stats per biome, sparkling stats, records and the players you play with most. Choose all time, this week, today or the last 50 runs.
+- **Stats:** Your all-time numbers (runs, run time, captures, Loot Share captures, shards, Rainbow Feathers, Safari Essence, sparklings and Macaw, Doomspiral, Wumpa and Hideyho captures) next to the Total Profit Tracker.
+- **Graphs:** Run time and profit graphs with your all-time average (hover a profit bar to see that run), your last 10 runs against your average, clear stats per biome, sparkling stats, records and the players you play with most. Choose all time, this week, today or the last 50 runs.
 - **Achievements:** 42 achievements across 9 rarities, from Common to Impossible, with points, progress bars and rarity filters. Your past runs count too. Coin achievements count at Sell Offer prices, whatever your price setting.
 - Open it with `/sp history` or from the main menu.
 
@@ -270,6 +271,7 @@ Reset buttons ask before deleting.
 | `/sp capsule` | Toggle the Capsule Helper |
 | `/sp contest` | Toggle the Miria's Contest tracker |
 | `/sp sessionprofit` or `/sp sp` | Show your session profit in chat (click to copy) |
+| `/sp stats` | Open your stats and the Total Profit Tracker |
 | `/sp totalprofit` or `/sp tp` | Show your all-time Safari profit in chat (click to copy) |
 | `/sp resetsession` | Start a new profit session |
 | `/sp warp` | Toggle the warp check in party chat |

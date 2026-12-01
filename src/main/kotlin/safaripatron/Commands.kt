@@ -50,6 +50,7 @@ object Commands {
         "§e/sp contest §7— toggle the Miria's Contest tracker",
         "§e/sp resetsession §7— reset your session profit",
         "§e/sp sessionprofit §7or §e/sp sp §7— show your session profit in chat",
+        "§e/sp stats §7— your stats and the Total Profit Tracker",
         "§e/sp totalprofit §7or §e/sp tp §7— show your total Safari profit in chat",
         "§e/sp sparkling §7— toggle sparkling finder",
         "§e/sp sparkling clear §7— clear the sparkling panel",
@@ -89,6 +90,7 @@ object Commands {
                     .then(ClientCommands.literal("hud").executes { MenuNav.open(HudEditScreen()); 1 })
                     .then(ClientCommands.literal("gui").executes { MenuNav.open(HudEditScreen()); 1 })
                     .then(ClientCommands.literal("history").executes { MenuNav.open(safaripatron.ui.HistoryScreen()); 1 })
+                    .then(ClientCommands.literal("stats").executes { MenuNav.open(safaripatron.ui.HistoryScreen(null, "stats")); 1 })
                     .then(ClientCommands.literal("boxes").executes { MenuNav.open(safaripatron.ui.BoxScreen()); 1 })
                     .then(ClientCommands.literal("topshards").executes { ctx -> topShards(ctx.source); 1 })
                     .then(ClientCommands.literal("bestparty").executes { ctx -> bestParty(ctx.source); 1 })

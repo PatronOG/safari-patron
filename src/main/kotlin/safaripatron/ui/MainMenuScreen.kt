@@ -80,7 +80,7 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
             Card("☰", Ui.GREEN, "Run History", "Every run with its time, loot and party stats",
                 if (t.runs > 0) "${"%,d".format(java.util.Locale.ROOT, t.runs)} runs · $todayRuns today" else "No runs yet", Ui.GREEN,
                 action = { MenuNav.open(HistoryScreen(this, "history")) }),
-            Card("▲", 0xFF55FFFF.toInt(), "Stats", "Graphs, records, clear stats and party history stats",
+            Card("▲", 0xFF55FFFF.toInt(), "Stats", "Your stats, the Total Profit Tracker and graphs",
                 if (t.fastestMs > 0) "Fastest ${Run.time(t.fastestMs)} · avg ${Run.time(t.averageMs.toLong())}" else "No timed runs yet",
                 0xFF55FFFF.toInt(), action = { MenuNav.open(HistoryScreen(this, "stats")) }),
             Card("★", 0xFFFFAA00.toInt(), "Achievements", "${Achievements.all.size} achievements across ${safaripatron.achievements.Tier.entries.size} rarities",

@@ -40,7 +40,6 @@ object SafariPatron : ClientModInitializer {
         WorldRender.init()
         Hud.init()
         safaripatron.cinematic.SparklingCinematic.init()
-        Hud.initScroll()
         Party.init()
         Structures.init()
         safaripatron.resources.FloorDrops.init()

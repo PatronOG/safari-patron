@@ -68,7 +68,7 @@ class AchievementData {
     /** Night Shift: runs finished between midnight and 6 AM; counted over the old runs once. */
     var nightRuns = 0
     var nightCounted = false
-    /** No DT!: runs in a row started within a minute of the last one ending (only runs from 4.2 on). */
+    /** No DT!: runs in a row started within a minute of the last one ending (only runs from 5.0 on). */
     var noDtStreak = 0
     var bestNoDt = 0
     var lastRunEnd = 0L

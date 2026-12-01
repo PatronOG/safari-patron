@@ -634,10 +634,12 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
         // Total
         val fy = y + h - footH
         g.fill(x + 1, fy - 1, x + w - 1, fy, Ui.BORDER)
-        val perRun = if (runs > 0) total / runs else 0.0
+        // Per run from finished runs only: the run in progress would make the average look higher
+        val finished = if (trackerTotal) p.data.totalItems else p.data.sessionItems
+        val finishedValue = finished.entries.sumOf { (id, n) -> n * safaripatron.profit.Bazaar.price(id, sellOffer) }
         val label = if (trackerTotal) "Total Profit: " else "Session Profit: "
         val line = "${p.coins(total)} coins"
-        val sub = " (${p.coinsShort(perRun)} per run)"
+        val sub = if (runs > 0) " (${p.coinsShort(finishedValue / runs)} per run)" else if (items.isNotEmpty()) " (current run)" else ""
         g.text(font, label, x + 8, fy + 5, Ui.TEXT, false)
         g.text(font, line, x + 8 + font.width(label), fy + 5, Ui.GOLD, false)
         g.text(font, sub, x + 8 + font.width(label) + font.width(line), fy + 5, Ui.DIM, false)

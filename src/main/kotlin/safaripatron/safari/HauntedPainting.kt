@@ -4,7 +4,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
 import net.minecraft.world.phys.Vec3
 import safaripatron.SafariPatron
-import safaripatron.config.Config
 import safaripatron.render.WorldRender
 
 /**
@@ -21,7 +20,7 @@ object HauntedPainting {
     private const val HEIGHT = 4.0
 
     fun collect(client: Minecraft, out: WorldRender.Batch) {
-        if (!Config.s.hauntedPainting || !Safari.inSafari) return
+        if (!Safari.inSafari) return
         val p = client.player ?: return
         if (p.distanceToSqr(-3.5, 78.0, Z) > 64.0 * 64.0) return
         out.wallPicture(TEXTURE, TOP_LEFT, TOP_RIGHT, HEIGHT)

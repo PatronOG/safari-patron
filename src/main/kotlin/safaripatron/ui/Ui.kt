@@ -130,8 +130,8 @@ object Ui {
         rounded(g, kx, y + 1, 8, 8, WHITE)
     }
 
-    fun logo(g: GuiGraphicsExtractor, x: Int, y: Int, size: Int) {
-        g.blit(RenderPipelines.GUI_TEXTURED, logoFor(Theme.current), x, y, 0f, 0f, size, size, 128, 128, 128, 128, -1)
+    fun logo(g: GuiGraphicsExtractor, x: Int, y: Int, size: Int, theme: Theme = Theme.current) {
+        g.blit(RenderPipelines.GUI_TEXTURED, logoFor(theme), x, y, 0f, 0f, size, size, 128, 128, 128, 128, -1)
     }
 
     class Hit(val x: Int, val y: Int, val w: Int, val h: Int, val action: () -> Unit) {

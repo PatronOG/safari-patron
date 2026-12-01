@@ -23,7 +23,8 @@ object MenuNav {
         val client = Minecraft.getInstance()
         client.execute { client.gui.setScreen(screen) }
     }
-    fun openMain() = open(MainMenuScreen())
+    /** The main menu; a new player's first /sp shows the tour instead. */
+    fun openMain() = open(if (safaripatron.config.Config.s.tutorialSeen) MainMenuScreen() else TutorialScreen())
     /** The hitbox editor with one biome's critters, back to the screen it was opened from. */
     fun openBoxes(biome: safaripatron.data.Biome? = null) {
         val client = Minecraft.getInstance()

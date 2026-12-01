@@ -232,8 +232,10 @@ object Achievements {
                 total = { Critters.all.all { it.name in Config.s.sparklingCollection } },
                 progress = { dex().toDouble() to Critters.TOTAL.toDouble() }),
             timeAch("lightning_run", "Lightning Run", "Finish Everything in under 1:45.", Tier.IMPOSSIBLE, { best("all") }, 105_000),
-            Achievement("shiny_storm", "Shiny Storm", "See 4 sparklings caught in a single run.", Tier.IMPOSSIBLE,
-                perRun = { it.sparklings.size >= 4 }, progress = { data.maxSparklings.toDouble() to 4.0 }),
+            // 3 has been seen once in the Safari's history, 4 never
+            Achievement("shiny_storm", "Shiny Storm", "See 3 sparklings caught in a single run.", Tier.IMPOSSIBLE,
+                perRun = { it.sparklings.size >= 3 }, total = { data.maxSparklings >= 3 },
+                progress = { data.maxSparklings.toDouble() to 3.0 }),
         )
     }
 

@@ -234,15 +234,17 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val blockH = 15 + 14 + 7 * 12 + 11
         val blockTop = y + h - 6 - blockH
         modelRect = intArrayOf(x + 1, y + 1, w - 2, (blockTop - y - 2).coerceAtLeast(mh))
+        // The model and "Drag to turn" in the middle of the room above the name
+        val my0 = y + ((blockTop - y) - (mh + 14)).coerceAtLeast(0) / 2
         val m = model(c)
-        val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, y + 4 + mh / 2, minOf(w - 20, mh - 10) * .6f,
+        val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, my0 + 4 + mh / 2, minOf(w - 20, mh - 10) * .6f,
             spin() + handTurn, maxOf(w, mh) / 2, CritterTweaks.dexDetail.get(c.name), c.name, dark = !got)
-        if (!drawn) icon(g, c, x + w / 2, y + 4 + mh / 2, 4f, !got)
+        if (!drawn) icon(g, c, x + w / 2, my0 + 4 + mh / 2, 4f, !got)
         if (drawn) {
             val hint = "Drag to turn"
-            g.text(font, hint, x + (w - font.width(hint)) / 2, y + mh + 2, Ui.FAINT, false)
+            g.text(font, hint, x + (w - font.width(hint)) / 2, my0 + mh + 2, Ui.FAINT, false)
         }
-        var cy = maxOf(blockTop, y + mh + 16)
+        var cy = maxOf(blockTop, my0 + mh + 16)
 
         val title = Ui.fit(font, c.name, ((iw - 2) / 1.5f).toInt())
         if (got) Ui.wave(g, font, title, ix.toFloat(), cy.toFloat(), 1.5f)

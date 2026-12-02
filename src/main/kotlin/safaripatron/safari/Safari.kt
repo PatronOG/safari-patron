@@ -145,8 +145,10 @@ object Safari {
             }
             is ChatParser.SparklingCaught -> {
                 SparklingFinder.caught(event.critter, byMe = event.player.equals(selfName, ignoreCase = true))
-                // All-time sparkling collection (you or your party)
+                // All-time sparkling collection (you or your party), and the party message with its count
+                val registeredBefore = event.critter in Config.s.sparklingCollection
                 if (Config.s.sparklingCollection.add(event.critter)) Config.save()
+                safaripatron.sparkling.SparklingCount.onCaught(event.critter, registeredBefore)
                 sparklingInterval(event.critter)
                 if (Run.running) {
                     Run.sparklingsCaught.add(event.player to event.critter)

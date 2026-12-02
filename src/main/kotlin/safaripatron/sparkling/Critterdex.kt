@@ -54,6 +54,6 @@ object Critterdex {
         val owned = Config.s.sparklingCollection
         var changed = owned.addAll(caught)
         if (owned.removeAll(missing.toSet())) changed = true
-        if (changed) Config.save()
+        if (changed) { Config.save(); SparklingCount.refresh() }
     }
 }

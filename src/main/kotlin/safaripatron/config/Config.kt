@@ -69,6 +69,10 @@ class Settings {
     /** All 37 in four columns, only in the middle area between the biomes. */
     var sparklingTotalHud = true
     var sparklingCollection: MutableSet<String> = linkedSetOf()
+    /** Registered critters with no sparkling in Run History: caught once before it (see SparklingCount). */
+    var sparklingBaseline: MutableSet<String> = linkedSetOf()
+    /** "[✦SP✦] Sparkling X Caught! Unique!" / "#3" in party chat when you or your party catch one. */
+    var sparklingCaughtMessage = true
 
     // ESP
     var esp = true
@@ -337,6 +341,7 @@ object Config {
             if (s.chatMessages == null) s.chatMessages = HashMap()
             if (s.lastSparklingCritter == null) s.lastSparklingCritter = ""
             if (s.sparklingCollection == null) s.sparklingCollection = linkedSetOf()
+            if (s.sparklingBaseline == null) s.sparklingBaseline = linkedSetOf()
             if (s.contestStartSent == null) s.contestStartSent = HashMap()
             if (s.contestTicketSent == null) s.contestTicketSent = HashMap()
             if (s.contestStartChoice == null) s.contestStartChoice = "New Miria's Contest started."

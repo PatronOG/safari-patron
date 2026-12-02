@@ -132,6 +132,13 @@ object History {
     /** The run being built. */
     private var current: RunRecord? = null
 
+    /** Sparklings of [critter] in Run History, with the run being built and one waiting to be saved. */
+    fun sparklingCount(critter: String): Int {
+        var n = totals.critterSparklings[critter] ?: 0
+        for (r in listOfNotNull(ending, current)) n += r.sparklings.count { it.critter.equals(critter, ignoreCase = true) }
+        return n
+    }
+
     /**
      * Once (2.2.1): the PBs from before 2.2.0 were timed from the scoreboard, or from the first catch when the
      * start was missed, so some are faster than any real run. Each PB that Run History has a time for is set to
@@ -187,6 +194,7 @@ object History {
             else -> index = HistoryIndex()
         }
         fixDex()
+        safaripatron.sparkling.SparklingCount.refresh()
         if (totalRuns > 0) log.info("Loaded {} of {} runs", runs.size, totalRuns)
     }
 

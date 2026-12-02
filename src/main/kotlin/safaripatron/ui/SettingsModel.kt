@@ -79,11 +79,12 @@ object SettingsModel {
                 toggle("Sparkling Finder Cinematic", "A full-screen scene when a sparkling is found, the HUD hides while it plays", { s.sparklingCinematic }) { s.sparklingCinematic = it },
                 toggle("Auto share to party", "Sends the sparkling's location to party chat", { s.sparklingAutoShare }) { s.sparklingAutoShare = it },
                 toggle("Last Sparkling Message", "Runs and time since the last one", { s.sparklingInterval }) { s.sparklingInterval = it },
+                toggle("Sparkling Caught Message", "Party chat: Unique! or how many you have", { s.sparklingCaughtMessage }) { s.sparklingCaughtMessage = it },
                 toggle("Sparklings Panel", "Shows the caught and missing sparklings of the biome", { s.sparklingCollectionHud }) { s.sparklingCollectionHud = it },
                 toggle("Total Sparklings Panel", "Shows all 37 sparklings, caught and missing, in the middle area", { s.sparklingTotalHud }) { s.sparklingTotalHud = it },
                 Info("Critterdex Sync", "Open the Sparkling Critterdex"),
                 Action("Reset Sparklings", "Forget all caught sparklings", "Reset", confirm = true) {
-                    s.sparklingCollection.clear(); Config.save()
+                    s.sparklingCollection.clear(); s.sparklingBaseline.clear(); Config.save()
                 },
                 Action("Clear Sparkling Finder Panel", "Remove the sparkling alert and waypoint on screen", "Clear", confirm = true) { SparklingFinder.clear() },
             )

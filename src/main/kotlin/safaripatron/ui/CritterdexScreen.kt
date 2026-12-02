@@ -177,7 +177,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
             when { on -> Ui.FEATURE_BORDER; hover -> Ui.BORDER_HOVER; else -> Ui.BORDER })
         // Rarity in its color at the top left, the star when the sparkling is registered
         g.fill(x + 3, y + 3, x + 6, y + 6, if (got) c.rarity.color else (c.rarity.color and 0xFFFFFF) or 0x50000000)
-        if (got) g.text(font, "✦", x + w - 9, y + 2, GOLD, false)
+        if (got) Ui.wave(g, font, "✦", (x + w - 9).toFloat(), (y + 2).toFloat())
 
         val modelH = tileH - 14
         val size = minOf(w - 8, modelH - 4) * .6f
@@ -256,25 +256,27 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val stat = History.index.critters[c.name]
         val t = History.totals
         val last = t.critterLastSparkling[c.name] ?: 0
-        fun row(label: String, value: String, color: Int, action: (() -> Unit)? = null) {
+        fun row(label: String, value: String, color: Int, wave: Boolean = false, action: (() -> Unit)? = null) {
             g.fill(ix, cy + 10, ix + iw, cy + 11, Ui.DIVIDER)
             g.text(font, label, ix, cy + 1, Ui.DIM, false)
             val vw = font.width(value)
             val hover = action != null && Ui.inside(mx, my, ix + iw - vw - 2, cy - 1, vw + 4, 11)
-            g.text(font, value, ix + iw - vw, cy + 1, if (hover) Ui.WHITE else color, false)
+            // Registered: in the theme's colors, waving like the names
+            if (wave) Ui.wave(g, font, value, (ix + iw - vw).toFloat(), (cy + 1).toFloat())
+            else g.text(font, value, ix + iw - vw, cy + 1, if (hover) Ui.WHITE else color, false)
             if (hover) g.fill(ix + iw - vw, cy + 9, ix + iw, cy + 10, Ui.WHITE)
             if (action != null) hits.add(Ui.Hit(ix + iw - vw - 2, cy - 1, vw + 4, 11, action))
             cy += 12
         }
-        row("Sparkling", if (got) "✦ Registered" else "Not registered", if (got) GOLD else Ui.FAINT)
-        row("Captures", n((t.critterCaptures[c.name] ?: 0).toLong()), Ui.TEXT)
-        row("Loot Shares", n((t.critterLootShares[c.name] ?: 0).toLong()), Ui.TEXT)
+        row("Sparkling", if (got) "✦ Registered" else "Not registered", Ui.FAINT, wave = got)
+        row("Your Catches", n((t.critterCaptures[c.name] ?: 0).toLong()), Ui.TEXT)
+        row("Party Catches", n((t.critterLootShares[c.name] ?: 0).toLong()), Ui.TEXT)
         row("Shards received", n(stat?.shards ?: 0L), Ui.TEXT)
         row("Avg shards / catch", if (stat != null && stat.events > 0) String.format(Locale.ROOT, "%.2f", stat.average) else "—", Ui.TEXT)
         row("Sparklings found", n((t.critterSparklings[c.name] ?: 0).toLong()), if ((t.critterSparklings[c.name] ?: 0) > 0) GOLD else Ui.TEXT)
-        if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN) { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) }
+        if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN, action = { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) })
         else row("Last sparkling", "—", Ui.FAINT)
-        g.text(font, Ui.fit(font, "Captures and Loot Shares count from 5.1 on", iw), ix, cy + 1, Ui.FAINT, false)
+        g.text(font, Ui.fit(font, "Your and Party Catches count from 5.1 on", iw), ix, cy + 1, Ui.FAINT, false)
     }
 
     // ---------- input ----------

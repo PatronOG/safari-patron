@@ -41,7 +41,7 @@ class Totals {
     var yourSparklings = 0
     /** Biome name -> sparklings caught there. */
     var sparklingBiomes: MutableMap<String, Int> = LinkedHashMap()
-    /** Critter -> your sparklings of it, and the run of your last one (for the Critterdex). */
+    /** Critter -> sparklings of it caught in your runs (you or your party), and the run of the last one (Critterdex). */
     var critterSparklings: MutableMap<String, Int> = LinkedHashMap()
     var critterLastSparkling: MutableMap<String, Int> = LinkedHashMap()
     /** Critter -> your captures and your loot shares of it (runs from 5.1 on). */
@@ -135,10 +135,12 @@ class Totals {
         }
     }
 
-    /** Your sparklings of each critter in [r] (the Critterdex's "Sparklings found" and "Last sparkling"). */
+    /**
+     * The sparklings of each critter in [r], yours and your party's (both register in your Sparkling Critterdex):
+     * the Critterdex's "Sparklings found" and "Last sparkling".
+     */
     fun countCritterSparklings(r: RunRecord) {
         for (s in r.sparklings) {
-            if (!s.player.equals(r.self, ignoreCase = true)) continue
             val name = Critters.named(s.critter)?.name ?: continue
             critterSparklings.merge(name, 1, Int::plus)
             critterLastSparkling[name] = maxOf(critterLastSparkling[name] ?: 0, r.id)

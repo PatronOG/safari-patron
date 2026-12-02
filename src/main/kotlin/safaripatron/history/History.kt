@@ -82,6 +82,8 @@ class HistoryIndex {
     var fastestFull = false
     /** Your sparklings of each critter were counted over every old run (Critterdex, 5.1). */
     var dexCounted = false
+    /** ...and counted again with your party's sparklings in them. */
+    var dexParty = false
     /** Every run has both values (Instant Sell and Sell Offer), from 2.2 on. */
     var valuesDone = false
     /** Older runs' second value comes from today's price ratio (not today's prices). */
@@ -211,10 +213,11 @@ object History {
         version++
     }
 
-    /** Once: your sparklings of each critter, counted over every saved run (they were not kept before). */
+    /** Once: the sparklings of each critter, counted over every saved run (they were not kept before). */
     private fun fixDex() {
-        if (index.dexCounted) return
+        if (index.dexCounted && index.dexParty) return
         index.dexCounted = true
+        index.dexParty = true
         if (totalRuns == 0) return
         ensureCount(Int.MAX_VALUE)
         val t = index.totals

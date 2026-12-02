@@ -241,7 +241,8 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
             spin() + handTurn, maxOf(w, mh) / 2, CritterTweaks.dexDetail.get(c.name), c.name, dark = !got)
         if (!drawn) icon(g, c, x + w / 2, my0 + 4 + mh / 2, 4f, !got)
         if (drawn) {
-            val hint = "Drag to turn"
+            // Shyworm's model can't turn: it's just too shy
+            val hint = if (c.name == "Shyworm") "Too shy to turn around" else "Drag to turn"
             g.text(font, hint, x + (w - font.width(hint)) / 2,
                 minOf(my0 + mh + 6 + (HINT_DROP[c.name] ?: 0), blockTop - 11), Ui.FAINT, false)
         }

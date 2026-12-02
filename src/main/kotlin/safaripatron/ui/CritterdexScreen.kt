@@ -180,7 +180,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         if (got) g.text(font, "✦", x + w - 9, y + 2, GOLD, false)
 
         val modelH = tileH - 14
-        val size = minOf(w - 8, modelH - 4) * .6f * TILE_SCALE * dexScale(c)
+        val size = minOf(w - 8, modelH - 4) * .6f
         val mx0 = x + w / 2
         val my0 = y + 2 + modelH / 2
         // Turns from where it stands while the mouse is on it
@@ -189,7 +189,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val m = model(c)
         // Each piece's drawing box as wide as the tile (as in the model gallery, where every critter shows)
         val drawn = SparklingCinematic.drawPieces(g, m.pieces, mx0, my0, size, spin, maxOf(w, modelH) / 2,
-            CritterTweaks.get(c.name), c.name, dark = !got)
+            CritterTweaks.dexTiles.get(c.name), c.name, dark = !got)
         if (!drawn) icon(g, c, mx0, my0, 2f, !got)
 
         val name = Ui.fit(font, c.name, w - 4)
@@ -230,8 +230,8 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val mh = (h - rowsH - 22).coerceIn(40, 130)
         modelRect = intArrayOf(x + 1, y + 1, w - 2, mh)
         val m = model(c)
-        val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, y + 4 + mh / 2, minOf(w - 20, mh - 10) * .6f * DETAIL_SCALE * dexScale(c),
-            spin() + handTurn, maxOf(w, mh) / 2, CritterTweaks.get(c.name), c.name, dark = !got)
+        val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, y + 4 + mh / 2, minOf(w - 20, mh - 10) * .6f,
+            spin() + handTurn, maxOf(w, mh) / 2, CritterTweaks.dexDetail.get(c.name), c.name, dark = !got)
         if (!drawn) icon(g, c, x + w / 2, y + 4 + mh / 2, 4f, !got)
         if (drawn) {
             val hint = "Drag to turn"
@@ -323,15 +323,6 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
 
     private companion object {
         val GOLD = 0xFFFFB627.toInt()
-        /**
-         * Sizes for the Critterdex only (the cinematic keeps its own): every tile, the big model on the right,
-         * and each critter on top of those (e.g. "Polaris" to .9f).
-         */
-        const val TILE_SCALE = 1f
-        const val DETAIL_SCALE = 1f
-        val DEX_SCALE = mapOf<String, Float>()
-        fun dexScale(c: Critter) = DEX_SCALE[c.name] ?: 1f
-
         /** Degrees a second. */
         const val SPIN = 40f
     }

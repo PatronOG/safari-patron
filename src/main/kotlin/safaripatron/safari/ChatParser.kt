@@ -16,7 +16,8 @@ object ChatParser {
     // CAPTURE! You caught a Foxtrot and gained 2x Foxtrot Shard!
     // (Hideyho gibi özel critter'larda "found the ..." olabiliyor)
     // CAPTURE! You found the Hideyho, and as a reward it gave you 3x Hideyho Shard!
-    private val capture = Regex("""^CAPTURE! You (?:caught|found|captured|snagged) (?:an? |the )?(.+?),? and (?:gained|as a reward)\b.*$""")
+    // CAPTURE! You caught a SPARKLING Cavernfish and received a Rainbow Feather and 20x Cavernfish Shard!
+    private val capture = Regex("""^CAPTURE! You (?:caught|found|captured|snagged) (?:an? |the )?(?:SPARKLING )?(.+?),? and (?:gained|received|as a reward)\b.*$""")
 
     // LOOT SHARE! You received a Strongarm Shard from Steve catching a Strongarm!
     // LOOT SHARE! You received 3x Hideyho Shard from Steve finding the Hideyho!

@@ -40,6 +40,9 @@ class RunRecord {
     /** Time from the run's start until each biome was done: FOREST, CAVERN, ICY, HAUNTED, allButMacaw, all. */
     var biomeMs: MutableMap<String, Long> = LinkedHashMap()
     var hotspot: String? = null
+    /** Your CAPTURE! lines and your LOOT SHARE! lines this run, per critter (from 5.1 on; empty in older runs). */
+    var captures: MutableMap<String, Int> = LinkedHashMap()
+    var lootShares: MutableMap<String, Int> = LinkedHashMap()
     /** Fastest timed run so far when it finished. */
     var pb = false
 
@@ -397,8 +400,15 @@ object History {
 
     fun onEvent(event: ChatParser.Event, self: String) {
         when (event) {
-            is ChatParser.Capture -> { captures++; add(self, event.critter) }
-            is ChatParser.LootShare -> add(event.player, event.critter)
+            is ChatParser.Capture -> {
+                captures++
+                add(self, event.critter)
+                Critters.named(event.critter)?.let { open().captures.merge(it.name, 1, Int::plus) }
+            }
+            is ChatParser.LootShare -> {
+                add(event.player, event.critter)
+                Critters.named(event.critter)?.let { open().lootShares.merge(it.name, 1, Int::plus) }
+            }
             is ChatParser.SparklingCaught -> {
                 open().sparklings.add(SparklingRecord(event.player, Critters.named(event.critter)?.name ?: event.critter))
                 add(event.player, event.critter)

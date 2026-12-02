@@ -228,7 +228,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val iw = w - 16
 
         // Model, turning by itself; drag it to turn it by hand
-        val rowsH = 6 * 12 + 32
+        val rowsH = 7 * 12 + 32 + 11
         val mh = (h - rowsH - 22).coerceIn(40, 130)
         modelRect = intArrayOf(x + 1, y + 1, w - 2, mh)
         val m = model(c)
@@ -267,12 +267,14 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
             cy += 12
         }
         row("Sparkling", if (got) "✦ Registered" else "Not registered", if (got) GOLD else Ui.FAINT)
-        row("Your catches", n(stat?.events ?: 0L), Ui.TEXT)
+        row("Captures", n((t.critterCaptures[c.name] ?: 0).toLong()), Ui.TEXT)
+        row("Loot Shares", n((t.critterLootShares[c.name] ?: 0).toLong()), Ui.TEXT)
         row("Shards received", n(stat?.shards ?: 0L), Ui.TEXT)
         row("Avg shards / catch", if (stat != null && stat.events > 0) String.format(Locale.ROOT, "%.2f", stat.average) else "—", Ui.TEXT)
         row("Sparklings found", n((t.critterSparklings[c.name] ?: 0).toLong()), if ((t.critterSparklings[c.name] ?: 0) > 0) GOLD else Ui.TEXT)
         if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN) { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) }
         else row("Last sparkling", "—", Ui.FAINT)
+        g.text(font, Ui.fit(font, "Captures and Loot Shares count from 5.1 on", iw), ix, cy + 1, Ui.FAINT, false)
     }
 
     // ---------- input ----------

@@ -44,6 +44,9 @@ class Totals {
     /** Critter -> your sparklings of it, and the run of your last one (for the Critterdex). */
     var critterSparklings: MutableMap<String, Int> = LinkedHashMap()
     var critterLastSparkling: MutableMap<String, Int> = LinkedHashMap()
+    /** Critter -> your captures and your loot shares of it (runs from 5.1 on). */
+    var critterCaptures: MutableMap<String, Int> = LinkedHashMap()
+    var critterLootShares: MutableMap<String, Int> = LinkedHashMap()
     /** Runs since the last sparkling, and the longest such streak. */
     var dry = 0
     var longestDry = 0
@@ -64,6 +67,8 @@ class Totals {
         if (players == null) players = LinkedHashMap()
         if (critterSparklings == null) critterSparklings = LinkedHashMap()
         if (critterLastSparkling == null) critterLastSparkling = LinkedHashMap()
+        if (critterCaptures == null) critterCaptures = LinkedHashMap()
+        if (critterLootShares == null) critterLootShares = LinkedHashMap()
         return this
     }
 
@@ -99,6 +104,10 @@ class Totals {
         yourSparklings += yours
         for (s in r.sparklings) Critters.named(s.critter)?.biome?.let { sparklingBiomes.merge(it.name, 1, Int::plus) }
         countCritterSparklings(r)
+        @Suppress("SENSELESS_COMPARISON")
+        if (r.captures != null) for ((c, n) in r.captures) critterCaptures.merge(c, n, Int::plus)
+        @Suppress("SENSELESS_COMPARISON")
+        if (r.lootShares != null) for ((c, n) in r.lootShares) critterLootShares.merge(c, n, Int::plus)
         if (r.sparklings.isEmpty()) { dry++; longestDry = maxOf(longestDry, dry) } else dry = 0
         if (r.sparklings.isNotEmpty() && r.sparklings.size >= sparklyCount) {
             sparklyCount = r.sparklings.size; sparklyYours = yours; sparklyId = r.id

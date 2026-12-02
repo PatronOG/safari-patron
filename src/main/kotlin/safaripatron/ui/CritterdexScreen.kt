@@ -279,7 +279,9 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         row("Party Catches", n((t.critterLootShares[c.name] ?: 0).toLong()), Ui.TEXT)
         row("Shards received", n(stat?.shards ?: 0L), Ui.TEXT)
         row("Avg shards / catch", if (stat != null && stat.events > 0) String.format(Locale.ROOT, "%.2f", stat.average) else "—", Ui.TEXT)
-        row("Sparklings found", n((t.critterSparklings[c.name] ?: 0).toLong()), if ((t.critterSparklings[c.name] ?: 0) > 0) Ui.GOLD else Ui.TEXT)
+        // Run History's sparklings of it (yours and your party's); registered with none in history = found once
+        val found = (t.critterSparklings[c.name] ?: 0).let { if (it == 0 && got) 1 else it }
+        row("Sparklings found", n(found.toLong()), if (found > 0) Ui.GOLD else Ui.TEXT)
         if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN, action = { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) })
         else row("Last sparkling", "—", Ui.FAINT)
     }

@@ -353,6 +353,7 @@ object Achievements {
         if (now < nextCheck) return
         nextCheck = now + 5_000L
         if (!safaripatron.config.Config.s.pbsFromHistory) History.bestsFromHistory()
+        if (!safaripatron.config.Config.s.pbsFasterFromHistory) History.fasterPbsFromHistory()
         if (!data.retroDone) {
             if (Bazaar.ready() || now - joinedAt > 60_000L) retro()
             return

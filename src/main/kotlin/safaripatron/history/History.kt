@@ -145,9 +145,18 @@ object History {
      * the best time there: a biome to the player who caught most of its critters in that run, Everything (except
      * Macaw) to that run's party with each player's main biome. PBs Run History has nothing for stay as they are.
      */
-    fun bestsFromHistory() {
+    fun bestsFromHistory() = pbsFromHistory(onlyFaster = false)
+
+    /**
+     * Once (5.1): before 5.1 a PB was kept only with the biome announcements on "times", so a player with them on
+     * "done" or "off" never got one (nor Under Four, Sub 3, Sub 2, Lightning Run). Run History has those times:
+     * each PB it has a faster time for is set to it. Faster PBs stay as they are.
+     */
+    fun fasterPbsFromHistory() = pbsFromHistory(onlyFaster = true)
+
+    private fun pbsFromHistory(onlyFaster: Boolean) {
         val s = safaripatron.config.Config.s
-        if (s.pbsFromHistory) return
+        if (if (onlyFaster) s.pbsFasterFromHistory else s.pbsFromHistory) return
         ensureCount(Int.MAX_VALUE)
         val real = runs.toList()
         /** The biome a player caught most critters of in a run. */
@@ -158,6 +167,8 @@ object History {
         for ((msKey, pbKey) in keys) {
             val best = real.filter { (it.biomeMs[msKey] ?: 0L) > 0L }.minByOrNull { it.biomeMs.getValue(msKey) } ?: continue
             val ms = best.biomeMs.getValue(msKey)
+            val old = s.bestTimes[pbKey]?.ms ?: 0L
+            if (onlyFaster && old > 0 && old <= ms) continue
             val biome = Biome.entries.firstOrNull { it.name == msKey }
             val pb = if (biome != null) {
                 val names = Critters.inBiome(biome).map { it.name }.toSet()
@@ -169,9 +180,9 @@ object History {
             }
             s.bestTimes[pbKey] = pb
         }
-        s.pbsFromHistory = true
+        if (onlyFaster) s.pbsFasterFromHistory = true else s.pbsFromHistory = true
         safaripatron.config.Config.save()
-        log.info("Personal bests set from Run History ({} runs)", real.size)
+        log.info("Personal bests {} from Run History ({} runs)", if (onlyFaster) "made faster" else "set", real.size)
     }
 
     /** Every run has both values (see [fixValues]). */

@@ -66,7 +66,7 @@
     "yaw": 75.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 1.1,
+    "scale": 1.21,
     "lift": 0.15
   },
   "driftling": {
@@ -80,7 +80,7 @@
     "yaw": 255.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 1.1,
+    "scale": 1.21,
     "lift": 0.15
   },
   "rockmite": {
@@ -122,7 +122,7 @@
     "yaw": 140.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 0.66,
+    "scale": 0.726,
     "lift": 0.1
   },
   "polaris": {
@@ -150,7 +150,7 @@
     "yaw": 320.0,
     "pitch": 348.0,
     "roll": 2.0,
-    "scale": 1.1,
+    "scale": 1.21,
     "lift": 0.1
   },
   "nozzlenose": {
@@ -164,7 +164,7 @@
     "yaw": 210.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 1.2,
+    "scale": 1.32,
     "lift": 0.2
   },
   "wumpa": {
@@ -185,7 +185,7 @@
     "yaw": 320.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 0.88,
+    "scale": 0.968,
     "lift": 0.0
   },
   "duplico": {
@@ -199,14 +199,14 @@
     "yaw": 155.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 1.54,
+    "scale": 1.694,
     "lift": -0.7
   },
   "litterbug": {
     "yaw": 45.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 0.6,
+    "scale": 0.66,
     "lift": 0.1
   },
   "solsnatcher": {
@@ -220,7 +220,7 @@
     "yaw": 145.0,
     "pitch": 0.0,
     "roll": 0.0,
-    "scale": 1.1,
+    "scale": 1.21,
     "lift": 0.15
   },
   "hideyho": {

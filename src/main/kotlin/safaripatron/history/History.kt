@@ -77,6 +77,8 @@ class HistoryIndex {
     var totals = Totals()
     /** Fastest picked again from full clears only (All but Macaw or Everything). */
     var fastestFull = false
+    /** Your sparklings of each critter were counted over every old run (Critterdex, 5.1). */
+    var dexCounted = false
     /** Every run has both values (Instant Sell and Sell Offer), from 2.2 on. */
     var valuesDone = false
     /** Older runs' second value comes from today's price ratio (not today's prices). */
@@ -179,6 +181,7 @@ object History {
             Files.exists(Paths.history) -> migrateV1()
             else -> index = HistoryIndex()
         }
+        fixDex()
         if (totalRuns > 0) log.info("Loaded {} of {} runs", runs.size, totalRuns)
     }
 
@@ -201,6 +204,20 @@ object History {
         t.fastestMs = best?.ms ?: 0L
         t.fastestId = best?.id ?: 0
         index.fastestFull = true
+        saveIndex()
+        version++
+    }
+
+    /** Once: your sparklings of each critter, counted over every saved run (they were not kept before). */
+    private fun fixDex() {
+        if (index.dexCounted) return
+        index.dexCounted = true
+        if (totalRuns == 0) return
+        ensureCount(Int.MAX_VALUE)
+        val t = index.totals
+        t.critterSparklings.clear()
+        t.critterLastSparkling.clear()
+        for (r in runs) t.countCritterSparklings(r)
         saveIndex()
         version++
     }

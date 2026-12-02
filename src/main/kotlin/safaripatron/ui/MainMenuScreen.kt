@@ -68,7 +68,9 @@ class MainMenuScreen(private val parent: Screen? = null) : Screen(Component.lite
         Card("❖", 0xFFE59BD0.toInt(), "Customizations", "Every setting you can customize, in one place",
             "Theme: ${Theme.current.label}", Ui.GOLD,
             action = { MenuNav.open(SettingsScreen(null, this, SettingsModel.customize, "Customizations", tabs = true)) }),
-        Card("✦", 0xFFFFB627.toInt(), "Critterdex", "Coming soon", soon = true, action = {}),
+        Card("✦", 0xFFFFB627.toInt(), "Critterdex", "Every critter in 3D, your sparklings and each critter's stats",
+            "${safaripatron.data.Critters.all.count { it.name in safaripatron.config.Config.s.sparklingCollection }}/${safaripatron.data.Critters.TOTAL} sparklings", 0xFFFFB627.toInt(),
+            action = { MenuNav.open(CritterdexScreen(this)) }),
         Card("♦", 0xFF8FD16A.toInt(), "Safari Shards Data", "Coming soon", soon = true, action = {}),
     )
 

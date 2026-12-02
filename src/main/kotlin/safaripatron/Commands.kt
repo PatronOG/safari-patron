@@ -52,6 +52,7 @@ object Commands {
         "§e/sp sessionprofit §7or §e/sp sp §7— show your session profit in chat",
         "§e/sp stats §7— your stats and the Total Profit Tracker",
         "§e/sp tutorial §7— show the first-time tour again",
+        "§e/sp critterdex §7— every critter, your sparklings and their stats",
         "§e/sp totalprofit §7or §e/sp tp §7— show your total Safari profit in chat",
         "§e/sp sparkling §7— toggle sparkling finder",
         "§e/sp sparkling clear §7— clear the sparkling panel",
@@ -93,6 +94,7 @@ object Commands {
                     .then(ClientCommands.literal("history").executes { MenuNav.open(safaripatron.ui.HistoryScreen()); 1 })
                     .then(ClientCommands.literal("stats").executes { MenuNav.open(safaripatron.ui.HistoryScreen(null, "stats")); 1 })
                     .then(ClientCommands.literal("tutorial").executes { MenuNav.open(safaripatron.ui.TutorialScreen()); 1 })
+                    .then(ClientCommands.literal("critterdex").executes { MenuNav.open(safaripatron.ui.CritterdexScreen()); 1 })
                     .then(ClientCommands.literal("boxes").executes { MenuNav.open(safaripatron.ui.BoxScreen()); 1 })
                     .then(ClientCommands.literal("topshards").executes { ctx -> topShards(ctx.source); 1 })
                     .then(ClientCommands.literal("bestparty").executes { ctx -> bestParty(ctx.source); 1 })

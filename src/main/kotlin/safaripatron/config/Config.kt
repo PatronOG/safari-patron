@@ -188,6 +188,8 @@ class Settings {
     var bestTimes: MutableMap<String, BestTime> = HashMap()
     /** 2.2.1: the PBs were set once from Run History (the old timer made some too fast). */
     var pbsFromHistory = false
+    /** Once (5.1): PBs Run History has a faster time for (missed with the biome announcements off) were set to it. */
+    var pbsFasterFromHistory = false
 
     // Chat prefix color style (safari, gold, emerald, galaxy, aurora)
     var prefixStyle = "safari"

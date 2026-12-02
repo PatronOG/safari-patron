@@ -193,7 +193,9 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         if (!drawn) icon(g, c, mx0, my0, 2f, !got)
 
         val name = Ui.fit(font, c.name, w - 4)
-        g.text(font, name, x + (w - font.width(name)) / 2, y + tileH - 11, if (got) Ui.WHITE else Ui.DIM, false)
+        // Registered sparklings in the theme's colors, waving like the Sparkling panel's title
+        if (got) Ui.wave(g, font, name, (x + (w - font.width(name)) / 2).toFloat(), (y + tileH - 11).toFloat())
+        else g.text(font, name, x + (w - font.width(name)) / 2, y + tileH - 11, Ui.DIM, false)
         val hy = maxOf(y, top)
         val hh = minOf(y + tileH, bottom) - hy
         if (hh > 0) hits.add(Ui.Hit(x, hy, w, hh) { select(c) })
@@ -239,7 +241,9 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         }
         var cy = y + mh + 16
 
-        Ui.text(g, font, Ui.fit(font, c.name, ((iw - 2) / 1.5f).toInt()), ix, cy, if (got) Ui.WHITE else Ui.MUTED, 1.5f, true)
+        val title = Ui.fit(font, c.name, ((iw - 2) / 1.5f).toInt())
+        if (got) Ui.wave(g, font, title, ix.toFloat(), cy.toFloat(), 1.5f)
+        else Ui.text(g, font, title, ix, cy, Ui.MUTED, 1.5f, true)
         cy += 15
         var lx = ix
         g.text(font, c.rarity.name, lx, cy, c.rarity.color, false)

@@ -95,22 +95,8 @@ object SparklingElement : HudElement {
     private const val NAME_COLOR = 0xFFFF55
 
     /** [text] one character at a time, each in the gradient's color at a point that keeps sliding along. */
-    private fun wave(g: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, scale: Float, alpha: Int, time: Double) {
-        val style = safaripatron.Brand.Style.of(safaripatron.ui.Theme.current.id)
-        g.pose().pushMatrix()
-        g.pose().translate(x, y)
-        g.pose().scale(scale, scale)
-        var cx = 0
-        text.forEachIndexed { i, ch ->
-            val s = ch.toString()
-            // Back and forth along the colors, so the wave never jumps
-            val p = ((i.toDouble() / text.length) * .8 + time * .45) % 2.0
-            val t = if (p > 1.0) 2.0 - p else p
-            g.text(font, s, cx, 0, (alpha shl 24) or safaripatron.Brand.colorAt(style, t), true)
-            cx += font.width(s)
-        }
-        g.pose().popMatrix()
-    }
+    private fun wave(g: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, scale: Float, alpha: Int, time: Double) =
+        safaripatron.ui.Ui.wave(g, font, text, x, y, scale, alpha, time)
 
     override fun draw(g: GuiGraphicsExtractor?, font: Font, preview: Boolean): Panels.Size {
         val names = if (preview && !visible()) listOf("Litterbug") else SparklingFinder.sparks.map { it.species }

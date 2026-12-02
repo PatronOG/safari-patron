@@ -73,6 +73,28 @@ object Ui {
         g.pose().popMatrix()
     }
 
+    /**
+     * [text] one character at a time, each in the theme's gradient color at a point that keeps sliding along
+     * (the Sparkling panel's title, registered sparklings in the Critterdex).
+     */
+    fun wave(g: GuiGraphicsExtractor, font: Font, text: String, x: Float, y: Float, scale: Float = 1f, alpha: Int = 0xFF,
+             time: Double = System.currentTimeMillis() / 1000.0) {
+        val style = safaripatron.Brand.Style.of(Theme.current.id)
+        g.pose().pushMatrix()
+        g.pose().translate(x, y)
+        g.pose().scale(scale, scale)
+        var cx = 0
+        text.forEachIndexed { i, ch ->
+            val s = ch.toString()
+            // Back and forth along the colors, so the wave never jumps
+            val p = ((i.toDouble() / text.length) * .8 + time * .45) % 2.0
+            val t = if (p > 1.0) 2.0 - p else p
+            g.text(font, s, cx, 0, (alpha shl 24) or safaripatron.Brand.colorAt(style, t), true)
+            cx += font.width(s)
+        }
+        g.pose().popMatrix()
+    }
+
     /** Cuts the text with "…" so it fits in maxW pixels. */
     fun fit(font: Font, s: String, maxW: Int): String {
         if (font.width(s) <= maxW) return s

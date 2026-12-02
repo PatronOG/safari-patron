@@ -180,16 +180,18 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         if (got) g.text(font, "✦", x + w - 9, y + 2, GOLD, false)
 
         val modelH = tileH - 14
-        val size = minOf(w - 8, modelH - 4) * .8f
+        val size = minOf(w - 8, modelH - 4) * .6f
         val mx0 = x + w / 2
         val my0 = y + 2 + modelH / 2
         // Turns from where it stands while the mouse is on it
         if (hover) turns[c.name] = (turns[c.name] ?: 0f) + frameSeconds * SPIN
         val spin = turns[c.name] ?: 0f
         val m = model(c)
-        // Cut only at the tile's edges (and above the name)
+        // Drawn in a box big enough for any critter and cut only at the tile's edges (and above the name)
+        g.enableScissor(x + 1, y + 1, x + w - 1, y + tileH - 12)
         val drawn = SparklingCinematic.drawPieces(g, m.pieces, mx0, my0, size, spin, 0,
-            CritterTweaks.get(c.name), c.name, dark = !got, bounds = intArrayOf(x + 1, y + 1, x + w - 1, y + tileH - 12))
+            CritterTweaks.get(c.name), c.name, dark = !got)
+        g.disableScissor()
         if (!drawn) icon(g, c, mx0, my0, 2f, !got)
 
         val name = Ui.fit(font, c.name, w - 4)
@@ -230,9 +232,10 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val mh = (h - rowsH - 22).coerceIn(40, 130)
         modelRect = intArrayOf(x + 1, y + 1, w - 2, mh)
         val m = model(c)
-        val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, y + 4 + mh / 2, minOf(w - 20, mh - 10) * .8f,
-            spin() + handTurn, 0, CritterTweaks.get(c.name), c.name, dark = !got,
-            bounds = intArrayOf(x + 2, y + 2, x + w - 2, y + mh + 1))
+        g.enableScissor(x + 2, y + 2, x + w - 2, y + mh + 1)
+        val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, y + 4 + mh / 2, minOf(w - 20, mh - 10) * .6f,
+            spin() + handTurn, 0, CritterTweaks.get(c.name), c.name, dark = !got)
+        g.disableScissor()
         if (!drawn) icon(g, c, x + w / 2, y + 4 + mh / 2, 4f, !got)
         if (drawn) {
             val hint = "Drag to turn"

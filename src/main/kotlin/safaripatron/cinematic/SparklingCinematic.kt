@@ -141,11 +141,11 @@ object SparklingCinematic {
     private fun rad(d: Float) = Math.toRadians(d.toDouble()).toFloat()
 
     private fun drawEntity(g: GuiGraphicsExtractor, e: Entity, cx: Int, cy: Int, perBlock: Float, spin: Float, box: Int,
-                           tweak: CritterTweaks.Tweak? = null, dark: Boolean = false, boxH: Int = box): Boolean {
+                           tweak: CritterTweaks.Tweak? = null, dark: Boolean = false): Boolean {
         // Seen a little from above
         val pose = org.joml.Quaternionf().rotateZ(PI.toFloat()).mul(CAMERA).rotateY(rad(spin))
         if (tweak != null) pose.rotateY(rad(tweak.yaw)).rotateX(rad(tweak.pitch)).rotateZ(rad(tweak.roll))
-        return drawPosed(g, e, cx, cy, perBlock, pose, null, box, dark = dark, boxH = boxH)
+        return drawPosed(g, e, cx, cy, perBlock, pose, null, box, dark = dark)
     }
 
     /**
@@ -153,8 +153,7 @@ object SparklingCinematic {
      * lands on (cx, cy) and everything turns around that point.
      */
     private fun drawPosed(g: GuiGraphicsExtractor, e: Entity, cx: Int, cy: Int, perBlock: Float, pose: org.joml.Quaternionf,
-                          pivotY: Float?, box: Int, headPivot: Boolean = false, dark: Boolean = false,
-                          boxH: Int = box): Boolean = try {
+                          pivotY: Float?, box: Int, headPivot: Boolean = false, dark: Boolean = false): Boolean = try {
         // A mannequin (Hideyho) only puts on its downloaded skin when it ticks; screen-only copies never do
         if (e is net.minecraft.client.entity.ClientMannequin && e.skin === net.minecraft.client.entity.ClientMannequin.DEFAULT_SKIN) e.tick()
         val state = Minecraft.getInstance().entityRenderDispatcher.getRenderer(e).createRenderState(e, 1f)
@@ -175,7 +174,7 @@ object SparklingCinematic {
         // An armor stand's worn head sits at the same share of its height at any size (small, or resized by Hypixel)
         val pivot = if (headPivot) state.boundingBoxHeight * HEAD_SHARE else pivotY ?: (state.boundingBoxHeight / 2f)
         val translation = org.joml.Vector3f(0f, pivot, 0f)
-        g.entity(state, perBlock, translation, pose, org.joml.Quaternionf(CAMERA), cx - box, cy - boxH, cx + box, cy + boxH)
+        g.entity(state, perBlock, translation, pose, org.joml.Quaternionf(CAMERA), cx - box, cy - box, cx + box, cy + box)
         true
     } catch (t: Throwable) {
         if (lastError == null) LOG.warn("Sparkling cinematic: entity draw failed for {}", e.type, t)
@@ -204,23 +203,11 @@ object SparklingCinematic {
      */
     private const val HEAD_SHARE = 1.735f / 1.975f
 
-    /**
-     * Half width and half height of a piece's drawing box around (px, py): [box] both ways, or as far as
-     * [bounds] (x0, y0, x1, y1) reach from there, so the model is cut only at the edges of its cell.
-     */
-    private fun fitBox(px: Int, py: Int, box: Int, bounds: IntArray?): Pair<Int, Int> {
-        if (bounds == null) return box to box
-        val bw = minOf(px - bounds[0], bounds[2] - px).coerceAtLeast(1)
-        val bh = minOf(py - bounds[1], bounds[3] - py).coerceAtLeast(1)
-        return bw to bh
-    }
-
     fun drawPieces(g: GuiGraphicsExtractor, pieces: List<Live>, cx: Int, cy: Int, size: Float, spin: Float, clip: Int,
-                   tweak: CritterTweaks.Tweak? = null, name: String? = null, dark: Boolean = false,
-                   bounds: IntArray? = null): Boolean {
+                   tweak: CritterTweaks.Tweak? = null, name: String? = null, dark: Boolean = false): Boolean {
         val alive = pieces.filter { !it.entity.isRemoved }
         if (alive.isEmpty() || size <= 1f) return false
-        if (name.equals("Shyworm", true) && alive.size > 1) return drawWorm(g, alive, cx, cy, size, spin, clip, tweak, dark, bounds)
+        if (name.equals("Shyworm", true) && alive.size > 1) return drawWorm(g, alive, cx, cy, size, spin, clip, tweak, dark)
         val height = alive.maxOf { it.dy + h(it.entity) }.toFloat().coerceAtLeast(.5f)
         val width = alive.maxOf { kotlin.math.sqrt(it.dx * it.dx + it.dz * it.dz) * 2 + w(it.entity) }.toFloat().coerceAtLeast(.5f)
         val perBlock = size / maxOf(height, width) * (tweak?.scale ?: 1f)
@@ -233,10 +220,7 @@ object SparklingCinematic {
         for (l in alive.sortedBy { -(it.dx * kotlin.math.sin(rad) + it.dz * kotlin.math.cos(rad)) }) {
             val ox = (l.dx * kotlin.math.cos(rad) + l.dz * kotlin.math.sin(rad)) * perBlock
             val oy = -(l.dy + h(l.entity) / 2) * perBlock
-            val px = (cx + ox + (tweak?.side ?: 0f) * perBlock).toInt()
-            val py = (centerY + oy).toInt()
-            val (bw, bh) = fitBox(px, py, box, bounds)
-            if (drawEntity(g, l.entity, px, py, perBlock, spin, bw, tweak, dark, bh)) drawn = true
+            if (drawEntity(g, l.entity, (cx + ox + (tweak?.side ?: 0f) * perBlock).toInt(), (centerY + oy).toInt(), perBlock, spin, box, tweak, dark)) drawn = true
         }
         return drawn
     }
@@ -247,7 +231,7 @@ object SparklingCinematic {
      * its tail off line); only the hand-set Turn applies.
      */
     private fun drawWorm(g: GuiGraphicsExtractor, alive: List<Live>, cx: Int, cy: Int, size: Float, spin: Float, clip: Int,
-                         tweak: CritterTweaks.Tweak?, dark: Boolean = false, bounds: IntArray? = null): Boolean {
+                         tweak: CritterTweaks.Tweak?, dark: Boolean = false): Boolean {
         val textures = alive.map { (it.entity as? ArmorStand)?.let { a -> safaripatron.esp.CritterId.texture(a.getItemBySlot(EquipmentSlot.HEAD)) } }
         val body = textures.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
         val mouth = alive.indices.firstOrNull { textures[it] != body }
@@ -278,10 +262,7 @@ object SparklingCinematic {
         var drawn = false
         // Back pieces first, so the front ones end up on top
         for (s in segs.sortedByDescending { it.depth }) {
-            val px = (s.sx - offX).toInt()
-            val py = (s.sy - offY).toInt()
-            val (bw, bh) = fitBox(px, py, box, bounds)
-            if (drawPosed(g, s.e, px, py, perBlock, s.pose, null, bw, headPivot = s.e is ArmorStand, dark = dark, boxH = bh)) drawn = true
+            if (drawPosed(g, s.e, (s.sx - offX).toInt(), (s.sy - offY).toInt(), perBlock, s.pose, null, box, headPivot = s.e is ArmorStand, dark = dark)) drawn = true
         }
         return drawn
     }

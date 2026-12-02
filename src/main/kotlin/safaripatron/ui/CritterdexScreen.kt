@@ -231,7 +231,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val rowsH = 7 * 12 + 32 + 11
         val mh = (h - rowsH - 22).coerceIn(40, 130)
         // The name and the stats sit at the bottom of the panel; the model keeps its place above them
-        val blockH = 15 + 14 + 7 * 12 + 11
+        val blockH = 15 + 14 + 7 * 12
         val blockTop = y + h - 6 - blockH
         modelRect = intArrayOf(x + 1, y + 1, w - 2, (blockTop - y - 2).coerceAtLeast(mh))
         // The model and "Drag to turn" in the middle of the room above the name
@@ -242,7 +242,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         if (!drawn) icon(g, c, x + w / 2, my0 + 4 + mh / 2, 4f, !got)
         if (drawn) {
             val hint = "Drag to turn"
-            g.text(font, hint, x + (w - font.width(hint)) / 2, my0 + mh + 2, Ui.FAINT, false)
+            g.text(font, hint, x + (w - font.width(hint)) / 2, my0 + mh + 6, Ui.FAINT, false)
         }
         var cy = maxOf(blockTop, my0 + mh + 16)
 
@@ -281,7 +281,6 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         row("Sparklings found", n((t.critterSparklings[c.name] ?: 0).toLong()), if ((t.critterSparklings[c.name] ?: 0) > 0) Ui.GOLD else Ui.TEXT)
         if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN, action = { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) })
         else row("Last sparkling", "—", Ui.FAINT)
-        g.text(font, Ui.fit(font, "Your and Party Catches count from 5.1 on", iw), ix, cy + 1, Ui.FAINT, false)
     }
 
     // ---------- input ----------

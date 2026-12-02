@@ -84,6 +84,8 @@ class HistoryIndex {
     var dexCounted = false
     /** ...and counted again with your party's sparklings in them. */
     var dexParty = false
+    /** Each critter's shards counted over every old run's items (Critterdex, 5.1). */
+    var shardsCounted = false
     /** Every run has both values (Instant Sell and Sell Offer), from 2.2 on. */
     var valuesDone = false
     /** Older runs' second value comes from today's price ratio (not today's prices). */
@@ -234,15 +236,18 @@ object History {
 
     /** Once: the sparklings of each critter, counted over every saved run (they were not kept before). */
     private fun fixDex() {
-        if (index.dexCounted && index.dexParty) return
+        if (index.dexCounted && index.dexParty && index.shardsCounted) return
         index.dexCounted = true
         index.dexParty = true
+        index.shardsCounted = true
         if (totalRuns == 0) return
         ensureCount(Int.MAX_VALUE)
         val t = index.totals
         t.critterSparklings.clear()
         t.critterLastSparkling.clear()
-        for (r in runs) t.countCritterSparklings(r)
+        t.critterShards.clear()
+        t.itemRuns = 0
+        for (r in runs) { t.countCritterSparklings(r); t.countShards(r) }
         saveIndex()
         version++
     }

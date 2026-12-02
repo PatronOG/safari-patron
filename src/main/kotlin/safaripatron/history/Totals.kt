@@ -47,6 +47,9 @@ class Totals {
     /** Critter -> your captures and your loot shares of it (runs from 5.1 on). */
     var critterCaptures: MutableMap<String, Int> = LinkedHashMap()
     var critterLootShares: MutableMap<String, Int> = LinkedHashMap()
+    /** Critter -> its shards in the runs' items (catches, loot shares, sparklings, floor drops), and the runs with items. */
+    var critterShards: MutableMap<String, Long> = LinkedHashMap()
+    var itemRuns = 0
     /** Runs since the last sparkling, and the longest such streak. */
     var dry = 0
     var longestDry = 0
@@ -69,6 +72,7 @@ class Totals {
         if (critterLastSparkling == null) critterLastSparkling = LinkedHashMap()
         if (critterCaptures == null) critterCaptures = LinkedHashMap()
         if (critterLootShares == null) critterLootShares = LinkedHashMap()
+        if (critterShards == null) critterShards = LinkedHashMap()
         return this
     }
 
@@ -104,6 +108,7 @@ class Totals {
         yourSparklings += yours
         for (s in r.sparklings) Critters.named(s.critter)?.biome?.let { sparklingBiomes.merge(it.name, 1, Int::plus) }
         countCritterSparklings(r)
+        countShards(r)
         @Suppress("SENSELESS_COMPARISON")
         if (r.captures != null) for ((c, n) in r.captures) critterCaptures.merge(c, n, Int::plus)
         @Suppress("SENSELESS_COMPARISON")
@@ -132,6 +137,18 @@ class Totals {
         for (s in r.sparklings) {
             if (s.player.equals(r.self, ignoreCase = true)) continue
             players[s.player.lowercase()]?.let { it.sparklings++ }
+        }
+    }
+
+    /** The shards of each critter among [r]'s items (the Critterdex's "Shards received" and "Avg shards (per run)"). */
+    fun countShards(r: RunRecord) {
+        @Suppress("SENSELESS_COMPARISON")
+        if (r.items == null || r.items.isEmpty()) return
+        itemRuns++
+        for ((id, n) in r.items) {
+            if (!id.startsWith("SHARD_")) continue
+            val c = Critters.all.firstOrNull { safaripatron.profit.Bazaar.shardId(it.name) == id } ?: continue
+            critterShards.merge(c.name, n, Long::plus)
         }
     }
 

@@ -260,7 +260,6 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         g.text(font, c.biome.label, lx, cy, c.biome.color, false)
         cy += 14
 
-        val stat = History.index.critters[c.name]
         val t = History.totals
         val last = t.critterLastSparkling[c.name] ?: 0
         fun row(label: String, value: String, color: Int, wave: Boolean = false, action: (() -> Unit)? = null) {
@@ -278,8 +277,10 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         row("Sparkling", if (got) "✦ Registered" else "Not registered", Ui.FAINT, wave = got)
         row("Your Catches", n((t.critterCaptures[c.name] ?: 0).toLong()), Ui.TEXT)
         row("Party Catches", n((t.critterLootShares[c.name] ?: 0).toLong()), Ui.TEXT)
-        row("Shards received", n(stat?.shards ?: 0L), Ui.TEXT)
-        row("Avg shards / catch", if (stat != null && stat.events > 0) String.format(Locale.ROOT, "%.2f", stat.average) else "—", Ui.TEXT)
+        // Both from Run History's items: everything you got of it (catches, loot shares, sparklings, floor drops)
+        val shards = t.critterShards[c.name] ?: 0L
+        row("Shards received", n(shards), Ui.TEXT)
+        row("Avg shards (per run)", if (t.itemRuns > 0) String.format(Locale.ROOT, "%.2f", shards.toDouble() / t.itemRuns) else "—", Ui.TEXT)
         // Run History's sparklings of it (yours and your party's), plus one from before Run History
         val found = safaripatron.sparkling.SparklingCount.found(c.name)
         row("Sparklings found", n(found.toLong()), if (found > 0) Ui.GOLD else Ui.TEXT)

@@ -242,7 +242,8 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         if (!drawn) icon(g, c, x + w / 2, my0 + 4 + mh / 2, 4f, !got)
         if (drawn) {
             val hint = "Drag to turn"
-            g.text(font, hint, x + (w - font.width(hint)) / 2, my0 + mh + 6, Ui.FAINT, false)
+            g.text(font, hint, x + (w - font.width(hint)) / 2,
+                minOf(my0 + mh + 6 + (HINT_DROP[c.name] ?: 0), blockTop - 11), Ui.FAINT, false)
         }
         var cy = maxOf(blockTop, my0 + mh + 16)
 
@@ -334,6 +335,9 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
     }
 
     private companion object {
+        /** "Drag to turn" this much lower for a tall model that reaches it (pixels). */
+        val HINT_DROP = mapOf("Doomspiral" to 10)
+
         /** Degrees a second. */
         const val SPIN = 40f
     }

@@ -37,7 +37,7 @@ object ChatFilter {
             m("enraged", "The Doomspiral / Wumpa is enraged and can't be caught right now!", """^The (Doomspiral|Wumpa) is enraged and can't be caught right now!$"""),
             m("rockmite_mound", "Rockmite Mound Messages", """^(Small cracks begin to form in the mound\.\.\.|The cracks seem to be getting larger, keep hitting it!|Chunks of the mound begin falling away\.\.\.|The mound is about to fall to pieces! Keep going!|The mound falls apart, but nothing is inside\.\.\.)$"""),
             m("snoozle_wall", "Snoozle Wall Messages", """^(You ran headfirst into the wall\. Some more cracks appeared in it\.\.\.|Keep running into the wall! More cracks are forming!|You destroyed the wall! Maybe something was hiding behind it\.\.\.)$"""),
-            m("shyworm", "The Shyworm surfaced / fled / hid back into the ground", """^The Shyworm (surfaced nearby! Don't let it see you!|fled because it was startled!|hid back into the ground\.)$"""),
+            m("shyworm", "The Shyworm surfaced / fled / saw a player / hid back into the ground", """^The Shyworm (surfaced nearby! Don't let it see you!|fled because it was startled!|saw a player and fled!|hid back into the ground\.)$"""),
             m("chuckwalla", "The Chuckwalla dodged your capsule / is cornered!", """^The Chuckwalla (dodged your critter capsule and started running away!|is cornered! Catch it!)$"""),
         )),
         Group("floor", "Floor Drop Messages", { s.hideFloorDropMessages }, { s.hideFloorDropMessages = it }, listOf(

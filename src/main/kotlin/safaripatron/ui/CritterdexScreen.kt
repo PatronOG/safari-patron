@@ -285,7 +285,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val found = safaripatron.sparkling.SparklingCount.found(c.name)
         row("Sparklings found", n(found.toLong()), if (found > 0) Ui.GOLD else Ui.TEXT)
         if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN, action = { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) })
-        else row("Last sparkling", "—", Ui.FAINT)
+        else row("Last sparkling", "Not in Run History", Ui.FAINT)
     }
 
     // ---------- input ----------

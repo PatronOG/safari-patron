@@ -73,7 +73,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         // Header: title, biome tabs, sparkling progress, close
         Ui.box(g, ix, y, iw, 20, Ui.HEADER, Ui.HEADER_BORDER)
         val title = "✦ Critterdex"
-        Ui.text(g, font, title, ix + 6, y + 6, GOLD)
+        Ui.text(g, font, title, ix + 6, y + 6, Ui.GREEN)
         var tx = ix + 12 + font.width(title) + 10
         val tabs = listOf<Pair<String, Biome?>>("All" to null) + Biome.entries.map { b ->
             "${b.label} ${b.critters.count { has(it) }}/${b.critters.size}" to b
@@ -99,12 +99,12 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         val count = "$mine / $total"
         val closeX = ix + iw - 16
         val cx = closeX - 6 - font.width(count)
-        g.text(font, count, cx, y + 6, GOLD, false)
+        g.text(font, count, cx, y + 6, Ui.GREEN, false)
         val barW = 70
         val bx = cx - 6 - barW
         if (bx > tx) {
             g.fill(bx, y + 8, bx + barW, y + 12, Ui.TRACK)
-            g.fill(bx, y + 8, bx + barW * mine / total, y + 12, GOLD)
+            g.fill(bx, y + 8, bx + barW * mine / total, y + 12, Ui.GREEN)
             val label = "Sparklings"
             if (bx - 6 - font.width(label) > tx) g.text(font, label, bx - 6 - font.width(label), y + 6, Ui.DIM, false)
         }
@@ -273,7 +273,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         row("Party Catches", n((t.critterLootShares[c.name] ?: 0).toLong()), Ui.TEXT)
         row("Shards received", n(stat?.shards ?: 0L), Ui.TEXT)
         row("Avg shards / catch", if (stat != null && stat.events > 0) String.format(Locale.ROOT, "%.2f", stat.average) else "—", Ui.TEXT)
-        row("Sparklings found", n((t.critterSparklings[c.name] ?: 0).toLong()), if ((t.critterSparklings[c.name] ?: 0) > 0) GOLD else Ui.TEXT)
+        row("Sparklings found", n((t.critterSparklings[c.name] ?: 0).toLong()), if ((t.critterSparklings[c.name] ?: 0) > 0) Ui.GOLD else Ui.TEXT)
         if (last > 0) row("Last sparkling", "Run #$last", Ui.GREEN, action = { minecraft.gui.setScreen(HistoryScreen(this, "history", last)) })
         else row("Last sparkling", "—", Ui.FAINT)
         g.text(font, Ui.fit(font, "Your and Party Catches count from 5.1 on", iw), ix, cy + 1, Ui.FAINT, false)
@@ -330,7 +330,6 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
     }
 
     private companion object {
-        val GOLD = 0xFFFFB627.toInt()
         /** Degrees a second. */
         const val SPIN = 40f
     }

@@ -40,7 +40,7 @@
 Spots Sparkling critters and marks them in the world until caught.<br>
 A cinematic scene for every find.<br>
 Share their location in one click.<br>
-Your Critterdex sparklings, synced from the game.
+A Critterdex of every critter in 3D with your sparklings.
 
 </td>
 <td width="33%" valign="top">
@@ -172,7 +172,9 @@ Open with `/sp`.
 - **Cinematic Hides Held Item:** Hides your hand and held item while the cinematic plays. **Just hide held item** keeps your clicks working, **Hide and lock throws** makes right clicks do nothing, so nothing gets thrown by mistake. Off by default.
 - **Sparkling Share:** One-click buttons to share its location in party or all chat.
 - **Auto Share:** Optionally sends every Sparkling straight to party chat.
+- **Critterdex:** Every critter in 3D, biome by biome (`/sp critterdex` or from the main menu). Your registered sparklings are in color with a star and their names in your theme's colors, the rest are silhouettes. Click one for its stats: Your Catches, Party Catches, Shards received, average shards per run, Sparklings found and the run of the last one.
 - **Critterdex Sync:** Opening the Sparkling Critterdex in game updates your sparklings list automatically.
+- **Sparkling Caught Message:** When you or your party catch a Sparkling, party chat gets `[✦SP✦] Sparkling Polaris Caught! Unique!`, or `#3` if it's your third.
 - **Last Sparkling:** When a Sparkling is caught, tells you how many runs and how long ago the previous one was.
 
 ### ➶ Helpers
@@ -205,6 +207,7 @@ Open with `/sp`.
 - **Session Clock:** Starts when you arrive in the Safari and pauses when you're away from it.
 - **Total Profit Tracker:** In the Stats page (`/sp stats`): all-time or this session's profit item by item, most valuable first, in rarity colors, with the total profit and profit per run.
 - **Emerald Dye:** Your own Emerald Dyes count too, at the Auction House's lowest BIN price.
+- **Floor Drop Shards:** Shards you pick up from floor drops count too.
 - **Top Shards:** `/sp topshards` lists each biome's 5 most profitable shards in chat.
 - **Bazaar Prices:** Sell Offer prices by default, or Instant Sell. Warns you when prices can't be loaded instead of showing 0. A run saved while a price was missing is worked out again once it's in.
 - **Safe Data:** Settings, profit, run history, achievements and hitbox sizes are saved in their own folder, `config/safari-patron/`, and kept between updates.
@@ -276,6 +279,7 @@ Open with `/sp`.
 | `/sp topshards` | Show each biome's most profitable shards in chat (click a biome to copy it) |
 | `/sp bestparty` | Show the parties of your Everything PBs in chat (click one to copy it) |
 | `/sp stats` | Open your stats and the Total Profit Tracker |
+| `/sp critterdex` | Open the Critterdex |
 | `/sp help` | List all commands in chat |
 | `/sp tutorial` | Show the first-time tour again |
 | `/sp boxes` | Open the hitbox editor |

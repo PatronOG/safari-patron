@@ -20,6 +20,8 @@ object Profit {
     private const val SUMMARY = "SAFARI REWARD SUMMARY"
 
     private val shardRe = Regex("""(?:(\d+)x |\ban? )([A-Z][A-Za-z' ]*?) Shard\b""")
+    /** FLOOR DROP! You found Foxtrot Shard on the ground! (not in the reward summary's shard count) */
+    private val floorShardRe = Regex("""^FLOOR DROP! You found (?:(\d+)x )?([A-Z][A-Za-z' ]*?) Shard(?: x(\d+))? on the ground!.*$""")
     private val featherRe = Regex("""(?:(\d+)x |\ban? )Rainbow Feather\b""")
     private val essenceRe = Regex("""^\+([0-9,]+) Safari Essence$""")
     private const val MACAW_BONUS = "MACAW! You found a bonus Rainbow Feather!"
@@ -106,6 +108,14 @@ object Profit {
             line.startsWith("WOW!") -> dyeRe.matchEntire(line)?.let { m ->
                 val self = Minecraft.getInstance().player?.name?.string
                 if (self != null && m.groupValues[1].equals(self, ignoreCase = true)) add(Bazaar.DYE, 1)
+            }
+            // Shards picked up from the floor: profit and the run's items (not the critter's catch stats)
+            line.startsWith("FLOOR DROP!") -> floorShardRe.matchEntire(line)?.let { m ->
+                val name = m.groupValues[2].trim()
+                if (Critters.named(name) != null) {
+                    val count = (m.groupValues[1].ifEmpty { m.groupValues[3] }).toLongOrNull() ?: 1
+                    add(Bazaar.shardId(name), count)
+                }
             }
             line.startsWith("CAPTURE!") || line.startsWith("LOOT SHARE!") -> {
                 for (m in shardRe.findAll(line)) {

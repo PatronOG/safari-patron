@@ -31,10 +31,15 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
     private var modelRect = intArrayOf(0, 0, 0, 0)
     private var turning = false
     private var handTurn = 0f
-    private val opened = System.currentTimeMillis()
+    /** Each tile's turn, in degrees: it turns only while the mouse is on it and stays where it was left. */
+    private val turns = HashMap<String, Float>()
+    private var lastFrame = System.currentTimeMillis()
+    private var frameSeconds = 0f
+    /** When the selected critter was picked, so its model starts facing ahead. */
+    private var selectedAt = System.currentTimeMillis()
     private val models = HashMap<String, CritterGallery.Model>()
 
-    private val tileH = 56
+    private val tileH = 72
     private val headH = 14
 
     private fun owned() = Config.s.sparklingCollection
@@ -53,6 +58,9 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         super.extractRenderState(g, mx, my, delta)
         hits.clear()
         bar.hide()
+        val now = System.currentTimeMillis()
+        frameSeconds = ((now - lastFrame) / 1000f).coerceIn(0f, .1f)
+        lastFrame = now
         val w = minOf(width - 16, 760)
         val h = minOf(height - 12, 360)
         val x0 = (width - w) / 2
@@ -172,14 +180,16 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         if (got) g.text(font, "✦", x + w - 9, y + 2, GOLD, false)
 
         val modelH = tileH - 14
-        val size = minOf(w, modelH) * .72f
+        val size = minOf(w - 8, modelH - 4) * .8f
         val mx0 = x + w / 2
         val my0 = y + 2 + modelH / 2
-        // Turns while the mouse is on it
-        val spin = if (hover) spin() else 0f
+        // Turns from where it stands while the mouse is on it
+        if (hover) turns[c.name] = (turns[c.name] ?: 0f) + frameSeconds * SPIN
+        val spin = turns[c.name] ?: 0f
         val m = model(c)
-        val drawn = SparklingCinematic.drawPieces(g, m.pieces, mx0, my0, size, spin, minOf(w, modelH) / 2 + 2,
-            CritterTweaks.get(c.name), c.name, dark = !got)
+        // Cut only at the tile's edges (and above the name)
+        val drawn = SparklingCinematic.drawPieces(g, m.pieces, mx0, my0, size, spin, 0,
+            CritterTweaks.get(c.name), c.name, dark = !got, bounds = intArrayOf(x + 1, y + 1, x + w - 1, y + tileH - 12))
         if (!drawn) icon(g, c, mx0, my0, 2f, !got)
 
         val name = Ui.fit(font, c.name, w - 4)
@@ -199,10 +209,11 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         g.pose().popMatrix()
     }
 
-    private fun spin() = (System.currentTimeMillis() - opened) / 1000f * 40f
+    /** The selected critter's own turn, from facing ahead when it was picked. */
+    private fun spin() = (System.currentTimeMillis() - selectedAt) / 1000f * SPIN
 
     private fun select(c: Critter) {
-        if (selected != c) { selected = c; handTurn = 0f }
+        if (selected != c) { selected = c; handTurn = 0f; selectedAt = System.currentTimeMillis() }
     }
 
     // ---------- details ----------
@@ -220,7 +231,8 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
         modelRect = intArrayOf(x + 1, y + 1, w - 2, mh)
         val m = model(c)
         val drawn = SparklingCinematic.drawPieces(g, m.pieces, x + w / 2, y + 4 + mh / 2, minOf(w - 20, mh - 10) * .8f,
-            spin() + handTurn, maxOf(w, mh) / 2, CritterTweaks.get(c.name), c.name, dark = !got)
+            spin() + handTurn, 0, CritterTweaks.get(c.name), c.name, dark = !got,
+            bounds = intArrayOf(x + 2, y + 2, x + w - 2, y + mh + 1))
         if (!drawn) icon(g, c, x + w / 2, y + 4 + mh / 2, 4f, !got)
         if (drawn) {
             val hint = "Drag to turn"
@@ -312,5 +324,7 @@ class CritterdexScreen(private val parent: Screen? = null) : Screen(Component.li
 
     private companion object {
         val GOLD = 0xFFFFB627.toInt()
+        /** Degrees a second. */
+        const val SPIN = 40f
     }
 }

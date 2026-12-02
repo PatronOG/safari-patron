@@ -131,20 +131,26 @@ object Run {
         var full = text
         var short = text
         val ms = doneMs[key.removePrefix("biome:")]
-        if (Config.s.biomeTimes && state == State.RUNNING && ms != null) {
+        if (state == State.RUNNING && ms != null) {
             val best = Config.s.bestTimes[key]
             // Biome PBs name who finished it; "Everything" is the whole party's time, so no name
             val named = key.startsWith("biome:")
             fun by(b: BestTime): String { val who: String? = b.by; return if (named && !who.isNullOrBlank()) " by $who" else "" }
-            full += " Completed in ${timeTenths(ms)}"
-            short += " ${time(ms)}"
-            if (best == null || best.ms <= 0 || ms < best.ms) {
-                if (best != null && best.ms > 0) full += " (New PB! Old: ${timeTenths(best.ms)}${by(best)})" else full += " (New PB!)"
-                short += " (PB!)"
+            val newPb = best == null || best.ms <= 0 || ms < best.ms
+            // The PB is kept whatever the announcements show; only the text depends on "times"
+            if (newPb) {
                 Config.s.bestTimes[key] = BestTime(ms, finisher, if (key.startsWith("biome:")) null else partySnapshot())
                 Config.save()
-            } else {
-                full += " (PB ${timeTenths(best.ms)}${by(best)})"
+            }
+            if (Config.s.biomeTimes) {
+                full += " Completed in ${timeTenths(ms)}"
+                short += " ${time(ms)}"
+                if (newPb) {
+                    if (best != null && best.ms > 0) full += " (New PB! Old: ${timeTenths(best.ms)}${by(best)})" else full += " (New PB!)"
+                    short += " (PB!)"
+                } else if (best != null) {
+                    full += " (PB ${timeTenths(best.ms)}${by(best)})"
+                }
             }
         }
         if (Config.s.biomeAnnouncements) Party.chat(full)

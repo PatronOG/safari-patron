@@ -79,8 +79,11 @@ object Profit {
 
     // ---------- chat ----------
 
+    /**
+     * Always read, also with the Profit Tracker off: each run's items, shards and its end go to Run History.
+     * The setting only decides whether they count toward the session and total profit.
+     */
     fun onMessage(raw: String) {
-        if (!Config.s.profitTracker) return
         for (line in ChatParser.clean(raw).split('\n').map { it.trim() }) onLine(line)
     }
 
@@ -129,7 +132,7 @@ object Profit {
 
     private fun add(id: String, count: Long) {
         if (count <= 0) return
-        if (d.sessionStart == 0L) onRunStart() // ticket message missed: start here instead
+        if (Config.s.profitTracker && d.sessionStart == 0L) onRunStart() // ticket message missed: start here instead
         run.merge(id, count) { a, b -> a + b }
         Bazaar.ensureFresh()
     }
@@ -173,9 +176,10 @@ object Profit {
     }
 
     fun tick(client: Minecraft, inSafari: Boolean) {
-        if (!Config.s.profitTracker) return
         val now = System.currentTimeMillis()
+        // The run is finished (and saved to Run History) with or without the Profit Tracker
         if (finishAt in 1..now) { finishAt = 0; finishRun() }
+        if (!Config.s.profitTracker) { lastTick = now; return }
         val dt = if (lastTick == 0L) 0L else (now - lastTick).coerceIn(0, 1000)
         lastTick = now
         if (client.player == null || d.sessionStart == 0L) return
@@ -193,13 +197,18 @@ object Profit {
     private fun finishRun() {
         val runItems = LinkedHashMap(run)
         safaripatron.history.History.finish(runItems, Minecraft.getInstance().player?.name?.string)
-        for ((id, n) in run) {
-            d.sessionItems.merge(id, n) { a, b -> a + b }
-            d.totalItems.merge(id, n) { a, b -> a + b }
-        }
         run.clear()
         val ms = endedRunMs
         endedRunMs = 0L
+        // Profit Tracker off: Run History has the run, the session and total profit don't
+        if (Config.s.profitTracker) countRun(runItems, ms)
+    }
+
+    private fun countRun(items: Map<String, Long>, ms: Long) {
+        for ((id, n) in items) {
+            d.sessionItems.merge(id, n) { a, b -> a + b }
+            d.totalItems.merge(id, n) { a, b -> a + b }
+        }
         if (ms in MIN_RUN_MS..MAX_RUN_MS) { d.sessionRunMs += ms; d.sessionTimedRuns++ }
         d.sessionRuns++
         d.totalRuns++

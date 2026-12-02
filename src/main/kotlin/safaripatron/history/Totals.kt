@@ -41,6 +41,9 @@ class Totals {
     var yourSparklings = 0
     /** Biome name -> sparklings caught there. */
     var sparklingBiomes: MutableMap<String, Int> = LinkedHashMap()
+    /** Critter -> your sparklings of it, and the run of your last one (for the Critterdex). */
+    var critterSparklings: MutableMap<String, Int> = LinkedHashMap()
+    var critterLastSparkling: MutableMap<String, Int> = LinkedHashMap()
     /** Runs since the last sparkling, and the longest such streak. */
     var dry = 0
     var longestDry = 0
@@ -59,6 +62,8 @@ class Totals {
         if (biomes == null) biomes = LinkedHashMap()
         if (days == null) days = LinkedHashMap()
         if (players == null) players = LinkedHashMap()
+        if (critterSparklings == null) critterSparklings = LinkedHashMap()
+        if (critterLastSparkling == null) critterLastSparkling = LinkedHashMap()
         return this
     }
 
@@ -93,6 +98,7 @@ class Totals {
         sparklings += r.sparklings.size
         yourSparklings += yours
         for (s in r.sparklings) Critters.named(s.critter)?.biome?.let { sparklingBiomes.merge(it.name, 1, Int::plus) }
+        countCritterSparklings(r)
         if (r.sparklings.isEmpty()) { dry++; longestDry = maxOf(longestDry, dry) } else dry = 0
         if (r.sparklings.isNotEmpty() && r.sparklings.size >= sparklyCount) {
             sparklyCount = r.sparklings.size; sparklyYours = yours; sparklyId = r.id
@@ -117,6 +123,16 @@ class Totals {
         for (s in r.sparklings) {
             if (s.player.equals(r.self, ignoreCase = true)) continue
             players[s.player.lowercase()]?.let { it.sparklings++ }
+        }
+    }
+
+    /** Your sparklings of each critter in [r] (the Critterdex's "Sparklings found" and "Last sparkling"). */
+    fun countCritterSparklings(r: RunRecord) {
+        for (s in r.sparklings) {
+            if (!s.player.equals(r.self, ignoreCase = true)) continue
+            val name = Critters.named(s.critter)?.name ?: continue
+            critterSparklings.merge(name, 1, Int::plus)
+            critterLastSparkling[name] = maxOf(critterLastSparkling[name] ?: 0, r.id)
         }
     }
 

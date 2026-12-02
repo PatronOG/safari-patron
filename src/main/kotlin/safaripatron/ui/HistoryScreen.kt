@@ -22,7 +22,11 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** /sp history — every saved run: summary cards, filters, the list and the selected run's details. */
-class HistoryScreen(private val parent: Screen? = null, start: String = "history") : Screen(Component.literal("Safari Patron Run History")) {
+class HistoryScreen(
+    private val parent: Screen? = null, start: String = "history",
+    /** A run to show at once (the Critterdex's "Last sparkling"); 0 = none. */
+    private var showRun: Int = 0,
+) : Screen(Component.literal("Safari Patron Run History")) {
     private enum class Filter(val label: String) { ALL("All"), SPARKLING("✦ Sparkling"), PB("★ PB"), DYE("♦ Dye"), TODAY("Today"), WEEK("This week") }
     private enum class Sort(val label: String) { NEWEST("Newest"), FASTEST("Fastest"), PROFIT("Most profit") }
     private enum class Tab { HISTORY, STATS, GRAPHS, ACHIEVEMENTS }
@@ -1146,6 +1150,11 @@ class HistoryScreen(private val parent: Screen? = null, start: String = "history
     }
 
     override fun isPauseScreen() = false
+
+    override fun init() {
+        super.init()
+        if (showRun > 0) { openRun(showRun); showRun = 0 }
+    }
 
     override fun onClose() {
         if (parent != null) minecraft.gui.setScreen(parent) else super.onClose()

@@ -141,11 +141,11 @@ object SparklingCinematic {
     private fun rad(d: Float) = Math.toRadians(d.toDouble()).toFloat()
 
     private fun drawEntity(g: GuiGraphicsExtractor, e: Entity, cx: Int, cy: Int, perBlock: Float, spin: Float, box: Int,
-                           tweak: CritterTweaks.Tweak? = null): Boolean {
+                           tweak: CritterTweaks.Tweak? = null, dark: Boolean = false): Boolean {
         // Seen a little from above
         val pose = org.joml.Quaternionf().rotateZ(PI.toFloat()).mul(CAMERA).rotateY(rad(spin))
         if (tweak != null) pose.rotateY(rad(tweak.yaw)).rotateX(rad(tweak.pitch)).rotateZ(rad(tweak.roll))
-        return drawPosed(g, e, cx, cy, perBlock, pose, null, box)
+        return drawPosed(g, e, cx, cy, perBlock, pose, null, box, dark = dark)
     }
 
     /**
@@ -153,12 +153,14 @@ object SparklingCinematic {
      * lands on (cx, cy) and everything turns around that point.
      */
     private fun drawPosed(g: GuiGraphicsExtractor, e: Entity, cx: Int, cy: Int, perBlock: Float, pose: org.joml.Quaternionf,
-                          pivotY: Float?, box: Int, headPivot: Boolean = false): Boolean = try {
+                          pivotY: Float?, box: Int, headPivot: Boolean = false, dark: Boolean = false): Boolean = try {
         // A mannequin (Hideyho) only puts on its downloaded skin when it ticks; screen-only copies never do
         if (e is net.minecraft.client.entity.ClientMannequin && e.skin === net.minecraft.client.entity.ClientMannequin.DEFAULT_SKIN) e.tick()
         val state = Minecraft.getInstance().entityRenderDispatcher.getRenderer(e).createRenderState(e, 1f)
         state.shadowPieces.clear()
         state.outlineColor = 0
+        // A silhouette: drawn with no light at all (the Critterdex's sparklings you don't have yet)
+        if (dark) state.lightCoords = 0
         // Keep the critter's own scale (Hypixel resizes some): the fitting below measures the scaled size too
         if (state is net.minecraft.client.renderer.entity.state.LivingEntityRenderState) {
             // Head straight ahead and standing still, whatever it was doing when it was captured
@@ -202,10 +204,10 @@ object SparklingCinematic {
     private const val HEAD_SHARE = 1.735f / 1.975f
 
     fun drawPieces(g: GuiGraphicsExtractor, pieces: List<Live>, cx: Int, cy: Int, size: Float, spin: Float, clip: Int,
-                   tweak: CritterTweaks.Tweak? = null, name: String? = null): Boolean {
+                   tweak: CritterTweaks.Tweak? = null, name: String? = null, dark: Boolean = false): Boolean {
         val alive = pieces.filter { !it.entity.isRemoved }
         if (alive.isEmpty() || size <= 1f) return false
-        if (name.equals("Shyworm", true) && alive.size > 1) return drawWorm(g, alive, cx, cy, size, spin, clip, tweak)
+        if (name.equals("Shyworm", true) && alive.size > 1) return drawWorm(g, alive, cx, cy, size, spin, clip, tweak, dark)
         val height = alive.maxOf { it.dy + h(it.entity) }.toFloat().coerceAtLeast(.5f)
         val width = alive.maxOf { kotlin.math.sqrt(it.dx * it.dx + it.dz * it.dz) * 2 + w(it.entity) }.toFloat().coerceAtLeast(.5f)
         val perBlock = size / maxOf(height, width) * (tweak?.scale ?: 1f)
@@ -218,7 +220,7 @@ object SparklingCinematic {
         for (l in alive.sortedBy { -(it.dx * kotlin.math.sin(rad) + it.dz * kotlin.math.cos(rad)) }) {
             val ox = (l.dx * kotlin.math.cos(rad) + l.dz * kotlin.math.sin(rad)) * perBlock
             val oy = -(l.dy + h(l.entity) / 2) * perBlock
-            if (drawEntity(g, l.entity, (cx + ox + (tweak?.side ?: 0f) * perBlock).toInt(), (centerY + oy).toInt(), perBlock, spin, box, tweak)) drawn = true
+            if (drawEntity(g, l.entity, (cx + ox + (tweak?.side ?: 0f) * perBlock).toInt(), (centerY + oy).toInt(), perBlock, spin, box, tweak, dark)) drawn = true
         }
         return drawn
     }
@@ -229,7 +231,7 @@ object SparklingCinematic {
      * its tail off line); only the hand-set Turn applies.
      */
     private fun drawWorm(g: GuiGraphicsExtractor, alive: List<Live>, cx: Int, cy: Int, size: Float, spin: Float, clip: Int,
-                         tweak: CritterTweaks.Tweak?): Boolean {
+                         tweak: CritterTweaks.Tweak?, dark: Boolean = false): Boolean {
         val textures = alive.map { (it.entity as? ArmorStand)?.let { a -> safaripatron.esp.CritterId.texture(a.getItemBySlot(EquipmentSlot.HEAD)) } }
         val body = textures.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
         val mouth = alive.indices.firstOrNull { textures[it] != body }
@@ -260,7 +262,7 @@ object SparklingCinematic {
         var drawn = false
         // Back pieces first, so the front ones end up on top
         for (s in segs.sortedByDescending { it.depth }) {
-            if (drawPosed(g, s.e, (s.sx - offX).toInt(), (s.sy - offY).toInt(), perBlock, s.pose, null, box, headPivot = s.e is ArmorStand)) drawn = true
+            if (drawPosed(g, s.e, (s.sx - offX).toInt(), (s.sy - offY).toInt(), perBlock, s.pose, null, box, headPivot = s.e is ArmorStand, dark = dark)) drawn = true
         }
         return drawn
     }

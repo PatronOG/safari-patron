@@ -66,6 +66,7 @@ object SafariPatron : ClientModInitializer {
             safaripatron.safari.LakeClear.tick(client)
             SparklingFinder.tick(client)
             Party.tick(client)
+            safaripatron.safari.EntryTicket.tick(client)
             safaripatron.party.HotspotAssign.tick(client)
             Contest.tick(client)
             safaripatron.contest.Honeyhives.tick(client)

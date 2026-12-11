@@ -99,9 +99,11 @@ object SettingsModel {
             )
         },
         Category("party", "Party", "⚑", 0xFFC9A0F0.toInt(), "Warp check, hotspot",
-            { s.warpCheck || s.hotspotAnnounce || s.hotspotAssign || s.biomeAnnouncements || s.warpScreen || s.hotspotScreen || s.biomeScreen }) {
+            { s.warpCheck || s.ticketEntryGuard || s.hotspotAnnounce || s.hotspotAssign || s.biomeAnnouncements || s.warpScreen || s.hotspotScreen || s.biomeScreen }) {
             listOf(
-                toggle("Warp Check", "Checks the party: 4/4 Players in Safari.", { s.warpCheck }) { s.warpCheck = it },
+                toggle("Warp Check", "Checks everyone in the party on Safari arrival.", { s.warpCheck }) { s.warpCheck = it },
+                toggle("Ticket Entry Guard", "Wait for the whole party before the Safari Manager. Select First-Class when ready.",
+                    { s.ticketEntryGuard }) { s.ticketEntryGuard = it },
                 toggle("Hotspot Sharing", "Shares your hotspot biome with the party §eYou can turn this off while using Hotspot assignment.", { s.hotspotAnnounce }) { s.hotspotAnnounce = it },
                 toggle("Hotspot Assignment", "Places everyone by their hotspot: IGN: Forest | IGN: Icy ✦ ...",
                     { s.hotspotAssign }) { s.hotspotAssign = it },

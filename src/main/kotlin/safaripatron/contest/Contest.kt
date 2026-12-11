@@ -27,6 +27,7 @@ object Contest {
     private val TIER_ROW = Regex("""^\s*([A-Za-z]+)\s+with\s+(\S+)""")
     private val MIRIA_HEADER = Regex("^miria['’]s contest(?=\\s|:|$)", RegexOption.IGNORE_CASE)
     private val CONTEST_WORD = Regex("\\bcontest\\b", RegexOption.IGNORE_CASE)
+    private val CONTEST_TIMER = Regex("(\\d+)m(?:\\s*(\\d+)s)?", RegexOption.IGNORE_CASE)
 
     val EARNED_TIERS = setOf("UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL")
     private val FIRST_CLASS_TIERS = setOf("LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL")
@@ -43,6 +44,10 @@ object Contest {
     private var tier = ""
     private var selectedFirstClass = false
     private var previousWindow: Long? = null
+    private var lastClockWindow = -1L
+    private var lastServerRemaining = -1
+    private var lowerScoreSamples = 0
+    private var serverContestEnded = false
     private var scope: String? = null
     private val warnedMinutes = linkedSetOf<Int>()
     /** Contest whose start message is waiting to be sent, -1 = none. */
@@ -59,7 +64,7 @@ object Contest {
 
     fun selectScope(owner: String?) {
         if (scope == owner) return
-        val current = absoluteWindow(LocalDateTime.now())
+        val current = windowKey.takeIf { it >= 0 } ?: absoluteWindow(LocalDateTime.now())
         scope?.takeIf { windowKey == current }?.let {
             retained[it] = Progress(windowKey, complete, completedWindow, points, tier, warnedMinutes.toSet())
         }
@@ -79,7 +84,7 @@ object Contest {
         tickCounter = 0
 
         selectScope(player.uuid.toString())
-        rollWindow()
+        rollWindow(client)
         if (selectedFirstClass != s.contestFirstClass) {
             selectedFirstClass = s.contestFirstClass
             complete = false; completedWindow = -1L; warnedMinutes.clear()
@@ -106,14 +111,36 @@ object Contest {
         }
     }
 
-    private fun rollWindow() {
+    private fun rollWindow(client: Minecraft) {
         val time = LocalDateTime.now()
         val shifted = Math.floorMod(time.toLocalTime().toSecondOfDay() - FIRST_START_MINUTE * 60, 86400)
+        val clockWindow = absoluteWindow(time)
+        val lines = Sidebar.lines(client)
+        val header = lines.firstOrNull(MIRIA_HEADER::containsMatchIn)
+        val remaining = header?.let(CONTEST_TIMER::find)?.let { match ->
+            val minutes = match.groupValues[1].toIntOrNull() ?: return@let null
+            val seconds = match.groupValues[2].toIntOrNull() ?: 0
+            (minutes * 60 + seconds).takeIf { it in 0..WINDOW_SECONDS }
+        }
+        val ended = remaining == 0 || (remaining == null && lastServerRemaining in 0..45)
+        if (ended && !serverContestEnded) {
+            serverContestEnded = true
+            complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
+            lowerScoreSamples = 0
+        }
+        val serverStarted = remaining != null && remaining > 0 &&
+            (serverContestEnded || lastServerRemaining >= 0 && remaining > lastServerRemaining + 15)
+        val clockStarted = remaining == null && lastServerRemaining < 0 && lastClockWindow >= 0 && clockWindow != lastClockWindow
+        if (windowKey < 0 || serverStarted || clockStarted) {
+            windowKey = if (windowKey < 0) clockWindow else max(windowKey + 1, clockWindow)
+            complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
+            lowerScoreSamples = 0
+        }
+        lastClockWindow = clockWindow
+        if (serverStarted) serverContestEnded = false
+        if (remaining != null) lastServerRemaining = remaining
+        else if (clockStarted) lastServerRemaining = -1
         secondsIntoWindow = shifted % WINDOW_SECONDS
-        val key = absoluteWindow(time)
-        if (key == windowKey) return
-        windowKey = key
-        complete = false; warnedMinutes.clear(); points = -1; tier = ""
     }
 
     fun absoluteWindow(time: LocalDateTime): Long =
@@ -125,7 +152,7 @@ object Contest {
     fun currentTier() = tier
     fun currentPoints() = points
     fun isComplete() = selectedFirstClass == s.contestFirstClass && complete &&
-        completedWindow == absoluteWindow(LocalDateTime.now())
+        completedWindow == windowKey
 
     fun format(seconds: Int) = String.format("%d:%02d", seconds / 60, seconds % 60)
 
@@ -141,12 +168,22 @@ object Contest {
     }
 
     private fun readSidebar(client: Minecraft) {
+        if (serverContestEnded) return
         val match = miriaLines(Sidebar.lines(client)).firstNotNullOfOrNull { line ->
             TIER_ROW.find(line)?.takeIf { it.groupValues[1].uppercase().let { t -> t == "COMMON" || t in EARNED_TIERS } }
         } ?: return
         val observedPoints = parsePoints(match.groupValues[2])
-        // Points only go up within a contest; reconnect placeholders must not replace them
-        if (observedPoints < 0 || observedPoints < points) return
+        if (observedPoints < 0) return
+        if (observedPoints < points) {
+            val tiers = listOf("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL")
+            val bracketDropped = tiers.indexOf(match.groupValues[1].uppercase()) < tiers.indexOf(tier.uppercase())
+            val earlyContest = lastServerRemaining >= 15 * 60 && secondsIntoWindow < 3 * 60
+            if (!bracketDropped && !earlyContest) { lowerScoreSamples = 0; return }
+            if (++lowerScoreSamples < 2) return
+            windowKey = max(windowKey + 1, absoluteWindow(LocalDateTime.now()))
+            complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
+        }
+        lowerScoreSamples = 0
         tier = match.groupValues[1]; points = observedPoints
         if (!complete && secondsIntoWindow >= STALE_GUARD_SECONDS && earned(tier, selectedFirstClass, points)) {
             complete = true
@@ -186,7 +223,7 @@ object Contest {
     }
 
     private fun prune(map: MutableMap<String, Long>) {
-        val window = absoluteWindow(LocalDateTime.now())
+        val window = windowKey
         map.entries.removeIf { it.value < window - 2 }
     }
 
@@ -234,5 +271,9 @@ object Contest {
     fun reset() {
         selectScope(null)
         previousWindow = null
+        lastClockWindow = -1L
+        lastServerRemaining = -1
+        lowerScoreSamples = 0
+        serverContestEnded = false
     }
 }

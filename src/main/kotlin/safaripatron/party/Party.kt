@@ -33,6 +33,8 @@ object Party {
      */
     private var warpCheckStart = 0L
     private var warpDecideAt = 0L
+    private var entryCheckStarted = false
+    private var arrivalConfirmed = false
     private const val WARP_GRACE_MS = 1000L
 
     private val rosterChange = listOf(
@@ -78,6 +80,15 @@ object Party {
 
     val inParty get() = members.size > 1
 
+    /** Uses the arrival check's result for the optional ticket guard. */
+    fun readyForTicket(): Boolean {
+        if (!safaripatron.safari.Safari.inSafari || !entryCheckStarted || !known) {
+            if (!known) request()
+            return false
+        }
+        return !inParty || arrivalConfirmed
+    }
+
     /** Parti chatine mesaj sıraya koyar (partide değilsen hiçbir şey göndermez). */
     fun chat(message: String) {
         if (known && !inParty) return
@@ -87,13 +98,16 @@ object Party {
     /** [at] = the run's start (when the Safari world loaded); called when the Safari is confirmed. */
     fun onRunStart(at: Long) {
         if (!known) request(force = true)
+        entryCheckStarted = true
+        arrivalConfirmed = false
         warpCheckStart = at
         warpDecideAt = System.currentTimeMillis() + WARP_GRACE_MS
     }
 
     fun tick(client: Minecraft) {
         val connection = client.connection
-        if (connection == null) { queue.clear(); members = emptySet(); known = false; warpCheckStart = 0L; return }
+        if (connection == null) { queue.clear(); members = emptySet(); known = false; warpCheckStart = 0L; entryCheckStarted = false; arrivalConfirmed = false; return }
+        if (!safaripatron.safari.Safari.inSafari) { entryCheckStarted = false; arrivalConfirmed = false }
         val now = System.currentTimeMillis()
 
         if (warpCheckStart != 0L) {
@@ -112,7 +126,7 @@ object Party {
 
     /** true = kontrol bitti (duyuru yapıldı ya da gerek yok). */
     private fun warpCheck(client: Minecraft, deadline: Boolean): Boolean {
-        if (!Config.s.warpCheck && !Config.s.warpScreen) return true
+        if (!Config.s.warpCheck && !Config.s.warpScreen && !Config.s.ticketEntryGuard) return true
         if (!known) {
             // Party not known yet (Mod API answer on its way): wait a few seconds more for it, then give up
             if (System.currentTimeMillis() >= warpDecideAt + 4000) return true
@@ -138,6 +152,7 @@ object Party {
                 if (members.count { it in whole } != here) " - left-over names not counted" else "")
         }
         if (here >= total) {
+            arrivalConfirmed = true
             if (Config.s.warpCheck) chat("[✦SP✦] $here/$total Players in Safari.")
             if (Config.s.warpScreen) Toasts.show(Toasts.Kind.WARP, "$here/$total Players in Safari", 0xFF55FF55.toInt(), 3000)
             return true

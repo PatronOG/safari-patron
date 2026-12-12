@@ -43,7 +43,7 @@ object Safari {
     private val capturedPattern = Regex("""^Captured Mobs:\s*([\d,]+)""", RegexOption.IGNORE_CASE)
     private val locationPattern = Regex("""(^|\s)Critter Safari$""", RegexOption.IGNORE_CASE)
 
-    fun tick(client: Minecraft) {
+    fun tick(client: Minecraft, lines: List<String>) {
         runPending()
         val level = client.level
         val player = client.player
@@ -62,7 +62,6 @@ object Safari {
             lastPos = null
         }
 
-        val lines = Sidebar.lines(client)
         // Warp sırasında scoreboard bir süre boş gelebilir: o an karar verme.
         if (lines.isNotEmpty()) {
             val here = lines.any { locationPattern.containsMatchIn(it) }

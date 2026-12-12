@@ -18,6 +18,7 @@ import safaripatron.safari.CavernGem
 import safaripatron.safari.GemPlacer
 import safaripatron.safari.HideyhoClick
 import safaripatron.safari.Safari
+import safaripatron.safari.Sidebar
 import safaripatron.safari.ScrappyFoodHints
 import safaripatron.sparkling.SparklingFinder
 
@@ -56,7 +57,8 @@ object SafariPatron : ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> Contest.reset(); safaripatron.visual.ClearWater.reset() }
 
         ClientTickEvents.END_CLIENT_TICK.register { client ->
-            Safari.tick(client)
+            val sidebar = Sidebar.lines(client)
+            Safari.tick(client, sidebar)
             gemPlacer.tick(client)
             Esp.tick(client)
             ScrappyFoodHints.tick(client)
@@ -68,7 +70,7 @@ object SafariPatron : ClientModInitializer {
             Party.tick(client)
             safaripatron.safari.EntryTicket.tick(client)
             safaripatron.party.HotspotAssign.tick(client)
-            Contest.tick(client)
+            Contest.tick(client, sidebar)
             safaripatron.contest.Honeyhives.tick(client)
             safaripatron.sparkling.Critterdex.tick(client)
             safaripatron.profit.Profit.tick(client, Safari.inSafari)

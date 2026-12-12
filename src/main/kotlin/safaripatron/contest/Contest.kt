@@ -5,29 +5,22 @@ import net.minecraft.network.chat.Component
 import safaripatron.config.Config
 import safaripatron.party.Party
 import safaripatron.safari.Sidebar
-import java.time.LocalDateTime
-import java.time.ZoneOffset
-import kotlin.math.max
 import kotlin.math.round
 
 /**
  * Miria's Contest tracker: timer, bracket and score from the sidebar, ticket and start announcements,
  * 5/3/1 minute warnings. Ported from SafariContest by JohnCEO and JohnKuudra (CC0-1.0).
  *
- * Contests follow the local clock: they start at :15, :35 and :55 and last 20 minutes with a 30 s end gap.
+ * The sidebar synchronizes the 20-minute cycle, including the 30-second break.
  */
 object Contest {
-    private const val FIRST_START_MINUTE = 15
-    private const val WINDOW_SECONDS = 1200
-    private const val END_GAP_SECONDS = 30
+    private var clock = ContestClock()
     private const val STALE_GUARD_SECONDS = 10
     /** The start message can still go out this long after the contest starts (e.g. once you join a party). */
     private const val START_GRACE_SECONDS = 60
 
     private val TIER_ROW = Regex("""^\s*([A-Za-z]+)\s+with\s+(\S+)""")
-    private val MIRIA_HEADER = Regex("^miria['’]s contest(?=\\s|:|$)", RegexOption.IGNORE_CASE)
     private val CONTEST_WORD = Regex("\\bcontest\\b", RegexOption.IGNORE_CASE)
-    private val CONTEST_TIMER = Regex("(\\d+)m(?:\\s*(\\d+)s)?", RegexOption.IGNORE_CASE)
 
     val EARNED_TIERS = setOf("UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL")
     private val FIRST_CLASS_TIERS = setOf("LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL")
@@ -37,17 +30,14 @@ object Contest {
 
     private var tickCounter = 0
     private var windowKey = -1L
-    private var secondsIntoWindow = 0
+    private val secondsIntoWindow get() = clock.elapsed
     private var complete = false
     private var completedWindow = -1L
     private var points = -1
     private var tier = ""
     private var selectedFirstClass = false
     private var previousWindow: Long? = null
-    private var lastClockWindow = -1L
-    private var lastServerRemaining = -1
     private var lowerScoreSamples = 0
-    private var serverContestEnded = false
     private var scope: String? = null
     private val warnedMinutes = linkedSetOf<Int>()
     /** Contest whose start message is waiting to be sent, -1 = none. */
@@ -64,7 +54,8 @@ object Contest {
 
     fun selectScope(owner: String?) {
         if (scope == owner) return
-        val current = windowKey.takeIf { it >= 0 } ?: absoluteWindow(LocalDateTime.now())
+        val current = clock.window
+        lowerScoreSamples = 0
         scope?.takeIf { windowKey == current }?.let {
             retained[it] = Progress(windowKey, complete, completedWindow, points, tier, warnedMinutes.toSet())
         }
@@ -77,14 +68,20 @@ object Contest {
         }
     }
 
-    fun tick(client: Minecraft) {
+    fun tick(client: Minecraft, sidebar: List<String>) {
         val player = client.player ?: return
         if (client.level == null) return
-        if (++tickCounter < 10) return
+        val wasGap = betweenContests()
+        clock.update(System.currentTimeMillis(), ContestClock.read(sidebar))
+        if (++tickCounter < 10 && windowKey == clock.window && wasGap == betweenContests()) return
         tickCounter = 0
 
         selectScope(player.uuid.toString())
-        rollWindow(client)
+        if (windowKey != clock.window || betweenContests()) {
+            windowKey = clock.window
+            complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
+            lowerScoreSamples = 0
+        }
         if (selectedFirstClass != s.contestFirstClass) {
             selectedFirstClass = s.contestFirstClass
             complete = false; completedWindow = -1L; warnedMinutes.clear()
@@ -104,50 +101,15 @@ object Contest {
         }
         if (startPending >= 0) announceStart(key, skyblock)
 
-        if (skyblock) {
-            readSidebar(client)
+        if (skyblock && !betweenContests()) {
+            readSidebar(sidebar)
             announceTicket(key)
             maybeWarn(client)
         }
     }
 
-    private fun rollWindow(client: Minecraft) {
-        val time = LocalDateTime.now()
-        val shifted = Math.floorMod(time.toLocalTime().toSecondOfDay() - FIRST_START_MINUTE * 60, 86400)
-        val clockWindow = absoluteWindow(time)
-        val lines = Sidebar.lines(client)
-        val header = lines.firstOrNull(MIRIA_HEADER::containsMatchIn)
-        val remaining = header?.let(CONTEST_TIMER::find)?.let { match ->
-            val minutes = match.groupValues[1].toIntOrNull() ?: return@let null
-            val seconds = match.groupValues[2].toIntOrNull() ?: 0
-            (minutes * 60 + seconds).takeIf { it in 0..WINDOW_SECONDS }
-        }
-        val ended = remaining == 0 || (remaining == null && lastServerRemaining in 0..45)
-        if (ended && !serverContestEnded) {
-            serverContestEnded = true
-            complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
-            lowerScoreSamples = 0
-        }
-        val serverStarted = remaining != null && remaining > 0 &&
-            (serverContestEnded || lastServerRemaining >= 0 && remaining > lastServerRemaining + 15)
-        val clockStarted = remaining == null && lastServerRemaining < 0 && lastClockWindow >= 0 && clockWindow != lastClockWindow
-        if (windowKey < 0 || serverStarted || clockStarted) {
-            windowKey = if (windowKey < 0) clockWindow else max(windowKey + 1, clockWindow)
-            complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
-            lowerScoreSamples = 0
-        }
-        lastClockWindow = clockWindow
-        if (serverStarted) serverContestEnded = false
-        if (remaining != null) lastServerRemaining = remaining
-        else if (clockStarted) lastServerRemaining = -1
-        secondsIntoWindow = shifted % WINDOW_SECONDS
-    }
-
-    fun absoluteWindow(time: LocalDateTime): Long =
-        Math.floorDiv(time.toEpochSecond(ZoneOffset.UTC) - FIRST_START_MINUTE * 60, WINDOW_SECONDS.toLong())
-
-    fun secondsToEnd() = max(0, WINDOW_SECONDS - END_GAP_SECONDS - secondsIntoWindow)
-    fun secondsToNextStart() = WINDOW_SECONDS - secondsIntoWindow
+    fun secondsToEnd() = clock.remaining
+    fun secondsToNextStart() = clock.nextStart
     fun betweenContests() = secondsToEnd() == 0
     fun currentTier() = tier
     fun currentPoints() = points
@@ -163,13 +125,12 @@ object Contest {
 
     /** The two rows right under "Miria's Contest" in the sidebar. */
     private fun miriaLines(lines: List<String>): List<String> {
-        val header = lines.indexOfFirst(MIRIA_HEADER::containsMatchIn)
+        val header = lines.indexOfFirst(ContestClock.header::containsMatchIn)
         return if (header < 0) emptyList() else lines.drop(header + 1).take(2).takeWhile { !CONTEST_WORD.containsMatchIn(it) }
     }
 
-    private fun readSidebar(client: Minecraft) {
-        if (serverContestEnded) return
-        val match = miriaLines(Sidebar.lines(client)).firstNotNullOfOrNull { line ->
+    private fun readSidebar(sidebar: List<String>) {
+        val match = miriaLines(sidebar).firstNotNullOfOrNull { line ->
             TIER_ROW.find(line)?.takeIf { it.groupValues[1].uppercase().let { t -> t == "COMMON" || t in EARNED_TIERS } }
         } ?: return
         val observedPoints = parsePoints(match.groupValues[2])
@@ -177,10 +138,9 @@ object Contest {
         if (observedPoints < points) {
             val tiers = listOf("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL")
             val bracketDropped = tiers.indexOf(match.groupValues[1].uppercase()) < tiers.indexOf(tier.uppercase())
-            val earlyContest = lastServerRemaining >= 15 * 60 && secondsIntoWindow < 3 * 60
+            val earlyContest = secondsIntoWindow < 3 * 60
             if (!bracketDropped && !earlyContest) { lowerScoreSamples = 0; return }
             if (++lowerScoreSamples < 2) return
-            windowKey = max(windowKey + 1, absoluteWindow(LocalDateTime.now()))
             complete = false; completedWindow = -1L; warnedMinutes.clear(); points = -1; tier = ""
         }
         lowerScoreSamples = 0
@@ -271,9 +231,7 @@ object Contest {
     fun reset() {
         selectScope(null)
         previousWindow = null
-        lastClockWindow = -1L
-        lastServerRemaining = -1
+        clock = ContestClock()
         lowerScoreSamples = 0
-        serverContestEnded = false
     }
 }

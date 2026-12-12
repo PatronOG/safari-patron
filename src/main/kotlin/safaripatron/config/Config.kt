@@ -96,6 +96,7 @@ class Settings {
     // Party
     // Party chat
     var warpCheck = true
+    var ticketEntryGuard = false
     var hotspotAnnounce = true
     /** Hotspot assignment: post where each party member goes (only the one leading the party turns it on). */
     var hotspotAssign = false
